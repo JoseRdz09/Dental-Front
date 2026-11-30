@@ -7,10 +7,14 @@ import {
   CalendarDays,
   Users,
   Pill,
+  Bell,
   Settings,
+  PackagePlus,
+  UserRoundSearch,
   LogOut,
   Menu,
   ChevronLeft,
+  HandCoins,
   Building2,
   CreditCard,
   Banknote,
@@ -32,15 +36,18 @@ const ownerMenuItems = [
   { label: "Clínicas", path: "/clinics", icon: Building2 },
   { label: "Equipo Clínico", path: "/team", icon: Users },
   { label: "Tratamientos", path: "/treatments", icon: Pill },
-  {label: "Nóminas",path: "./payroll", icon: CreditCard },
+  { label: "Nóminas",path: "./payroll", icon: HandCoins },
   { label: "Facturación", path: "/billing", icon: CreditCard },
+  { label: "Inventario", path: "/billing", icon: PackagePlus },
   { label: "Configuración", path: "/owner-settings", icon: Settings },
 ];
 
 const adminMenuItems = [
   { label: "Calendario", path: "/dashboard", icon: CalendarDays },
   { label: "Lista de pacientes", path: "/patients", icon: Users },
-  { label: "Pagos", path: "/payments", icon: Banknote },
+  { label: "Pagos y adeudos", path: "/payments", icon: Banknote },
+  { label: "Segumineto", path: "/FollowUp", icon: UserRoundSearch },
+  { label: "Notificaciones", path: "/notifications", icon: Bell },
   { label: "Configuración", path: "/settings", icon: Settings },
 ];
 
