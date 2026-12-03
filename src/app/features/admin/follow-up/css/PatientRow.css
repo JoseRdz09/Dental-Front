@@ -1,0 +1,334 @@
+/* =========================================
+   PATIENT ROW
+========================================= */
+
+.sg-row {
+  display: grid;
+  grid-template-columns:
+    minmax(190px, 1.25fr)
+    minmax(145px, 0.9fr)
+    minmax(145px, 1fr)
+    minmax(180px, 1.1fr)
+    auto;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  padding: 19px 21px;
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-left: 3px solid #e2e8f0;
+  border-radius: 12px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.sg-row:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 5px 18px rgb(15 23 42 / 5%);
+  transform: translateY(-1px);
+}
+
+/* =========================================
+   PATIENT INFORMATION
+========================================= */
+
+.sg-patient {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sg-patient-avatar {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.sg-patient-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sg-patient-name {
+  overflow: hidden;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sg-patient-phone {
+  overflow: hidden;
+  color: #64748b;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   INFORMATION SECTIONS
+========================================= */
+
+.sg-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sg-label {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.sg-time {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.sg-detail {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   TREATMENT
+========================================= */
+
+.sg-treatment-name {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* =========================================
+   FOLLOW-UP STATUS
+========================================= */
+
+.sg-followup {
+  gap: 7px;
+}
+
+.sg-followup-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sg-followup-status--new {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.sg-followup-status--contacted {
+  color: #047857;
+  background: #ecfdf5;
+}
+
+.sg-followup-status--pending {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.sg-followup-status--overdue {
+  color: #b45309;
+  background: #fffbeb;
+}
+
+
+/* =========================================
+   ACTION BUTTON
+========================================= */
+
+.sg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.sg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.sg-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.sg-btn-primary {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.sg-btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.sg-btn:active {
+  transform: scale(0.97);
+}
+
+.sg-btn:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 25%);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   URGENCY STATES
+========================================= */
+
+.sg-row.sg-urgency-high {
+  border-left-color: #ef4444;
+}
+
+.sg-row.sg-urgency-medium {
+  border-left-color: #f59e0b;
+}
+
+.sg-row.sg-urgency-low {
+  border-left-color: #22c55e;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+  .sg-row {
+    grid-template-columns: minmax(180px, 1.2fr) 1fr 1fr;
+    gap: 17px;
+  }
+
+  .sg-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: 13px;
+    border-top: 1px solid #f1f5f9;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+  .sg-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 12px;
+    padding: 16px;
+  }
+
+  .sg-patient {
+    grid-column: 1 / -1;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .sg-patient-avatar {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .sg-followup {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .sg-treatment {
+    grid-column: 1 / -1;
+  }
+
+  .sg-actions {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .sg-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .sg-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sg-patient,
+  .sg-followup,
+  .sg-treatment,
+  .sg-actions {
+    grid-column: 1;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-row,
+  .sg-btn {
+    transition: none;
+  }
+
+  .sg-row:hover,
+  .sg-btn:active {
+    transform: none;
+  }
+}

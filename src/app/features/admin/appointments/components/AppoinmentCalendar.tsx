@@ -282,9 +282,13 @@ export default function AppointmentCalendar({
   return (
     <section className="appointment-calendar" aria-label="Calendario de citas">
       <header className="appt-header">
-        <div>
-          <h1 className="appt-header__title">Agenda de citas</h1>
-          <p className="appt-header__hint">
+        <div className="appt-header__heading">
+          <h2 className="appt-header__title">
+            <span className="appt-header__title-primary">Agenda</span>{" "}
+            <span className="appt-header__title-accent">de citas</span>
+          </h2>
+
+          <p className="appt-header__description">
             Arrastra una cita para moverla o haz clic en un espacio libre
             para crear una nueva.
           </p>
@@ -299,7 +303,6 @@ export default function AppointmentCalendar({
           Nueva cita
         </button>
       </header>
-
       <div className="appt-stats">
         {STAT_CARDS.map(([field, modifier, label]) => (
           <div key={field} className={`appt-stat appt-stat--${modifier}`}>

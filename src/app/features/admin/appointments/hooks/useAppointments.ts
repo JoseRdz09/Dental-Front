@@ -73,7 +73,7 @@ const detailKey = (clinicId: number | null, appointmentId: string | null) =>
 ========================================== */
 
 const NO_CLINIC_MESSAGE = "No hay una clínica seleccionada.";
-const MIN_SEARCH_LENGTH = 3;
+const MIN_SEARCH_LENGTH = 2;
 
 const EMPTY_CLINICS: ApiClinic[] = [];
 const EMPTY_APPOINTMENTS: AppointmentDetail[] = [];

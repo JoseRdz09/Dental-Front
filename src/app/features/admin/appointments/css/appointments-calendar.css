@@ -1,41 +1,39 @@
 
 /* =========================================================
    APPOINTMENT CALENDAR
-   Agenda dental responsiva y ajustada a pantalla
+   Agenda dental responsiva
 ========================================================= */
 
 .appointment-calendar {
   --brand: #0b7a68;
-  --brand-dark: #096958;
   --brand-light: #e9f5f2;
   --line: #e9edf1;
   --muted: #7b8794;
   --ink: #18232f;
   --surface: #ffffff;
-  --surface-soft: #f8fafb;
 
-  font-family: inherit;
-  color: var(--ink);
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  width: 100%;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   box-sizing: border-box;
+  color: var(--ink);
+  font-family: inherit;
 }
 
 /* =========================================================
-   ERRORES ALERTS
+   ERRORES
 ========================================================= */
 
 .appt-modal__error {
+  margin-top: 12px;
   padding: 14px 16px;
   border: 1px solid #fecaca;
   border-radius: 12px;
   background: #fef2f2;
   color: #991b1b;
-  margin-top: 12px;
 }
 
 .appt-modal__error-header {
@@ -49,9 +47,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
-  flex-shrink: 0;
   border-radius: 50%;
   background: #fee2e2;
   color: #dc2626;
@@ -65,65 +63,93 @@
   white-space: pre-line;
 }
 
-/* =========================================================
-   ENCABEZADO
-========================================================= */
+/* =========================================
+   APPOINTMENT HEADER
+========================================= */
 
 .appt-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 18px;
-  flex: 0 0 auto;
+  gap: 18px;
+  min-width: 0;
+  margin-bottom: 22px;
+}
+
+.appt-header__heading {
+  min-width: 0;
 }
 
 .appt-header__title {
-  margin: 0 0 6px;
-  color: var(--ink);
-  font-size: 30px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
 }
 
-.appt-header__hint {
-  margin: 0;
-  color: var(--muted);
+.appt-header__title-primary {
+  color: #172554;
+}
+
+.appt-header__title-accent {
+  color: #2563eb;
+}
+
+.appt-header__description {
+  margin: 6px 0 0;
+  color: #64748b;
   font-size: 14px;
   line-height: 1.5;
 }
 
-/* Nueva cita */
+/* Responsive */
+
+@media (max-width: 700px) {
+  .appt-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+/* =========================================================
+   BOTÓN NUEVA CITA
+========================================================= */
 
 .appt-new-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   gap: 9px;
-  margin-top: 10px;
-  padding: 12px 19px;
+  padding: 11px 18px;
   border: 0;
   border-radius: 10px;
-  background: #172554;
+  background: #2563eb;
   color: #fff;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
+  font-weight: 700;
   cursor: pointer;
-  white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(11, 122, 104, 0.16);
-  transition: all 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .appt-new-btn:hover {
-  background: #2563eb;
-  transform: translateY(-1px);
-  box-shadow: 0 5px 12px rgba(11, 122, 104, 0.2);
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.appt-new-btn:active {
+  transform: scale(0.97);
 }
 
 .appt-new-btn span {
-  font-size: 19px;
+  font-size: 20px;
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -135,8 +161,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin-bottom: 14px;
   flex: 0 0 auto;
+  margin-bottom: 14px;
 }
 
 .appt-stat {
@@ -147,56 +173,44 @@
   flex-direction: column;
   gap: 8px;
   padding: 14px 17px 19px;
+  overflow: hidden;
 
-  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
-
+  background: var(--surface);
   box-shadow: 0 2px 5px rgba(16, 24, 40, 0.025);
-
-  overflow: hidden;
 
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-/* DIAGONAL INFERIOR */
-
 .appt-stat::after {
   content: "";
   position: absolute;
-  bottom: 0;
   right: 0;
-
+  bottom: 0;
   width: 85px;
   height: 8px;
-
   background: var(--stat-color);
-
   clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
 }
 
-/* ESTADÍSTICAS DE CITAS */
-
 .appt-stat--today {
-  --stat-color: #64748B;
+  --stat-color: #64748b;
 }
 
 .appt-stat--pending {
-  --stat-color: #F59E0B;
+  --stat-color: #f59e0b;
 }
 
 .appt-stat--confirmed {
-  --stat-color: #16A34A;
+  --stat-color: #16a34a;
 }
 
 .appt-stat--cancelled {
-  --stat-color: #DC2626;
+  --stat-color: #dc2626;
 }
-
-
-/* HOVER */
 
 .appt-stat:hover {
   transform: translateY(-2px);
@@ -222,33 +236,36 @@
 ========================================================= */
 
 .appointment-calendar__card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  height: 0;
   min-width: 0;
   min-height: 0;
-  flex: 1 1 0;
-  height: 0;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  background: var(--surface);
+
   border: 1px solid var(--line);
   border-radius: 18px;
+  background: var(--surface);
   box-shadow:
     0 2px 5px rgba(16, 24, 40, 0.025),
     0 8px 24px rgba(16, 24, 40, 0.035);
 }
 
 .appointment-calendar__card .fc {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  height: 100% !important;
   min-width: 0;
   min-height: 0;
-  flex: 1 1 0;
-  height: 100% !important;
-  width: 100%;
-  font-family: inherit;
   color: var(--ink);
+  font-family: inherit;
 }
 
 /* =========================================================
-   BARRA PERSONALIZADA REACT
+   BARRA DE NAVEGACIÓN
 ========================================================= */
 
 .calendar-toolbar {
@@ -256,11 +273,12 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 14px;
+  flex: 0 0 auto;
   min-width: 0;
   padding: 13px 20px;
-  flex: 0 0 auto;
-  background: #fff;
+
   border-bottom: 1px solid var(--line);
+  background: #fff;
 }
 
 /* Navegación */
@@ -280,42 +298,48 @@
   width: 36px;
   height: 36px;
   padding: 0;
+
   border: 1px solid #e5e9f0;
   border-radius: 10px;
   background: #fff;
   color: #344054;
+
   font-family: inherit;
   font-size: 25px;
   line-height: 1;
   cursor: pointer;
+
   transition: all 0.2s ease;
 }
 
 .calendar-toolbar__arrow:hover {
-  background: var(--brand-light);
-  border-color: #b8dcd2;
-  color: var(--brand);
   transform: translateY(-1px);
+  border-color: #b8dcd2;
+  background: var(--brand-light);
+  color: var(--brand);
 }
 
 .calendar-toolbar__today {
   min-height: 36px;
-  padding: 0 14px;
   margin-left: 4px;
+  padding: 0 14px;
+
   border: 1px solid #4776e6;
   border-radius: 10px;
   background: #f7f9fb;
   color: #2563eb;
+
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+
   transition: all 0.2s ease;
 }
 
 .calendar-toolbar__today:hover {
-  background: #e2f1ec;
   border-color: #2563eb;
+  background: #e2f1ec;
 }
 
 /* Título */
@@ -342,6 +366,7 @@
   gap: 3px;
   min-width: 0;
   padding: 4px;
+
   border: 1px solid #e8edf1;
   border-radius: 11px;
   background: #f7f9fb;
@@ -354,17 +379,19 @@
   border-radius: 8px;
   background: transparent;
   color: #697586;
+
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
+
   transition: all 0.2s ease;
 }
 
 .calendar-toolbar__view:hover {
-  color: #172554;
   background: #edf5f2;
+  color: #172554;
 }
 
 .calendar-toolbar__view.is-active {
@@ -373,11 +400,11 @@
   box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
 }
 
-/* Foco accesible */
+/* Accesibilidad */
 
 .calendar-toolbar button:focus-visible,
 .appt-new-btn:focus-visible {
-  outline: 3px solid rgba(22, 131, 107, 0.25);
+  outline: 3px solid rgba(37, 99, 235, 0.25);
   outline-offset: 2px;
 }
 
@@ -387,21 +414,21 @@
 
 .appointment-calendar__card .fc-view-harness,
 .appointment-calendar__card .fc-view-harness-active {
-  min-height: 0;
   height: 100% !important;
+  min-height: 0;
+}
+
+.appointment-calendar__card .fc-scrollgrid,
+.appointment-calendar__card .fc-scrollgrid-sync-table {
+  width: 100%;
 }
 
 .appointment-calendar__card .fc-scrollgrid {
   border-top: 0;
-  width: 100%;
 }
 
 .appointment-calendar__card .fc-scrollgrid-section > td {
   border: 0;
-}
-
-.appointment-calendar__card .fc-scrollgrid-sync-table {
-  width: 100%;
 }
 
 .appointment-calendar__card .fc td,
@@ -413,10 +440,11 @@
    CABECERA DE DÍAS
 ========================================================= */
 
-.appointment-calendar__card .fc .fc-col-header-cell {
+.appointment-calendar__card .fc .fc-col-header-cell,
+.gc-day-header {
   padding: 9px 4px;
-  background: #fafbfc;
   border-color: var(--line);
+  background: #fafbfc;
 }
 
 .appointment-calendar__card .fc .fc-col-header-cell-cushion {
@@ -424,14 +452,12 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.55px;
-  text-transform: uppercase;
   text-decoration: none;
+  text-transform: uppercase;
 }
 
 .gc-day-header {
   padding: 7px 0;
-  background: #fafbfc;
-  border-color: var(--line);
 }
 
 .gc-dh {
@@ -465,7 +491,7 @@
 .gc-dh--today .gc-dh__num {
   background: #2563eb;
   color: #fff;
-  box-shadow: 0 3px 8px rgba(11, 122, 104, 0.2);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
 }
 
 /* =========================================================
@@ -492,8 +518,8 @@
 }
 
 .appointment-calendar__card .fc .fc-timegrid-axis {
-  background: #fff;
   width: 55px;
+  background: #fff;
 }
 
 .gc-day-cell {
@@ -530,8 +556,8 @@
 
 .gc-col-event,
 .gc-row-event {
-  overflow: hidden;
   padding: 0 !important;
+  overflow: hidden;
   border: 0 !important;
   border-radius: 8px !important;
   box-shadow: none !important;
@@ -552,7 +578,7 @@
   padding: 0;
 }
 
-/* Diseño interior */
+/* Contenido de la cita */
 
 .appt {
   display: flex;
@@ -564,14 +590,18 @@
   height: 100%;
   min-width: 0;
   padding: 6px 8px;
-  background: var(--appt-bg);
-  color: var(--appt-fg);
+  overflow: hidden;
+
   border: 1px solid color-mix(in srgb, var(--appt-accent) 18%, white);
   border-left: 4px solid var(--appt-accent);
   border-radius: 8px;
+
+  background: var(--appt-bg);
+  color: var(--appt-fg);
+
   font-size: 11px;
   line-height: 1.3;
-  overflow: hidden;
+
   transition: box-shadow 0.18s ease;
 }
 
@@ -686,7 +716,7 @@
 }
 
 .gc-more-link {
-  color: #2563eb ;
+  color: #2563eb;
   font-size: 11px;
   font-weight: 700;
 }
@@ -734,7 +764,6 @@
 
 /* =========================================================
    SCROLL INTERNO
-   Ocultar barras sin ocultar contenido de la agenda
 ========================================================= */
 
 .appointment-calendar__card .fc-scroller {
@@ -792,24 +821,13 @@
 
 @media (max-width: 700px) {
   .appt-header {
-    flex-direction: row;
     align-items: center;
     gap: 8px;
     margin-bottom: 10px;
   }
 
-  .appt-header__title {
-    font-size: 22px;
-    margin-bottom: 3px;
-  }
-
-  .appt-header__hint {
-    font-size: 12px;
-  }
-
   .appt-new-btn {
     width: auto;
-    margin-top: 0;
     padding: 10px 12px;
     font-size: 12px;
   }
@@ -882,9 +900,9 @@
   }
 
   .appointment-calendar__card .appt {
+    gap: 2px;
     padding: 4px 5px;
     border-left-width: 3px;
-    gap: 2px;
   }
 
   .appointment-calendar__card .appt__patient {
@@ -905,10 +923,6 @@
 ========================================================= */
 
 @media (max-width: 380px) {
-  .appt-header__title {
-    font-size: 19px;
-  }
-
   .appt-new-btn {
     padding: 9px 10px;
     font-size: 11px;
@@ -940,17 +954,13 @@
     margin-bottom: 10px;
   }
 
-  .appt-header__title {
-    font-size: 25px;
-  }
-
   .appt-stats {
     margin-bottom: 9px;
   }
 
   .appt-stat {
-    padding: 10px 14px;
     gap: 6px;
+    padding: 10px 14px;
   }
 
   .appt-stat__value {
@@ -964,5 +974,23 @@
 
   .appointment-calendar__card .fc .fc-timegrid-slot {
     height: 30px;
+  }
+}
+
+/* =========================================================
+   REDUCIR MOVIMIENTO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .appt-stat,
+  .appt-new-btn,
+  .calendar-toolbar button,
+  .appt {
+    transition: none;
+  }
+
+  .appt-stat:hover,
+  .appt-new-btn:active {
+    transform: none;
   }
 }

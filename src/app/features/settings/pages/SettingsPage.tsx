@@ -25,13 +25,18 @@ export default function SettingsPage() {
 
   return (
     <main className="settings-page">
-      <header className="settings-page__header">
-        <div>
-          <span className="settings-page__eyebrow">PREFERENCIAS</span>
-          <h1>Configuración</h1>
-          <p>Administra tu cuenta y tu organización.</p>
-        </div>
-      </header>
+     <header className="settings-page__header">
+      <div className="settings-page__heading">
+        <h1 className="settings-page__title">
+          <span className="settings-page__title-primary">Configuración</span>{" "}
+          <span className="settings-page__title-accent">de cuenta</span>
+        </h1>
+
+        <p className="settings-page__description">
+          Administra tu cuenta y tu organización.
+        </p>
+      </div>
+    </header>
 
       <div
         className="settings-tabs"

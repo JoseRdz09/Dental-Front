@@ -1,4 +1,6 @@
+
 import { useMemo, useState } from "react";
+import { CircleDollarSign } from "lucide-react";
 
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 
@@ -29,7 +31,19 @@ const formatDate = (iso: string) =>
   });
 
 const daysSince = (iso: string) =>
-  Math.max(Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000), 0);
+  Math.max(
+    Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000),
+    0,
+  );
+
+const getInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
 
 /* ==========================================
    COMPONENTE
@@ -54,18 +68,19 @@ export default function PaymentsPage() {
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortBy>("oldest");
-  const [collect, setCollect] = useState<{ id: number; name: string } | null>(
-    null,
-  );
+
+  const [collect, setCollect] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
 
   const patients = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    const filtered = (data?.patients ?? []).filter(
-      (p) => !term || p.patientName.toLowerCase().includes(term),
+    const filtered = (data?.patients ?? []).filter((p) =>
+      !term || p.patientName.toLowerCase().includes(term),
     );
 
-    // El backend ya los envía del adeudo más antiguo al más reciente.
     if (sortBy === "amount") {
       return [...filtered].sort((a, b) => b.balance - a.balance);
     }
@@ -104,15 +119,25 @@ export default function PaymentsPage() {
 
   return (
     <section className="pay-page">
+
+      {/* HEADER */}
+
       <header className="pay-page__header">
-        <div>
-          <h1>Pagos</h1>
-          <p>Pacientes con adeudo en citas completadas.</p>
+        <div className="pay-page__heading">
+          <h1 className="pay-page__title">
+            <span className="pay-page__title-primary">Pagos</span>{" "}
+            <span className="pay-page__title-accent">y adeudos</span>
+          </h1>
+
+          <p className="pay-page__description">
+            Pacientes con adeudo en citas completadas.
+          </p>
         </div>
 
         {clinics.length > 1 && (
-          <label className="pay-field">
+          <label className="pay-page__clinic-field">
             <span>Clínica</span>
+
             <select
               value={clinicId}
               onChange={(e) => selectClinic(Number(e.target.value))}
@@ -129,9 +154,12 @@ export default function PaymentsPage() {
 
       {isLoading && <LoadingScreen />}
 
+      {/* ERROR */}
+
       {isError && (
         <div className="pay-alert" role="alert">
           <p>No se pudieron cargar las cuentas por cobrar.</p>
+
           <button type="button" onClick={() => void refetch()}>
             Reintentar
           </button>
@@ -141,7 +169,9 @@ export default function PaymentsPage() {
       {data && (
         <>
           {/* RESUMEN */}
+
           <div className="pay-summary">
+
             <article className="pay-card pay-card--debt">
               <span>Total por cobrar</span>
               <strong>{formatCurrency(data.total)}</strong>
@@ -158,6 +188,7 @@ export default function PaymentsPage() {
                 {data.patientsCount === 0 ? "—" : `${oldestDays} días`}
               </strong>
             </article>
+
           </div>
 
           {data.patientsCount === 0 ? (
@@ -168,23 +199,29 @@ export default function PaymentsPage() {
           ) : (
             <>
               {/* FILTROS */}
+
               <div className="pay-filters">
+
                 <label className="pay-field">
                   <span>Buscar paciente</span>
+
                   <input
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Nombre…"
+                    placeholder="Nombre del paciente..."
                     autoComplete="off"
                   />
                 </label>
 
                 <label className="pay-field">
                   <span>Ordenar por</span>
+
                   <select
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as SortBy)}
+                    onChange={(e) =>
+                      setSortBy(e.target.value as SortBy)
+                    }
                   >
                     <option value="oldest">Adeudo más antiguo</option>
                     <option value="amount">Mayor monto</option>
@@ -194,64 +231,123 @@ export default function PaymentsPage() {
 
                 {isFetching && !isLoading && (
                   <span className="pay-filters__status" role="status">
-                    Actualizando…
+                    Actualizando...
                   </span>
                 )}
+
               </div>
 
-              {/* LISTA */}
-              <div className="pay-table-wrap">
-                <table className="pay-table">
-                  <thead>
-                    <tr>
-                      <th>Paciente</th>
-                      <th>Citas con saldo</th>
-                      <th>Adeudo desde</th>
-                      <th className="pay-table__num">Adeudo</th>
-                      <th aria-label="Acciones" />
-                    </tr>
-                  </thead>
+              {/* LISTA DE PACIENTES */}
 
-                  <tbody>
-                    {patients.length === 0 && (
-                      <tr>
-                        <td colSpan={5}>No se encontraron pacientes.</td>
-                      </tr>
-                    )}
+              {patients.length === 0 ? (
+                <div className="pay-empty">
+                  <strong>No se encontraron pacientes</strong>
+                  <p>Intenta con otro nombre de búsqueda.</p>
+                </div>
+              ) : (
+                <div className="pay-patients-list">
 
-                    {patients.map((p) => (
-                      <tr key={p.patientId}>
-                        <td>
-                          <strong>{p.patientName}</strong>
-                        </td>
-                        <td>{p.appointmentsCount}</td>
-                        <td>
+                  {patients.map((p) => (
+                    <article
+                      className="pay-patient-card"
+                      key={p.patientId}
+                    >
+
+                      {/* INFORMACIÓN DEL PACIENTE */}
+
+                      <div className="pay-patient">
+
+                        <div className="pay-patient-avatar">
+                          {getInitials(p.patientName)}
+                        </div>
+
+                        <div className="pay-patient-info">
+                          <strong className="pay-patient-name">
+                            {p.patientName}
+                          </strong>
+
+                          <span className="pay-patient-subtitle">
+                            Paciente con saldo pendiente
+                          </span>
+                        </div>
+
+                      </div>
+
+                      {/* CITAS PENDIENTES */}
+
+                      <div className="pay-patient-section">
+                        <span className="pay-label">
+                          CITAS CON SALDO
+                        </span>
+
+                        <strong className="pay-detail-value">
+                          {p.appointmentsCount}
+                        </strong>
+
+                        <span className="pay-detail">
+                          {p.appointmentsCount === 1
+                            ? "Cita pendiente"
+                            : "Citas pendientes"}
+                        </span>
+                      </div>
+
+                      {/* ANTIGÜEDAD */}
+
+                      <div className="pay-patient-section">
+                        <span className="pay-label">
+                          ADEUDO DESDE
+                        </span>
+
+                        <strong className="pay-detail-value">
                           {formatDate(p.oldestAt)}
-                          <small> · {daysSince(p.oldestAt)} días</small>
-                        </td>
-                        <td className="pay-table__num pay-table__debt">
+                        </strong>
+
+                        <span className="pay-detail">
+                          Hace {daysSince(p.oldestAt)} días
+                        </span>
+                      </div>
+
+                      {/* ADEUDO */}
+
+                      <div className="pay-patient-debt">
+                        <span className="pay-label">
+                          TOTAL PENDIENTE
+                        </span>
+
+                        <strong>
                           {formatCurrency(p.balance)}
-                        </td>
-                        <td className="pay-table__actions">
-                          <button
-                            type="button"
-                            className="pay-btn pay-btn--primary"
-                            onClick={() =>
-                              setCollect({ id: p.patientId, name: p.patientName })
-                            }
-                          >
-                            Cobrar
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        </strong>
+                      </div>
+
+                      {/* ACCIONES */}
+
+                      <div className="pay-patient-actions">
+                        <button
+                          type="button"
+                          className="pay-btn pay-btn--primary"
+                          onClick={() =>
+                            setCollect({
+                              id: p.patientId,
+                              name: p.patientName,
+                            })
+                          }
+                        >
+                          <CircleDollarSign />
+                          Cobrar
+                        </button>
+                      </div>
+
+                    </article>
+                  ))}
+
+                </div>
+              )}
             </>
           )}
         </>
       )}
+
+      {/* MODAL DE COBRO */}
 
       {collect && (
         <PatientPaymentModal
@@ -262,6 +358,7 @@ export default function PaymentsPage() {
           onClose={() => setCollect(null)}
         />
       )}
+
     </section>
   );
 }

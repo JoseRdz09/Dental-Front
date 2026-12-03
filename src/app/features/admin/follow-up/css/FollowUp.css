@@ -1,115 +1,89 @@
 
-.coming-soon {
-  min-height: 100%;
+/* =========================================
+   FOLLOW UP - BASE
+========================================= */
+
+.sg {
+  --sg-primary: #2563eb;
+  --sg-primary-dark: #1d4ed8;
+  --sg-muted: #64748b;
+  --sg-border: #e8edf4;
+  --sg-surface: #ffffff;
+  --sg-text: #172033;
+
   width: 100%;
+  min-width: 0;
+  color: var(--sg-text);
+  font-family: inherit;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.sg-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  background: #f8fafc;
-  box-sizing: border-box;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
 }
 
-.coming-soon__container {
-  width: 100%;
-  max-width: 540px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.sg-heading {
+  min-width: 0;
 }
 
-.coming-soon__icon {
-  width: 76px;
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #dbeafe;
-  border-radius: 22px;
-  margin-bottom: 26px;
+.sg-eyebrow {
+  display: inline-block;
+  margin-bottom: 9px;
+  color: var(--sg-primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
 }
 
-.coming-soon__icon svg {
-  width: 34px;
-  height: 34px;
-}
-
-.coming-soon__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 13px;
-  border-radius: 30px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 22px;
-}
-
-.coming-soon__dot {
-  width: 7px;
-  height: 7px;
-  background: #3b82f6;
-  border-radius: 50%;
-  animation: pulse 1.8s infinite;
-}
-
-.coming-soon h1 {
-  color: #172554;
-  font-size: clamp(30px, 5vw, 42px);
-  font-weight: 750;
-  letter-spacing: -1.5px;
-  line-height: 1.2;
+.sg-head h1 {
   margin: 0;
+  color: #172554;
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.9px;
+  line-height: 1.25;
 }
 
-.coming-soon h1 span {
-  display: block;
-  color: #2563eb;
+.sg-head p {
+  max-width: 600px;
+  margin: 9px 0 0;
+  color: var(--sg-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-.coming-soon__description {
-  max-width: 430px;
-  color: #64748b;
-  font-size: 15px;
-  line-height: 1.8;
-  margin: 20px 0 28px;
+/* =========================================
+   CONTENT
+========================================= */
+
+.sg-content {
+  width: 100%;
+  min-width: 0;
 }
 
-.coming-soon__divider {
-  width: 55px;
-  height: 3px;
-  background: #dbeafe;
-  border-radius: 10px;
-}
+/* =========================================
+   RESPONSIVE
+========================================= */
 
-.coming-soon__footer {
-  margin-top: 22px;
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.3);
-  }
-  50% {
-    opacity: 0.65;
-    box-shadow: 0 0 0 5px rgba(59, 130, 246, 0);
-  }
-}
-
-@media (max-width: 480px) {
-  .coming-soon {
-    padding: 30px 18px;
+@media (max-width: 640px) {
+  .sg-head {
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
   }
 
-  .coming-soon__description {
-    font-size: 14px;
+  .sg-head h1 {
+    font-size: 23px;
+  }
+
+  .sg-head p {
+    font-size: 13px;
   }
 }

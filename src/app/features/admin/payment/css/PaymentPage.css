@@ -1,184 +1,729 @@
+
+/* =========================================
+   PAYMENTS PAGE
+========================================= */
+
 .pay-page {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: 1.5rem;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+  color: #1e293b;
 }
+
+/* =========================================
+   PAGE HEADER
+========================================= */
 
 .pay-page__header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
+  gap: 18px;
+  min-width: 0;
+  margin-bottom: 28px;
 }
 
-.pay-page__header h1 {
+.pay-page__heading {
+  min-width: 0;
+}
+.pay-page__title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
 }
 
-.pay-page__header p {
-  margin: 0.25rem 0 0;
-  opacity: 0.7;
+.pay-page__title-primary {
+  color: #172554;
 }
 
-/* ---------- Resumen ---------- */
+.pay-page__title-accent {
+  color: #2563eb;
+}
+
+.pay-page__description {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   SUMMARY
+========================================= */
 
 .pay-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .pay-card {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid rgb(128 128 128 / 0.3);
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 108px;
+  padding: 17px 19px;
+
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-left: 3px solid #e2e8f0;
   border-radius: 12px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pay-card:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 5px 18px rgb(15 23 42 / 5%);
+  transform: translateY(-1px);
 }
 
 .pay-card span {
-  font-size: 0.8rem;
-  opacity: 0.7;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .pay-card strong {
-  font-size: 1.5rem;
+  color: #334155;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-card--debt {
+  border-left-color: #ef4444;
 }
 
 .pay-card--debt strong {
-  color: #b42318;
+  color: #b91c1c;
 }
 
-/* ---------- Filtros ---------- */
-
-.pay-filters {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.pay-filters__status {
-  font-size: 0.8rem;
-  opacity: 0.7;
-  padding-bottom: 0.6rem;
-}
+/* =========================================
+   FORM FIELDS
+========================================= */
 
 .pay-field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.85rem;
+  gap: 6px;
+  min-width: 0;
+
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .pay-field input,
 .pay-field select {
-  min-width: 200px;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid rgb(128 128 128 / 0.4);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-/* ---------- Tabla ---------- */
-
-.pay-table-wrap {
-  overflow-x: auto;
-  border: 1px solid rgb(128 128 128 / 0.3);
-  border-radius: 12px;
-}
-
-.pay-table {
+  box-sizing: border-box;
   width: 100%;
-  border-collapse: collapse;
-}
+  min-width: 200px;
+  min-height: 38px;
+  padding: 0 11px;
 
-.pay-table th,
-.pay-table td {
-  padding: 0.75rem 1rem;
-  text-align: left;
-  border-bottom: 1px solid rgb(128 128 128 / 0.2);
-}
-
-.pay-table th {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
-}
-
-.pay-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.pay-table small {
-  opacity: 0.65;
-}
-
-.pay-table__num {
-  text-align: right !important;
-  white-space: nowrap;
-}
-
-.pay-table__debt {
-  font-weight: 700;
-  color: #b42318;
-}
-
-.pay-table__actions {
-  text-align: right !important;
-  width: 1%;
-  white-space: nowrap;
-}
-
-/* ---------- Botones / estados ---------- */
-
-.pay-btn {
-  padding: 0.45rem 0.9rem;
-  border: 1px solid rgb(128 128 128 / 0.4);
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pay-field input::placeholder {
+  color: #94a3b8;
+}
+
+.pay-field input:hover,
+.pay-field select:hover {
+  border-color: #cbd5e1;
+}
+
+.pay-field input:focus,
+.pay-field select:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 9%);
+}
+
+.pay-field select {
   cursor: pointer;
 }
 
+/* =========================================
+   FILTERS
+========================================= */
+
+.pay-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  padding: 15px 17px;
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+}
+
+.pay-filters .pay-field:first-child {
+  flex: 1;
+  max-width: 380px;
+  min-width: 220px;
+}
+
+.pay-filters .pay-field:nth-child(2) {
+  width: 205px;
+}
+
+.pay-filters__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pay-filters__status::before {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  content: "";
+  background: #3b82f6;
+  border-radius: 50%;
+  animation: pay-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes pay-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* =========================================
+   PATIENTS LIST
+========================================= */
+
+.pay-patients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================
+   PATIENT CARD
+========================================= */
+
+.pay-patient-card {
+  display: grid;
+  grid-template-columns:
+    minmax(190px, 1.35fr)
+    minmax(115px, 0.8fr)
+    minmax(150px, 1fr)
+    minmax(145px, 0.9fr)
+    auto;
+
+  align-items: center;
+  gap: 20px;
+
+  min-width: 0;
+  padding: 18px 20px;
+
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-left: 3px solid #e2e8f0;
+  border-radius: 12px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pay-patient-card:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 5px 18px rgb(15 23 42 / 5%);
+  transform: translateY(-1px);
+}
+
+/* =========================================
+   PATIENT INFORMATION
+========================================= */
+
+.pay-patient {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pay-patient-avatar {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 50%;
+
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.pay-patient-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pay-patient-name {
+  overflow: hidden;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pay-patient-subtitle {
+  overflow: hidden;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   INFORMATION SECTIONS
+========================================= */
+
+.pay-patient-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pay-label {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.pay-detail-value {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-detail {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* =========================================
+   PATIENT DEBT
+========================================= */
+
+.pay-patient-debt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pay-patient-debt strong {
+  color: #b91c1c;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   PATIENT ACTIONS
+========================================= */
+
+.pay-patient-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.pay-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 150px;
+  min-height: 33px;
+  padding: 0 18px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pay-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
 .pay-btn--primary {
-  background: #1d6fdc;
-  border-color: #1d6fdc;
-  color: #fff;
+  color: #ffffff;
+  background: #2563eb;
 }
 
 .pay-btn--primary:hover {
-  filter: brightness(1.08);
+  background: #1d4ed8;
 }
+
+.pay-btn:active {
+  transform: scale(0.97);
+}
+
+.pay-btn:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 25%);
+  outline-offset: 2px;
+}
+/* =========================================
+   EMPTY STATE
+========================================= */
 
 .pay-empty,
 .pay-alert {
-  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 175px;
+  padding: 25px 18px;
+
   text-align: center;
-  border: 1px dashed rgb(128 128 128 / 0.4);
+  background: #ffffff;
+  border: 1px solid #e8edf4;
   border-radius: 12px;
+}
+
+.pay-empty strong {
+  color: #047857;
+  font-size: 14px;
+  font-weight: 750;
 }
 
 .pay-empty p,
 .pay-alert p {
-  margin: 0.35rem 0 0;
-  opacity: 0.7;
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   ERROR STATE
+========================================= */
+
+.pay-alert {
+  border-color: #fecaca;
+  background: #fffafa;
+}
+
+.pay-alert p {
+  color: #b91c1c;
+  font-weight: 600;
 }
 
 .pay-alert button {
-  margin-top: 0.75rem;
+  min-height: 36px;
+  margin-top: 14px;
+  padding: 0 14px;
+
+  color: #ffffff;
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
+
+.pay-alert button:hover {
+  background: #b91c1c;
+}
+
+.pay-alert button:active {
+  transform: scale(0.97);
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+  .pay-page {
+    padding: 19px;
+  }
+
+  .pay-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pay-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .pay-patient-card {
+    grid-template-columns:
+      minmax(180px, 1.2fr)
+      minmax(110px, 0.8fr)
+      minmax(140px, 1fr);
+
+    gap: 17px;
+  }
+
+  .pay-patient-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
 
 @media (max-width: 640px) {
   .pay-page {
-    padding: 1rem;
+    gap: 16px;
+    padding: 14px;
+  }
+
+  .pay-page__header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pay-page__header h1 {
+    font-size: 19px;
+  }
+
+  .pay-page__header .pay-field,
+  .pay-page__header .pay-field select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pay-summary {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .pay-card:first-child {
+    grid-column: auto;
+  }
+
+  .pay-card {
+    min-height: 88px;
+    padding: 14px 16px;
+  }
+
+  .pay-card strong {
+    font-size: 21px;
+  }
+
+  .pay-filters {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .pay-filters .pay-field:first-child,
+  .pay-filters .pay-field:nth-child(2) {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .pay-field input,
+  .pay-field select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pay-filters__status {
+    min-height: auto;
+    padding: 2px 0;
+  }
+
+  /* Patient card mobile */
+
+  .pay-patient-card {
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 12px;
+    padding: 16px;
+  }
+
+  .pay-patient {
+    grid-column: 1 / -1;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .pay-patient-avatar {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .pay-patient-section {
+    min-width: 0;
+  }
+
+  .pay-patient-debt {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .pay-patient-debt strong {
+    font-size: 19px;
+  }
+
+  .pay-patient-actions {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .pay-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .pay-empty,
+  .pay-alert {
+    min-height: 150px;
+    padding: 20px 14px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .pay-page {
+    padding: 11px;
+  }
+
+  .pay-patient-card {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .pay-patient,
+  .pay-patient-section,
+  .pay-patient-debt,
+  .pay-patient-actions {
+    grid-column: 1;
+  }
+
+  .pay-patient-section {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .pay-patient-debt {
+    border-top: 0;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-card,
+  .pay-patient-card,
+  .pay-btn {
+    transition: none;
+  }
+
+  .pay-card:hover,
+  .pay-patient-card:hover,
+  .pay-btn:active {
+    transform: none;
+  }
+
+  .pay-filters__status::before {
+    animation: none;
   }
 }

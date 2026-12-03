@@ -349,14 +349,13 @@ export default function PatientsPage() {
   return (
     <main className="patients-page">
       <header className="patients-page__header">
-        <div>
-          <span className="patients-page__eyebrow">
-            GESTIÓN CLÍNICA
-          </span>
+        <div className="patients-page__heading">
+          <h2 className="patients-page__title">
+            <span className="patients-page__title-primary">Lista</span>{" "}
+            <span className="patients-page__title-accent">de pacientes</span>
+          </h2>
 
-          <h1>Pacientes</h1>
-
-          <p>
+          <p className="patients-page__description">
             Administra los expedientes de tus pacientes.
           </p>
         </div>
