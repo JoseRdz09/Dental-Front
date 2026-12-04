@@ -21,6 +21,7 @@ export interface PendingPatient {
   last_contact_at: string | null;
   last_outcome: FollowupOutcome | null;
   scheduled_followup_at: string | null;
+  do_not_contact?: boolean;
 }
 
 export interface PendingResponse {
@@ -132,3 +133,27 @@ export type ContactPeriod =
   | 'last_30_days'
   | 'older_30_days'
   | 'never';
+
+//WhatsApp
+export interface WhatsAppTemplate {
+  id: number;
+  name: string;
+  category: string;
+  body: string;
+}
+
+export interface WhatsAppTemplatesResult {
+  templates: WhatsAppTemplate[];
+  clinicName: string;
+}
+export interface WhatsAppLinkPayload {
+  patient_id: number;
+  template_id?: number;
+  category?: string;
+  appointment_id?: number;
+}
+
+export interface WhatsAppLinkResult {
+  url: string;
+  message: string | null;
+}

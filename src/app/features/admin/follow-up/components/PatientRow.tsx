@@ -1,3 +1,4 @@
+import { useState } from 'react';
 
 import {
   formatDate,
@@ -8,14 +9,20 @@ import {
 import type {
   PendingPatient,
   FollowupOutcome,
-  FollowupStatus,
+  WhatsAppTemplate,
 } from '../types/FollowupTypes';
+
+import WhatsAppTemplateModal from './WhatsAppTemplateModal';
 
 import '../css/PatientRow.css';
 
 interface PatientRowProps {
   patient: PendingPatient;
   onFollowUp: (patient: PendingPatient) => void;
+  onWhatsApp: (patient: PendingPatient, templateId?: number) => void;
+  templates: WhatsAppTemplate[];
+  whatsappLoading?: boolean;
+  clinicName: string;
 }
 
 const outcomeLabels: Record<FollowupOutcome, string> = {
@@ -26,41 +33,52 @@ const outcomeLabels: Record<FollowupOutcome, string> = {
   wrong_number: 'Número incorrecto',
 };
 
-const followupStatusConfig: Record<
-  FollowupStatus,
-  { label: string; className: string }
-> = {
-  new: {
-    label: 'Sin contactar',
-    className: 'sg-followup-status--new',
-  },
-  recent: {
-    label: 'Contactado recientemente',
-    className: 'sg-followup-status--contacted',
-  },
-  pending: {
-    label: 'Seguimiento pendiente',
-    className: 'sg-followup-status--pending',
-  },
-  overdue: {
-    label: 'Seguimiento vencido',
-    className: 'sg-followup-status--overdue',
-  },
-};
-
 export default function PatientRow({
   patient: p,
   onFollowUp,
+  onWhatsApp,
+  templates,
+  whatsappLoading = false,
+  clinicName,
 }: PatientRowProps) {
+  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
+
   const patientName =
     [p.first_name, p.last_name].filter(Boolean).join(' ') ||
     'Paciente sin nombre';
 
   const hasContact = Boolean(p.last_contact_at);
+  const canWhatsApp = Boolean(p.phone) && !p.do_not_contact;
 
-  // El estado lo determina directamente el backend.
-  const status = followupStatusConfig[p.followup_status] ??
-    followupStatusConfig.new;
+  const followupDate = p.scheduled_followup_at
+    ? new Date(p.scheduled_followup_at)
+    : null;
+
+  const isFollowupOverdue =
+    followupDate !== null &&
+    !Number.isNaN(followupDate.getTime()) &&
+    followupDate.getTime() <= Date.now();
+
+  const statusLabel = !hasContact
+    ? 'Sin contactar'
+    : isFollowupOverdue
+      ? 'Seguimiento vencido'
+      : p.last_outcome
+        ? outcomeLabels[p.last_outcome]
+        : 'Contactado';
+
+  const statusClass = !hasContact
+    ? 'sg-followup-status--new'
+    : isFollowupOverdue
+      ? 'sg-followup-status--overdue'
+      : 'sg-followup-status--contacted';
+
+  const whatsappTitle = p.do_not_contact
+    ? 'El paciente pidió no ser contactado'
+    : !p.phone
+      ? 'Sin teléfono registrado'
+      : undefined;
+      
 
   return (
     <li className={`sg-row ${urgencyClass(p.days_since_last_visit)}`}>
@@ -71,10 +89,7 @@ export default function PatientRow({
         </div>
 
         <div className="sg-patient-info">
-          <strong className="sg-patient-name">
-            {patientName}
-          </strong>
-
+          <strong className="sg-patient-name">{patientName}</strong>
           <span className="sg-patient-phone">
             {p.phone || 'Sin teléfono registrado'}
           </span>
@@ -107,10 +122,8 @@ export default function PatientRow({
       <div className="sg-section sg-followup">
         <span className="sg-label">Estado del seguimiento</span>
 
-        <span
-          className={`sg-followup-status ${status.className}`}
-        >
-          {status.label}
+        <span className={`sg-followup-status ${statusClass}`}>
+          {statusLabel}
         </span>
 
         {hasContact && (
@@ -124,16 +137,34 @@ export default function PatientRow({
             Próximo contacto: {formatDate(p.scheduled_followup_at)}
           </span>
         )}
-
-        {p.last_outcome && (
-          <span className="sg-detail">
-            Resultado: {outcomeLabels[p.last_outcome]}
-          </span>
-        )}
       </div>
 
-      {/* Acción */}
+      
+      {/* ACCIONES */}
       <div className="sg-actions">
+        <button
+          type="button"
+          className="sg-btn sg-btn-whatsapp"
+          disabled={!canWhatsApp || whatsappLoading || templates.length === 0}
+          onClick={() => setShowWhatsAppModal(true)}
+          title={
+            whatsappTitle ||
+            (templates.length === 0
+              ? 'No hay plantillas disponibles'
+              : 'Seleccionar mensaje de WhatsApp')
+          }
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12.04 2C6.52 2 2.02 6.5 2.02 12.02c0 1.77.46 3.49 1.34 5.02L2 22l5.1-1.34a10 10 0 0 0 4.94 1.26h.01c5.52 0 10.02-4.5 10.02-10.02A10 10 0 0 0 12.04 2Zm0 18.23h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.03.8.81-2.95-.2-.31a8.2 8.2 0 1 1 6.91 3.79Z" />
+          </svg>
+
+          <span>WhatsApp</span>
+        </button>
+
         <button
           type="button"
           className="sg-btn sg-btn-primary"
@@ -157,6 +188,22 @@ export default function PatientRow({
           <span>Ver seguimiento</span>
         </button>
       </div>
+
+      {/* WHATSAPP MODAL */}
+      {showWhatsAppModal && (
+        <WhatsAppTemplateModal
+          patient={p}
+          templates={templates}
+          clinicName={clinicName}
+          loading={whatsappLoading}
+          onClose={() => setShowWhatsAppModal(false)}
+          onSend={(selectedTemplateId) => {
+            onWhatsApp(p, selectedTemplateId);
+            setShowWhatsAppModal(false);
+          }}
+        />
+      )}
+
     </li>
   );
 }

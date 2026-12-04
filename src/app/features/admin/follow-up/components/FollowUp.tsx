@@ -25,6 +25,8 @@ export default function FollowUp() {
     setSelected(null);
   };
 
+  
+
   return (
     <section className="sg">
       {/* <header className="sg-head">

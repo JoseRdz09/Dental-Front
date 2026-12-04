@@ -1,5 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 
 import { useFollowUps } from '../hooks/useFollowUps';
+import { useFollowupWhatsApp } from '../hooks/useFollowupWhatsApp';
+import { followupService } from '../services/FollowupService';
 import PatientRow from './PatientRow';
 
 import type {
@@ -10,7 +13,6 @@ import type {
 import { PAGE_SIZE } from '../constants/FollowupConstants';
 
 import '../css/PendingFollowUps.css';
-import LoadingScreen from '../../../../../assets/shared/components/LoadingScreen';
 
 interface PendingFollowUpsProps {
   contactPeriod: ContactPeriod | undefined;
@@ -83,6 +85,22 @@ export default function PendingFollowUps({
     reload,
   } = useFollowUps(contactPeriod);
 
+  // Plantillas de WhatsApp: cacheadas con TanStack Query (1 sola petición)
+  const { data: templatesData } = useQuery({
+    queryKey: ['whatsapp-templates', 'follow_up'],
+    queryFn: () => followupService.getWhatsAppTemplates('follow_up'),
+    staleTime: 1000 * 60 * 30, // 30 min sin volver a pedir
+    gcTime: 1000 * 60 * 60, // 1 h en memoria
+  });
+  const templates = templatesData?.templates ?? [];
+  const clinicName = templatesData?.clinicName ?? '';
+
+  const {
+    open: openWhatsApp,
+    loadingId,
+    error: whatsappError,
+  } = useFollowupWhatsApp(onFollowUp); // abre el modal de resultado
+
   const handleFilterChange = (period: ContactPeriod | undefined) => {
     if (period === contactPeriod) return;
 
@@ -137,7 +155,7 @@ export default function PendingFollowUps({
       <div className="sg-list-header">
         <div>
           <h2>
-            <span className="sg-title-primary">Pacientes</span>{" "}
+            <span className="sg-title-primary">Pacientes</span>{' '}
             <span className="sg-title-accent">pendientes</span>
           </h2>
           <span>Pacientes que necesitan seguimiento</span>
@@ -149,12 +167,6 @@ export default function PendingFollowUps({
             <span className="sg-total-label">Pacientes</span>
           </div>
         )}
-
-        {/* {fetching && !loading && (
-          <span className="sg-refreshing">
-            <LoadingScreen />
-          </span>
-        )} */}
       </div>
 
       <div className="sg-contact-filters">
@@ -184,6 +196,18 @@ export default function PendingFollowUps({
           })}
         </div>
       </div>
+
+      {whatsappError && (
+        <div className="sg-error" role="alert">
+          <div className="sg-error-content">
+            <span className="sg-error-icon">!</span>
+            <div>
+              <strong>No se pudo abrir WhatsApp</strong>
+              <p>{whatsappError}</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {error ? (
         <div className="sg-error" role="alert">
@@ -248,6 +272,10 @@ export default function PendingFollowUps({
                   key={patient.patient_id}
                   patient={patient}
                   onFollowUp={onFollowUp}
+                  onWhatsApp={openWhatsApp}
+                  templates={templates}
+                  clinicName={clinicName}
+                  whatsappLoading={loadingId === patient.patient_id}
                 />
               ))
             )}
@@ -303,7 +331,7 @@ export default function PendingFollowUps({
                       >
                         {p}
                       </button>
-                    )
+                    ),
                   )}
 
                   <button

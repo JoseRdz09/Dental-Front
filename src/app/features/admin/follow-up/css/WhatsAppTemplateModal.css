@@ -1,0 +1,573 @@
+
+/* =========================================
+   MODAL OVERLAY
+========================================= */
+
+.wa-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+
+  background: rgb(15 23 42 / 52%);
+  backdrop-filter: blur(3px);
+
+  overflow-y: auto;
+
+  animation: wa-overlay-in 0.18s ease;
+}
+
+
+/* =========================================
+   MODAL CONTAINER
+========================================= */
+
+.wa-modal {
+  position: relative;
+  flex: 0 1 560px;
+
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 48px);
+
+  margin: auto;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+
+  box-shadow: 0 20px 60px rgb(15 23 42 / 20%);
+}
+/* =========================================
+   HEADER
+========================================= */
+
+.wa-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 23px 25px 19px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.wa-modal-heading {
+  min-width: 0;
+}
+
+.wa-modal-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #16a34a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.wa-modal-heading h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.wa-modal-heading p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.wa-modal-close {
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e8edf4;
+  border-radius: 8px;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.wa-modal-close:hover:not(:disabled) {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.wa-modal-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   PATIENT INFORMATION
+========================================= */
+
+.wa-modal-patient {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 17px 22px 0;
+  padding: 13px 15px;
+  background: #f8fafc;
+  border: 1px solid #e8edf4;
+  border-radius: 10px;
+}
+
+.wa-modal-avatar {
+  display: flex;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.wa-modal-patient-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wa-modal-patient-info strong {
+  overflow: hidden;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-modal-patient-info span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.wa-modal-channel {
+  padding: 5px 9px;
+  color: #15803d;
+  background: #dcfce7;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* =========================================
+   CONTENT
+========================================= */
+
+.wa-modal-content {
+  flex: 1;
+  min-height: 0;
+  padding: 22px 22px;
+  overflow-y: auto;
+}
+
+.wa-modal-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.wa-modal-section-heading h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wa-modal-section-heading p {
+  margin: 5px 0 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.wa-modal-count {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* =========================================
+   TEMPLATE OPTIONS
+========================================= */
+
+.wa-template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.wa-template-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 14px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.wa-template-option:hover {
+  background: #f8fafc;
+  border-color: #86efac;
+}
+
+.wa-template-option.is-selected {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  box-shadow: 0 0 0 2px rgb(34 197 94 / 8%);
+}
+
+/* RADIO */
+
+.wa-template-radio {
+  display: flex;
+  flex: 0 0 17px;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 50%;
+}
+
+.wa-template-option.is-selected .wa-template-radio {
+  border-color: #16a34a;
+}
+
+.wa-template-radio span {
+  width: 9px;
+  height: 9px;
+  background: #16a34a;
+  border-radius: 50%;
+}
+
+/* TEMPLATE TEXT */
+
+.wa-template-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wa-template-info strong {
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.wa-template-info > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.wa-template-check {
+  color: #16a34a;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.wa-modal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 30px 15px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+}
+
+.wa-modal-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  color: #b45309;
+  background: #fef3c7;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.wa-modal-empty strong {
+  color: #334155;
+  font-size: 12px;
+}
+
+.wa-modal-empty p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* =========================================
+   MESSAGE PREVIEW
+========================================= */
+
+.wa-message-preview {
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #e8edf4;
+}
+
+.wa-preview-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+  color: #94a3b8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.wa-preview-heading span:last-child {
+  color: #16a34a;
+}
+
+.wa-preview-bubble {
+  max-width: 95%;
+  padding: 13px 15px;
+  color: #334155;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  border-radius: 4px 12px 12px 12px;
+  font-size: 12px;
+  word-break: break-word;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wa-preview-note {
+  margin: 9px 0 0;
+  color: #94a3b8;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.wa-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px;
+  background: #ffffff;
+  border-top: 1px solid #f1f5f9;
+}
+
+.wa-modal-cancel,
+.wa-modal-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.wa-modal-cancel {
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.wa-modal-cancel:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.wa-modal-send {
+  color: #ffffff;
+  background: #16a34a;
+  border: 1px solid #16a34a;
+}
+
+.wa-modal-send:hover:not(:disabled) {
+  background: #15803d;
+  border-color: #15803d;
+  box-shadow: 0 3px 10px rgb(22 163 74 / 18%);
+  transform: translateY(-1px);
+}
+
+.wa-modal-send svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.wa-modal-send:disabled,
+.wa-modal-cancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wa-modal-send:focus-visible,
+.wa-modal-cancel:focus-visible,
+.wa-template-option:focus-visible,
+.wa-modal-close:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 22%);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes wa-overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wa-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+  .wa-modal-overlay {
+    align-items: center;
+    padding: 12px;
+  }
+
+  .wa-modal {
+    flex: 0 1 560px;
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
+
+
+  .wa-modal-header {
+    padding: 20px 17px 16px;
+  }
+
+  .wa-modal-heading h2 {
+    font-size: 17px;
+  }
+
+  .wa-modal-patient {
+    margin: 14px 15px 0;
+  }
+
+  .wa-modal-content {
+    padding: 19px 15px;
+  }
+
+  .wa-modal-footer {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    padding: 13px 15px;
+    padding-bottom: max(13px, env(safe-area-inset-bottom));
+  }
+
+  .wa-modal-cancel,
+  .wa-modal-send {
+    width: 100%;
+    min-height: 43px;
+    padding: 0 9px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-modal-overlay,
+  .wa-modal,
+  .wa-template-option,
+  .wa-modal-send,
+  .wa-modal-cancel,
+  .wa-modal-close {
+    animation: none;
+    transition: none;
+  }
+
+  .wa-modal-send:hover {
+    transform: none;
+  }
+}

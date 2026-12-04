@@ -1,0 +1,587 @@
+/* =========================================
+   WHATSAPP MODAL - VARIABLES
+   (el modal se monta en <body>, fuera de .sg-pending,
+   por eso define sus propias variables)
+========================================= */
+
+.wa-modal-overlay {
+  --wa-green: #16a34a;
+  --wa-green-dark: #15803d;
+  --wa-green-soft: #f0fdf4;
+  --wa-green-border: #bbf7d0;
+  --wa-muted: #64748b;
+  --wa-border: #e8edf4;
+}
+
+/* =========================================
+   OVERLAY
+========================================= */
+
+.wa-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 48%);
+  backdrop-filter: blur(3px);
+  animation: wa-fade 0.18s ease;
+}
+
+/* =========================================
+   MODAL
+========================================= */
+
+.wa-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  max-height: min(640px, 92vh);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--wa-border);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgb(15 23 42 / 22%);
+  animation: wa-pop 0.2s ease;
+}
+
+.wa-modal:focus {
+  outline: none;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.wa-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--wa-border);
+}
+
+.wa-modal-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: var(--wa-green-dark);
+  background: var(--wa-green-soft);
+  border: 1px solid var(--wa-green-border);
+  border-radius: 12px;
+}
+
+.wa-modal-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.wa-modal-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.wa-modal-heading h3 {
+  margin: 0;
+  color: #172554;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
+}
+
+.wa-modal-heading p {
+  margin: 3px 0 0;
+  overflow: hidden;
+  color: var(--wa-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-modal-close {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--wa-muted);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.wa-modal-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wa-modal-close:hover {
+  color: #1e293b;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.wa-modal-close:focus-visible {
+  outline: 3px solid rgb(34 197 94 / 22%);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   BODY
+========================================= */
+
+.wa-modal-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 270px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.wa-templates,
+.wa-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 18px 20px;
+}
+
+.wa-templates {
+  border-right: 1px solid var(--wa-border);
+}
+
+.wa-section-label {
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.055em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* =========================================
+   TEMPLATE LIST
+========================================= */
+
+.wa-template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.wa-template {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.wa-template:hover:not(:disabled) {
+  background: #f8fffb;
+  border-color: #86efac;
+}
+
+.wa-template.active {
+  background: var(--wa-green-soft);
+  border-color: var(--wa-green);
+  box-shadow: 0 0 0 2px rgb(22 163 74 / 8%);
+}
+
+.wa-template:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.wa-template:focus-visible {
+  outline: 3px solid rgb(34 197 94 / 22%);
+  outline-offset: 2px;
+}
+
+.wa-template-name {
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.wa-template.active .wa-template-name {
+  color: var(--wa-green-dark);
+}
+
+.wa-template-category {
+  display: inline-flex;
+  padding: 3px 8px;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 700;
+  background: #f1f5f9;
+  border-radius: 20px;
+}
+
+.wa-template.active .wa-template-category {
+  color: var(--wa-green-dark);
+  background: #dcfce7;
+}
+
+/* =========================================
+   PREVIEW (CHAT)
+========================================= */
+
+.wa-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 220px;
+  padding: 18px;
+  overflow-y: auto;
+  background: #efeae2;
+  border: 1px solid #e5ddd0;
+  border-radius: 12px;
+}
+
+.wa-bubble {
+  position: relative;
+  align-self: flex-end;
+  width: fit-content;
+  max-width: 92%;
+  padding: 9px 12px 7px;
+  background: #d9fdd3;
+  border-radius: 10px 0 10px 10px;
+  box-shadow: 0 1px 1px rgb(15 23 42 / 12%);
+}
+
+.wa-bubble::after {
+  position: absolute;
+  top: 0;
+  right: -7px;
+  width: 0;
+  height: 0;
+  content: '';
+  border-top: 8px solid #d9fdd3;
+  border-right: 8px solid transparent;
+}
+
+.wa-bubble-text {
+  margin: 0;
+  color: #111b21;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wa-bubble-time {
+  display: block;
+  margin-top: 4px;
+  color: #667781;
+  font-size: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   STATES
+========================================= */
+
+.wa-state {
+  padding: 16px;
+  color: var(--wa-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+.wa-state p {
+  margin: 0;
+}
+
+.wa-state--error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.wa-link {
+  margin-top: 8px;
+  padding: 0;
+  color: #dc2626;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* =========================================
+   SKELETON
+========================================= */
+
+.wa-skeleton {
+  display: block;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: wa-shimmer 1.5s infinite;
+}
+
+.wa-skeleton--template {
+  height: 62px;
+  border-radius: 10px;
+}
+
+.wa-skeleton--line {
+  width: 230px;
+  max-width: 100%;
+  height: 11px;
+  margin: 7px 0;
+}
+
+.wa-skeleton--line.short {
+  width: 130px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.wa-modal-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 20px;
+  background: #fafbfd;
+  border-top: 1px solid var(--wa-border);
+}
+
+.wa-modal-error {
+  margin: 0;
+  padding: 9px 12px;
+  color: #b91c1c;
+  font-size: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+}
+
+.wa-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.wa-btn svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.wa-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.wa-btn:focus-visible {
+  outline: 3px solid rgb(34 197 94 / 25%);
+  outline-offset: 2px;
+}
+
+.wa-btn-secondary {
+  color: #475569;
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.wa-btn-secondary:hover {
+  color: #1e293b;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.wa-btn-primary {
+  color: #ffffff;
+  background: var(--wa-green);
+  border-color: var(--wa-green);
+  box-shadow: 0 2px 6px rgb(22 163 74 / 20%);
+}
+
+.wa-btn-primary:hover:not(:disabled) {
+  background: var(--wa-green-dark);
+  border-color: var(--wa-green-dark);
+}
+
+.wa-btn-primary:disabled {
+  color: #94a3b8;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes wa-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wa-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@keyframes wa-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* =========================================
+   MOBILE (bottom sheet)
+========================================= */
+
+@media (max-width: 640px) {
+  .wa-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .wa-modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    animation: wa-sheet 0.22s ease;
+  }
+
+  .wa-modal-header {
+    padding: 15px 16px;
+  }
+
+  .wa-modal-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .wa-templates,
+  .wa-preview {
+    padding: 14px 16px;
+  }
+
+  .wa-templates {
+    border-right: 0;
+    border-bottom: 1px solid var(--wa-border);
+  }
+
+  .wa-template-list {
+    max-height: 190px;
+  }
+
+  .wa-chat {
+    min-height: 150px;
+    padding: 14px;
+  }
+
+  .wa-modal-footer {
+    padding: 13px 16px;
+  }
+
+  .wa-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wa-btn {
+    min-height: 42px;
+  }
+}
+
+@keyframes wa-sheet {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-modal-overlay,
+  .wa-modal,
+  .wa-skeleton {
+    animation: none;
+  }
+
+  .wa-btn,
+  .wa-template,
+  .wa-modal-close {
+    transition: none;
+  }
+
+  .wa-btn:active {
+    transform: none;
+  }
+}
