@@ -1,0 +1,316 @@
+
+/* =========================================
+   EXPENSES TABLE
+   ========================================= */
+
+.fin-panel--flush {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+/* Header */
+.fin-table__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.fin-panel__title {
+  margin: 0;
+  color: #172554;
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+/* Toolbar */
+.fin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fin-input {
+  height: 40px;
+  padding: 0 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #334155;
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fin-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+}
+
+.fin-input--search {
+  width: 245px;
+}
+
+.fin-input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.fin-input select,
+select.fin-input {
+  cursor: pointer;
+  min-width: 125px;
+}
+
+/* Table wrapper */
+.fin-table__wrap {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.fin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-family: "Manrope", sans-serif;
+}
+
+/* Table header */
+.fin-table thead {
+  background: #f8fafc;
+}
+
+.fin-table th {
+  padding: 13px 17px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid #e9eef5;
+}
+
+.fin-table th:first-child,
+.fin-table td:first-child {
+  padding-left: 24px;
+}
+
+.fin-table th:last-child,
+.fin-table td:last-child {
+  padding-right: 24px;
+}
+
+/* Table body */
+.fin-table td {
+  padding: 16px 17px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid #f0f2f6;
+  vertical-align: middle;
+}
+
+.fin-table tbody tr {
+  transition: background 0.18s ease;
+}
+
+.fin-table tbody tr:hover {
+  background: #f8faff;
+}
+
+.fin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Description */
+.fin-table__main {
+  display: block;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.fin-table__sub {
+  display: block;
+  margin-top: 4px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Category */
+.fin-cats__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.fin-dot {
+  display: inline-block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+/* Amount */
+.is-right {
+  text-align: right !important;
+}
+
+.is-num {
+  color: #172554 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.is-nowrap {
+  white-space: nowrap;
+  color: #64748b !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status badges */
+.fin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fin-badge--paid {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.fin-badge--pending {
+  color: #b45309;
+  background: #fff7ed;
+}
+
+.fin-badge--overdue {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+/* Actions */
+.fin-table__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 13px;
+  white-space: nowrap;
+}
+
+.fin-link {
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.fin-link:hover {
+  color: #1d4ed8;
+}
+
+.fin-link--accent {
+  color: #2563eb;
+}
+
+.fin-link--accent:hover {
+  color: #1e40af;
+}
+
+.fin-link--danger {
+  color: #94a3b8;
+}
+
+.fin-link--danger:hover {
+  color: #dc2626;
+}
+
+/* Empty state */
+.fin-table__empty td {
+  height: 150px;
+  padding: 30px !important;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .fin-table__bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fin-toolbar {
+    width: 100%;
+  }
+
+  .fin-input--search {
+    flex: 1;
+    width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .fin-table__bar {
+    padding: 18px 16px;
+  }
+
+  .fin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fin-input,
+  .fin-input--search {
+    width: 100%;
+  }
+
+  .fin-table {
+    min-width: 850px;
+  }
+
+  .fin-table th:first-child,
+  .fin-table td:first-child {
+    padding-left: 16px;
+  }
+
+  .fin-table th:last-child,
+  .fin-table td:last-child {
+    padding-right: 16px;
+  }
+}

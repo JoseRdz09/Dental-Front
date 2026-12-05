@@ -23,67 +23,6 @@
   color: var(--treatment-text);
 }
 
-/* ==========================================
-   HEADER
-========================================== */
-
-.treatments__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.treatments__heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.treatments__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: #eff4ff;
-  color: var(--treatment-border);
-}
-
-.treatments__title {
-  margin: 0;
-  color: var(--treatment-primary);
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
-
-.treatments__description {
-  margin-top: 8px;
-  color: var(--treatment-muted);
-  font-size: 13px;
-}
-
-.treatments__count {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 14px;
-  border: 1px solid rgba(71, 118, 230, 0.2);
-  border-radius: 9px;
-  background: #f4f7ff;
-  color: var(--treatment-primary);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.treatments__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--treatment-border);
-}
 
 /* ==========================================
    TABLE

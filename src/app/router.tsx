@@ -14,9 +14,11 @@ import Clinicalteam from "./features/owner/clinical-team/pages/ClinicalteamPage.
 import BillingPage from "./features/owner/Billing/pages/BillingPage.tsx";
 import TreatmentsPage from "./features/owner/treatments/pages/TreatmentsPage.tsx";
 import PaymentsPage from "./features/admin/payment/pages/PaymentsPage.tsx";
-import PayrollPage from "./features/owner/payroll/pages/PayrollPage.tsx";
+import FinancesPage from "./features/owner/finances/pages/FinancesPage.tsx";
 import NotificatiosnPage from "./features/admin/notifications/pages/NotificationsPage.tsx";
 import FolloUpPage from "./features/admin/follow-up/pages/FollowUpPage.tsx";
+import InventoryPage from "./features/owner/inventory/pages/InventoryPage.tsx"
+import WhatsAppTemplatesPage from "./features/owner/watsApp-templates/pages/WhatsAppTemplatesPage.tsx"
 
 
 
@@ -36,10 +38,12 @@ export default function AppRouter() {
             />
             <Route path="/clinics" element={<ClinicsPage />} />
             <Route path="/team" element={<Clinicalteam />} />
-            <Route path="/payroll" element={<PayrollPage />} />
+            <Route path="/finances" element={<FinancesPage />} />
             <Route path="/billing" element={<BillingPage />} />
             <Route path="/treatments" element={<TreatmentsPage />} />
-            <Route path="/inventory" element={<TreatmentsPage />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/" element={< FolloUpPage />} />
+            <Route path="/whatsapptamplates" element={<WhatsAppTemplatesPage />} />
             <Route path="/owner-settings" element={<SettingsPage />} />
           </Route>
         </Route>

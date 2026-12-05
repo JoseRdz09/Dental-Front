@@ -239,7 +239,7 @@ export default function TreatmentsPage({
     <div className="treatments">
 
       {/* Header */}
-      <div className="treatments__header">
+      {/* <div className="treatments__header">
         <div>
           <div className="treatments__heading">
             <div className="treatments__icon">
@@ -247,7 +247,8 @@ export default function TreatmentsPage({
             </div>
 
             <h1 className="treatments__title">
-              Tratamientos
+              <span className="treatments__title-primary">Trata</span>
+              <span className="treatments__title-accent">mientos</span>
             </h1>
           </div>
 
@@ -260,7 +261,7 @@ export default function TreatmentsPage({
           <span className="treatments__dot" />
           <span>{treatments.length} Tratamientos</span>
         </div>
-      </div>
+      </div> */}
 
       {/* Search */}
       <div className="treatments__toolbar">

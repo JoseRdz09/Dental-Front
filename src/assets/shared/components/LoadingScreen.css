@@ -1,15 +1,33 @@
+
+/* Loading de página, respetando el sidebar */
 .loading-screen {
-  width: 100%;
-  min-height: 250px;
-  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 260px; /* Ancho del sidebar */
+  width: calc(100% - 260px);
+  height: 100dvh;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   background: #fff;
+  z-index: 100;
+}
+
+/* Loading dentro de una sección */
+.loading-screen--section {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 250px;
+  height: 100%;
+  z-index: 1;
   border-radius: 12px;
 }
 
+/* Animación */
 .loading-screen__animation {
   width: 150px;
   height: 237px;

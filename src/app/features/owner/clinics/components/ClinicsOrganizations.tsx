@@ -84,9 +84,15 @@ export default function ClinicsOrganizations() {
   return (
     <section className="clinics-organizations">
       <header className="clinics-header">
-        <div>
-          <h2>Mis clínicas</h2>
-          <p>Administra las clínicas de tu organización.</p>
+        <div className="clinics-header__heading">
+          <h2>
+            <span className="clinics-header__title-primary">Mis</span>{" "}
+            <span className="clinics-header__title-accent">clínicas</span>
+          </h2>
+
+          <p className="clinics-header__description">
+            Administra las clínicas de tu organización.
+          </p>
         </div>
 
         <button

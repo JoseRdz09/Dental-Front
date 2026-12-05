@@ -6,7 +6,13 @@ import loadingAnimation from "../../../assets/animations/lottieflow-loading.json
 
 import "./LoadingScreen.css";
 
-export default function LoadingScreen() {
+interface Props {
+  variant?: "screen" | "section";
+}
+
+export default function LoadingScreen({
+  variant = "screen",
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,13 +28,15 @@ export default function LoadingScreen() {
       animationData: loadingAnimation,
     });
 
-    return () => {
-      animation.destroy();
-    };
+    return () => animation.destroy();
   }, []);
 
   return (
-    <div className="loading-screen">
+    <div
+      className={`loading-screen ${
+        variant === "section" ? "loading-screen--section" : ""
+      }`}
+    >
       <div
         ref={containerRef}
         className="loading-screen__animation"

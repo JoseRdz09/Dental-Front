@@ -82,7 +82,18 @@ export default function TreatmentsPage() {
 
   return (
     <div className="treatments-page">
-      <h1>Tratamientos</h1>
+      <div className="treatments__header">
+        <div className="treatments__heading">
+          <h1 className="treatments__title">
+            <span className="treatments__title-primary">Trata</span>
+            <span className="treatments__title-accent">mientos</span>
+          </h1>
+
+          <p className="treatments__description">
+            Gestiona los tratamientos y precios de tu clínica.
+          </p>
+        </div>
+      </div>
       
       <div className="treatments-page__toolbar">
 

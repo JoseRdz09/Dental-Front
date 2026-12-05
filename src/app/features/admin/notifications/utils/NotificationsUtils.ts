@@ -26,10 +26,32 @@ export function formatRemaining(minutes: number) {
   return restHours ? `En ${days} d ${restHours} h` : `En ${days} d`;
 }
 
-export function formatContacted(iso: string | null, timeZone: string) {
-  if (!iso) return 'Sin contactar';
-  const { date, time } = formatDateTime(iso, timeZone);
-  return `${date}, ${time}`;
+export function formatContacted(iso: string | null, timezone: string): string {
+  if (!iso) return 'Sin contacto';
+
+  const d = new Date(iso);
+  const text = new Intl.DateTimeFormat('es-MX', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: timezone,
+  }).format(d);
+
+  return `${text} h`;
+}
+
+export function formatAgo(iso: string | null): string | null {
+  if (!iso) return null;
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return 'hace un momento';
+  if (mins < 60) return `hace ${mins} min`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `hace ${hours} h`;
+  const days = Math.floor(hours / 24);
+  return `hace ${days} ${days === 1 ? 'día' : 'días'}`;
 }
 
 export function formatContactCount(count: number) {
@@ -38,13 +60,15 @@ export function formatContactCount(count: number) {
 
 /** Convierte los filtros de UI en query params según la pestaña activa. */
 export function buildListParams(tab: TabKey, filters: Filters): Record<string, unknown> {
-  if (tab === 'reminders') {
-    return { window: filters.reminderWindow, only_unsent: filters.onlyUnsent ? 1 : 0 };
+  const params: Record<string, unknown> = {
+    only_unsent: filters.onlyUnsent,
+  };
+
+  if (tab === 'confirmed') {
+    params.window = filters.reminderWindow;
   }
-  if (tab === 'unconfirmed' && filters.withinHours) {
-    return { within_hours: Number(filters.withinHours) };
-  }
-  return {};
+
+  return params;
 }
 
 export function getErrorMessage(error: unknown, fallback: string) {

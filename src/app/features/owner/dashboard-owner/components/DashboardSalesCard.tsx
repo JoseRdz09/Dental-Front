@@ -15,7 +15,7 @@ const DashboardSalesCard = ({ sales }: Props) => {
     <article className="dashboard-sales-card">
       <div className="dashboard-sales-card__header">
         <div>
-          <span>Ingresos del periodo</span>
+          <span>Ingresos del día</span>
           <p>Ingresos registrados según el filtro seleccionado</p>
         </div>
 
@@ -28,7 +28,7 @@ const DashboardSalesCard = ({ sales }: Props) => {
 
       <div className="dashboard-sales-card__footer">
         <TrendingUp size={15} />
-        <span>Ingresos del periodo seleccionado</span>
+        <span>Ingresos del día seleccionado</span>
       </div>
     </article>
   );

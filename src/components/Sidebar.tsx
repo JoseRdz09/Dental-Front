@@ -19,6 +19,7 @@ import {
   CreditCard,
   Banknote,
   LayoutDashboard,
+  MessagesCircle,
 } from "lucide-react";
 
 import { useAuth } from "../app/features/auth/useAuth";
@@ -36,9 +37,10 @@ const ownerMenuItems = [
   { label: "Clínicas", path: "/clinics", icon: Building2 },
   { label: "Equipo Clínico", path: "/team", icon: Users },
   { label: "Tratamientos", path: "/treatments", icon: Pill },
-  { label: "Nóminas",path: "./payroll", icon: HandCoins },
+  { label: "Gastos y finanzas",path: "./finances", icon: HandCoins },
   { label: "Facturación", path: "/billing", icon: CreditCard },
-  { label: "Inventario", path: "/billing", icon: PackagePlus },
+  { label: "Inventario", path: "/inventory", icon: PackagePlus },
+  { label: "Plantillas de WhatsApp", path: "/whatsapptamplates", icon :MessagesCircle},
   { label: "Configuración", path: "/owner-settings", icon: Settings },
 ];
 

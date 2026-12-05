@@ -30,11 +30,16 @@ const DashboardStats = ({ stats, date }: Props) => {
     year: "numeric",
   });
 
+  const formattedMonth = selectedDate.toLocaleDateString("es-MX", {
+    month: "long",
+    year: "numeric",
+  });
+
   const cards = [
     {
-      title: "Ingresos",
+      title: "Ingresos del mes",
       value: currencyFormatter.format(stats.monthlyIncome),
-      description: `Ingresos registrados el ${formattedDate}`,
+      description: `Ingresos registrados durante ${formattedMonth}`,
       icon: Wallet,
       variant: "blue" as const,
     },
@@ -64,10 +69,7 @@ const DashboardStats = ({ stats, date }: Props) => {
   return (
     <section className="dashboard-stats">
       {cards.map((card) => (
-        <DashboardStatCard
-          key={card.title}
-          {...card}
-        />
+        <DashboardStatCard key={card.title} {...card} />
       ))}
     </section>
   );

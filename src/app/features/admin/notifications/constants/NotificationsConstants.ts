@@ -4,28 +4,33 @@ export const TAB_CONFIG: Record<
   TabKey,
   { category: string; action: string; emptyTitle: string; empty: string }
 > = {
-  confirmations: {
+  pending: {
     category: 'confirmation',
     action: 'Pedir confirmación',
     emptyTitle: 'Todo al día',
     empty: 'No hay citas pendientes de confirmar.',
   },
-  reminders: {
+  confirmed: {
     category: 'reminder',
     action: 'Enviar recordatorio',
     emptyTitle: 'Sin recordatorios pendientes',
     empty: 'No hay recordatorios por enviar.',
   },
-  unconfirmed: {
-    category: 'confirmation',
-    action: 'Volver a contactar',
-    emptyTitle: 'Sin citas por confirmar',
-    empty: 'Todos los pacientes contactados ya confirmaron.',
+  completed: {
+    category: 'thank_you',
+    action: 'Agradecer visita',
+    emptyTitle: 'Sin agradecimientos pendientes',
+    empty: 'No hay visitas recientes por agradecer.',
+  },
+  cancelled: {
+    category: 'reschedule',
+    action: 'Invitar a reagendar',
+    emptyTitle: 'Sin citas canceladas',
+    empty: 'No hay citas canceladas por contactar.',
   },
 };
 
 export const DEFAULT_FILTERS: Filters = {
-  reminderWindow: 'tomorrow',
+  reminderWindow: 'all',
   onlyUnsent: true,
-  withinHours: '',
 };

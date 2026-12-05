@@ -6,28 +6,46 @@
 .clinics-organizations {
   width: 100%;
   min-width: 0;
-  padding: 32px;
   box-sizing: border-box;
 }
+
+/* =========================================
+   CLINICS HEADER
+========================================= */
 
 .clinics-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
+  min-width: 0;
+  margin-bottom: 28px;
 }
 
-.clinics-header h2 {
-  margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 700;
-  color: #0f172a;
+.clinics-header__heading {
+  min-width: 0;
 }
 
-.clinics-header p {
+.clinics-header__heading h2 {
   margin: 0;
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+
+.clinics-header__title-primary {
+  color: #172554;
+}
+
+.clinics-header__title-accent {
+  color: #2563eb;
+}
+
+.clinics-header__description {
+  margin: 6px 0 0;
   color: #64748b;
-  font-size: 16px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 /* =========================

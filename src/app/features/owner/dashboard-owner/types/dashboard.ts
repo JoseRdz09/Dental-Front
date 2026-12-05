@@ -16,6 +16,7 @@ export interface DashboardStatsData {
   completedAppointments: number;
   todaySales: number;
   chart: DashboardChartItem[];
+  dailyIncome: number;
 }
 
 // types/dashboard.ts

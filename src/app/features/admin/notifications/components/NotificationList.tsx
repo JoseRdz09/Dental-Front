@@ -2,6 +2,7 @@ import { TAB_CONFIG } from '../constants/NotificationsConstants';
 import type { Meta, NotificationRow, TabKey } from '../types/NotificationsTypes';
 import {
   buildTemplateVars,
+  formatAgo,
   formatContactCount,
   formatContacted,
   formatDateTime,
@@ -10,12 +11,35 @@ import {
 } from '../utils/NotificationsUtils';
 import { NotificationEmpty } from './NotificationStates';
 import { WhatsAppButton } from './WhatsAppButton';
+import '../css/NotificationList.css';
 
-const STATUS: Record<TabKey, { className: string; label: string }> = {
-  confirmations: { className: 'sg-followup-status--pending', label: 'Pendiente de confirmación' },
-  reminders: { className: 'sg-followup-status--contacted', label: 'Confirmada' },
-  unconfirmed: { className: 'sg-followup-status--overdue', label: 'Sin respuesta' },
+type Status = { className: string; label: string };
+
+const SENT = 'sg-followup-status--contacted';
+
+const STATUS_BY_TAB: Record<TabKey, { sent: Status; notSent: Status }> = {
+  pending: {
+    sent: { className: SENT, label: 'Confirmación solicitada' },
+    notSent: { className: 'sg-followup-status--pending', label: 'Pendiente de confirmación' },
+  },
+  confirmed: {
+    sent: { className: SENT, label: 'Recordatorio enviado' },
+    notSent: { className: 'sg-followup-status--confirmed', label: 'Confirmada' },
+  },
+  completed: {
+    sent: { className: SENT, label: 'Agradecimiento enviado' },
+    notSent: { className: 'sg-followup-status--confirmed', label: 'Completada' },
+  },
+  cancelled: {
+    sent: { className: SENT, label: 'Invitación enviada' },
+    notSent: { className: 'sg-followup-status--pending', label: 'Cancelada' },
+  },
 };
+
+function getStatus(tab: TabKey, contacts: number): Status {
+  const status = STATUS_BY_TAB[tab];
+  return contacts > 0 ? status.sent : status.notSent;
+}
 
 type RowProps = {
   tab: TabKey;
@@ -26,9 +50,13 @@ type RowProps = {
 
 function Row({ tab, row, timezone, onSent }: RowProps) {
   const config = TAB_CONFIG[tab];
-  const status = STATUS[tab];
   const { date, time } = formatDateTime(row.start_at, timezone);
-  const contacts = tab === 'reminders' ? row.reminder_contacts : row.confirmation_contacts;
+
+  const contacts = row.contacts ?? 0;
+  const lastContactAt = row.last_contact_at;
+  const status = getStatus(tab, contacts);
+  const ago = formatAgo(lastContactAt);
+  const showRemaining = tab === 'pending' || tab === 'confirmed';
 
   return (
     <li className={`sg-row ${row.is_urgent ? 'sg-urgency-high' : ''}`}>
@@ -47,7 +75,7 @@ function Row({ tab, row, timezone, onSent }: RowProps) {
         <span className="sg-time sg-capitalize">{date}</span>
         <span className="sg-detail">
           {time} h
-          {tab === 'unconfirmed' && (
+          {showRemaining && row.minutes_until >= 0 && (
             <>
               {' · '}
               <span className={row.is_urgent ? 'sg-detail--urgent' : undefined}>
@@ -65,12 +93,20 @@ function Row({ tab, row, timezone, onSent }: RowProps) {
       </div>
 
       <div className="sg-section sg-followup">
-        <span className="sg-label">Estado</span>
+        <span className="sg-label">Seguimiento</span>
         <span className={`sg-followup-status ${status.className}`}>{status.label}</span>
-        <span className="sg-detail">
-          {formatContacted(row.last_contacted_at, timezone)}
-          {contacts > 0 && ` · ${formatContactCount(contacts)}`}
-        </span>
+
+        {contacts > 0 ? (
+          <>
+            <span className="sg-detail">
+              Contactado: {formatContacted(lastContactAt, timezone)}
+              {ago && ` (${ago})`}
+            </span>
+            <span className="sg-detail">{formatContactCount(contacts)}</span>
+          </>
+        ) : (
+          <span className="sg-detail">Aún no contactado</span>
+        )}
       </div>
 
       <div className="sg-actions">
@@ -80,7 +116,7 @@ function Row({ tab, row, timezone, onSent }: RowProps) {
           variables={buildTemplateVars(row, timezone)}
           appointmentId={row.appointment_id}
           category={config.category}
-          label={config.action}
+          label={contacts > 0 ? 'Volver a contactar' : config.action}
           disabled={!row.patient.has_whatsapp}
           disabledReason="El paciente no tiene un teléfono válido"
           onSent={onSent}

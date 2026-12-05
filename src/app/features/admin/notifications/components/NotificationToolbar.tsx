@@ -1,18 +1,29 @@
 import type { Filters, ReminderWindow, Summary, TabKey } from '../types/NotificationsTypes';
 
-/* ------------------------------------------------------------------ Tabs */
-
-const TABS: { key: TabKey; label: string; badge: (s: Summary) => number }[] = [
-  { key: 'confirmations', label: 'Confirmación de citas', badge: (s) => s.confirmations },
-  { key: 'reminders', label: 'Recordatorios', badge: () => 0 },
-  { key: 'unconfirmed', label: 'Citas no confirmadas', badge: (s) => s.unconfirmed },
+const TABS: { key: TabKey; label: string; description: string }[] = [
+  {
+    key: 'pending',
+    label: 'Pendientes',
+    description: 'Citas por confirmar. Envía el mensaje para que el paciente confirme su asistencia.',
+  },
+  {
+    key: 'confirmed',
+    label: 'Confirmadas',
+    description: 'Citas confirmadas. Envía un recordatorio de la fecha y hora de su cita.',
+  },
+  {
+    key: 'completed',
+    label: 'Completadas',
+    description: 'Citas ya atendidas. Envía un mensaje de agradecimiento por su visita.',
+  },
+  {
+    key: 'cancelled',
+    label: 'Canceladas',
+    description: 'Citas canceladas. Invita al paciente a reagendar su cita.',
+  },
 ];
 
-function Tabs({
-  active,
-  summary,
-  onChange,
-}: {
+function Tabs({ active, summary, onChange }: {
   active: TabKey;
   summary: Summary | null;
   onChange: (tab: TabKey) => void;
@@ -20,13 +31,14 @@ function Tabs({
   return (
     <div role="tablist" aria-label="Secciones de notificaciones" className="sg-tabs">
       {TABS.map((t) => {
-        const badge = summary ? t.badge(summary) : 0;
+        const badge = summary?.[t.key] ?? 0;
         return (
           <button
             key={t.key}
             role="tab"
             type="button"
             aria-selected={active === t.key}
+            title={t.description}
             onClick={() => onChange(t.key)}
             className={`sg-tab ${active === t.key ? 'active' : ''}`}
           >
@@ -39,72 +51,10 @@ function Tabs({
   );
 }
 
-/* --------------------------------------------------------------- Filtros */
-
-type FiltersProps = {
-  filters: Filters;
-  summary: Summary | null;
-  onChange: (patch: Partial<Filters>) => void;
-};
-
-function ReminderFilters({ filters, summary, onChange }: FiltersProps) {
-  const options: { key: ReminderWindow; label: string; count?: number }[] = [
-    { key: 'tomorrow', label: 'Citas de mañana', count: summary?.reminders_tomorrow },
-    { key: 'upcoming', label: 'Próximas horas', count: summary?.reminders_upcoming },
-  ];
-
-  return (
-    <div className="sg-contact-filters">
-      <span className="sg-filter-label">Periodo</span>
-      <div className="sg-filter-options">
-        {options.map(({ key, label, count }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={filters.reminderWindow === key}
-            onClick={() => onChange({ reminderWindow: key })}
-            className={`sg-filter ${filters.reminderWindow === key ? 'active' : ''}`}
-          >
-            {label}
-            {count ? ` (${count})` : ''}
-          </button>
-        ))}
-      </div>
-
-      <label className="sg-check">
-        <input
-          type="checkbox"
-          checked={filters.onlyUnsent}
-          onChange={(e) => onChange({ onlyUnsent: e.target.checked })}
-        />
-        Ocultar los que ya recibieron recordatorio
-      </label>
-    </div>
-  );
+function TabDescription({ tab }: { tab: TabKey }) {
+  const current = TABS.find((t) => t.key === tab);
+  return current ? <p className="sg-tab-description">{current.description}</p> : null;
 }
-
-function UnconfirmedFilters({ filters, onChange }: FiltersProps) {
-  return (
-    <div className="sg-contact-filters">
-      <label className="sg-filter-label" htmlFor="sg-within-hours">
-        Mostrar citas que empiezan en
-      </label>
-      <select
-        id="sg-within-hours"
-        className="sg-select"
-        value={filters.withinHours}
-        onChange={(e) => onChange({ withinHours: e.target.value })}
-      >
-        <option value="">Cualquier momento</option>
-        <option value="24">Las próximas 24 h</option>
-        <option value="48">Las próximas 48 h</option>
-        <option value="72">Los próximos 3 días</option>
-      </select>
-    </div>
-  );
-}
-
-/* --------------------------------------------------------------- Toolbar */
 
 type Props = {
   tab: TabKey;
@@ -114,16 +64,47 @@ type Props = {
   onFiltersChange: (patch: Partial<Filters>) => void;
 };
 
+const WINDOWS: { key: ReminderWindow; label: string }[] = [
+  { key: 'all', label: 'Todas' },
+  { key: 'tomorrow', label: 'Citas de mañana' },
+  { key: 'upcoming', label: 'Próximas horas' },
+];
+
 export function NotificationToolbar({ tab, filters, summary, onTabChange, onFiltersChange }: Props) {
   return (
     <>
       <Tabs active={tab} summary={summary} onChange={onTabChange} />
-      {tab === 'reminders' && (
-        <ReminderFilters filters={filters} summary={summary} onChange={onFiltersChange} />
-      )}
-      {tab === 'unconfirmed' && (
-        <UnconfirmedFilters filters={filters} summary={summary} onChange={onFiltersChange} />
-      )}
+      <TabDescription tab={tab} />
+
+      <div className="sg-contact-filters">
+        {tab === 'confirmed' && (
+          <>
+            <span className="sg-filter-label">Periodo</span>
+            <div className="sg-filter-options">
+              {WINDOWS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={filters.reminderWindow === key}
+                  onClick={() => onFiltersChange({ reminderWindow: key })}
+                  className={`sg-filter ${filters.reminderWindow === key ? 'active' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        <label className="sg-check">
+          <input
+            type="checkbox"
+            checked={filters.onlyUnsent}
+            onChange={(e) => onFiltersChange({ onlyUnsent: e.target.checked })}
+          />
+          Ocultar las que ya recibieron mensaje
+        </label>
+      </div>
     </>
   );
 }
