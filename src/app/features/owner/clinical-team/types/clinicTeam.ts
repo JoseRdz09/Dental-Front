@@ -13,6 +13,10 @@ export interface ClinicTeamMember {
   role: ClinicTeamRole;
   created_at: string;
   updated_at: string;
+
+  // Datos profesionales del odontólogo
+  professional_license?: string | null;
+  institution?: string | null;
 }
 
 export interface ClinicTeamResponse {
@@ -37,6 +41,8 @@ export interface CreateClinicTeamMemberPayload {
   name: string;
   email: string;
   role: ClinicTeamRole;
+  professional_license?: string;
+  institution?: string;
 }
 
 export interface UpdateClinicTeamMemberPayload {
@@ -44,13 +50,14 @@ export interface UpdateClinicTeamMemberPayload {
   email: string;
   role: ClinicTeamRole;
   generate_temporary_password: boolean;
+  professional_license?: string;
+  institution?: string;
 }
 
 export interface CreateClinicTeamMemberResponse {
   message?: string;
   temporary_password?: string;
 }
-
 
 export interface ClinicTeamEditModalProps {
   clinicId: number;

@@ -14,9 +14,7 @@ import {
 
 import { updateClinicTeamMember } from "../services/clinicTeamServices";
 
-import {
-  CLINIC_TEAM_ROLES,
-} from "../types/clinicTeam";
+import { CLINIC_TEAM_ROLES } from "../types/clinicTeam";
 
 import type {
   ClinicTeamRole,
@@ -42,6 +40,13 @@ export default function ClinicTeamEditModal({
   const [email, setEmail] = useState(member.email);
   const [role, setRole] = useState<ClinicTeamRole>(member.role);
 
+  const [professionalLicense, setProfessionalLicense] = useState(
+    member.professional_license ?? "",
+  );
+  const [institution, setInstitution] = useState(
+    member.institution ?? "",
+  );
+
   const [generatePassword, setGeneratePassword] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -52,6 +57,12 @@ export default function ClinicTeamEditModal({
   const [successMessage, setSuccessMessage] = useState("");
 
   const showingTemporaryPassword = Boolean(temporaryPassword);
+
+  // Solo se permite generar contraseña para una recepcionista
+  // que ya tiene ese rol.
+  const canGeneratePassword = role === "clinic_admin";
+
+  const isDentist = role === "dentist";
 
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
@@ -71,9 +82,7 @@ export default function ClinicTeamEditModal({
     };
   }, [loading, showingTemporaryPassword, onClose]);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (loading) return;
@@ -86,9 +95,16 @@ export default function ClinicTeamEditModal({
 
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedLicense = professionalLicense.trim();
+    const normalizedInstitution = institution.trim();
 
     if (!normalizedName || !normalizedEmail) {
       setError("Completa el nombre y el correo electrónico.");
+      return;
+    }
+
+    if (isDentist && (!normalizedLicense || !normalizedInstitution)) {
+      setError("Completa la cédula profesional y la institución.");
       return;
     }
 
@@ -102,7 +118,14 @@ export default function ClinicTeamEditModal({
           name: normalizedName,
           email: normalizedEmail,
           role,
-          generate_temporary_password: generatePassword,
+
+          ...(isDentist && {
+            professional_license: normalizedLicense,
+            institution: normalizedInstitution,
+          }),
+
+          generate_temporary_password:
+            canGeneratePassword && generatePassword,
         },
       );
 
@@ -145,6 +168,23 @@ export default function ClinicTeamEditModal({
   function handleFinish() {
     onSaved();
     onClose();
+  }
+
+  function handleRoleChange(value: string) {
+    const selectedRole = CLINIC_TEAM_ROLES.find(
+      (item) => item === value,
+    );
+
+    if (!selectedRole) return;
+
+    setRole(selectedRole);
+
+    if (
+      selectedRole !== "clinic_admin" ||
+      member.role !== "clinic_admin"
+    ) {
+      setGeneratePassword(false);
+    }
   }
 
   return (
@@ -234,15 +274,13 @@ export default function ClinicTeamEditModal({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopyPassword}
-            >
+            <button type="button" onClick={handleCopyPassword}>
               {copied ? (
                 <Check size={16} />
               ) : (
                 <Copy size={16} />
               )}
+
               {copied
                 ? "Contraseña copiada"
                 : "Copiar contraseña"}
@@ -262,6 +300,7 @@ export default function ClinicTeamEditModal({
           <form onSubmit={handleSubmit}>
             <label htmlFor="clinic-team-member-name">
               Nombre completo
+
               <input
                 id="clinic-team-member-name"
                 type="text"
@@ -276,6 +315,7 @@ export default function ClinicTeamEditModal({
 
             <label htmlFor="clinic-team-member-email">
               Correo electrónico
+
               <input
                 id="clinic-team-member-email"
                 type="email"
@@ -290,18 +330,13 @@ export default function ClinicTeamEditModal({
 
             <label htmlFor="clinic-team-member-role">
               Rol en la clínica
+
               <select
                 id="clinic-team-member-role"
                 value={role}
-                onChange={(event) => {
-                  const selectedRole = CLINIC_TEAM_ROLES.find(
-                    (item) => item === event.target.value,
-                  );
-
-                  if (selectedRole) {
-                    setRole(selectedRole);
-                  }
-                }}
+                onChange={(event) =>
+                  handleRoleChange(event.target.value)
+                }
                 required
                 disabled={loading}
               >
@@ -313,24 +348,65 @@ export default function ClinicTeamEditModal({
               </select>
             </label>
 
-            <label className="clinic-team-modal__checkbox">
-              <input
-                type="checkbox"
-                checked={generatePassword}
-                onChange={(event) =>
-                  setGeneratePassword(event.target.checked)
-                }
-                disabled={loading}
-              />
+            {isDentist && (
+              <>
+                <label htmlFor="clinic-team-member-license">
+                  Cédula profesional
 
-              <span>
-                Generar contraseña temporal
-                <small>
-                  El usuario deberá cambiarla en su siguiente inicio
-                  de sesión si el backend aplica esa política.
-                </small>
-              </span>
-            </label>
+                  <input
+                    id="clinic-team-member-license"
+                    type="text"
+                    value={professionalLicense}
+                    onChange={(event) =>
+                      setProfessionalLicense(event.target.value)
+                    }
+                    maxLength={30}
+                    required
+                    disabled={loading}
+                    placeholder="Número de cédula profesional"
+                  />
+                </label>
+
+                <label htmlFor="clinic-team-member-institution">
+                  Institución
+
+                  <input
+                    id="clinic-team-member-institution"
+                    type="text"
+                    value={institution}
+                    onChange={(event) =>
+                      setInstitution(event.target.value)
+                    }
+                    maxLength={150}
+                    required
+                    disabled={loading}
+                    placeholder="Institución de procedencia"
+                  />
+                </label>
+              </>
+            )}
+
+            {canGeneratePassword && (
+              <label className="clinic-team-modal__checkbox">
+                <input
+                  type="checkbox"
+                  checked={generatePassword}
+                  onChange={(event) =>
+                    setGeneratePassword(event.target.checked)
+                  }
+                  disabled={loading}
+                />
+
+                <span>
+                  Generar contraseña temporal
+
+                  <small>
+                    La recepcionista deberá cambiarla en su siguiente
+                    inicio de sesión.
+                  </small>
+                </span>
+              </label>
+            )}
 
             {error && (
               <p className="clinic-team-modal__error" role="alert">

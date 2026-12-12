@@ -1,0 +1,452 @@
+
+/* =========================================
+   PATIENT RECORD - OVERLAY
+   ========================================= */
+
+.exp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+
+  background: #e9eef5;
+  color: #1e293b;
+
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  line-height: 1.45;
+}
+
+/* =========================================
+   TOOLBAR
+   ========================================= */
+
+.exp-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 20px;
+
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid #e2e8f0;
+  backdrop-filter: blur(12px);
+}
+
+.exp-toolbar button {
+  padding: 9px 17px;
+
+  border: 1px solid #dbe3ed;
+  border-radius: 8px;
+
+  background: #fff;
+  color: #475569;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.exp-toolbar button:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #172554;
+}
+
+.exp-toolbar .exp-primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.16);
+}
+
+.exp-toolbar .exp-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.exp-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* =========================================
+   LOADING / ERROR
+   ========================================= */
+
+.exp-message {
+  text-align: center;
+  margin: 48px 16px;
+  padding: 20px;
+
+  color: #64748b;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================
+   PATIENT RECORD SHEET
+   ========================================= */
+
+.exp-sheet {
+  box-sizing: border-box;
+
+  max-width: 216mm;
+  margin: 24px auto;
+  padding: clamp(18px, 5vw, 16mm);
+
+  background: #fff;
+  color: #1e293b;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+
+  box-shadow: 0 8px 28px rgba(23, 37, 84, 0.12);
+
+  font-size: 14px;
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+.exp-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+
+  padding-bottom: 14px;
+  border-bottom: 3px solid #172554;
+}
+
+.exp-sheet h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  color: #172554;
+}
+
+.exp-sheet h2 {
+  margin: 20px 0 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #172554;
+}
+
+.exp-sheet h3 {
+  margin: 26px 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #172554;
+  break-after: avoid;
+}
+
+.exp-clinic {
+  margin: 0;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.exp-folio {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 3px;
+}
+
+.exp-folio strong {
+  color: #1e40af;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.exp-folio span,
+.exp-sheet dt,
+.exp-sheet small,
+.exp-confidential {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.exp-sheet dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   PATIENT INFORMATION
+   ========================================= */
+
+.exp-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 20px;
+  margin: 0;
+}
+
+.exp-fields > div {
+  padding: 9px 11px;
+  background: #f8fafc;
+  border: 1px solid #edf1f6;
+  border-radius: 7px;
+}
+
+.exp-fields dt {
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+
+.exp-fields dd {
+  color: #1e293b;
+  font-weight: 650;
+}
+
+.exp-notes {
+  padding: 10px 12px;
+  white-space: pre-line;
+
+  color: #334155;
+  background: #eff6ff;
+  border-left: 3px solid #2563eb;
+  border-radius: 0 7px 7px 0;
+}
+
+/* =========================================
+   SUMMARY
+   ========================================= */
+
+.exp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+
+  margin: 20px 0 0;
+  padding: 14px 16px;
+
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  break-inside: avoid;
+}
+
+.exp-summary > div {
+  flex: 1;
+  min-width: 100px;
+}
+
+.exp-summary dt {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.exp-summary dd {
+  color: #172554;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* =========================================
+   TABLES
+   ========================================= */
+
+.exp-scroll {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+}
+
+.exp-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.exp-sheet th,
+.exp-sheet td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.exp-sheet th {
+  color: #475569;
+  background: #f1f5f9;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  border-bottom: 2px solid #172554;
+}
+
+.exp-sheet td {
+  color: #334155;
+  font-size: 12px;
+}
+
+.exp-sheet tr {
+  break-inside: avoid;
+}
+
+.exp-sheet small {
+  display: block;
+  white-space: pre-line;
+}
+
+/* =========================================
+   SIGNATURES
+   ========================================= */
+
+.exp-signatures {
+  display: flex;
+  justify-content: space-around;
+  gap: 32px;
+
+  margin-top: 64px;
+
+  break-inside: avoid;
+}
+
+.exp-signatures span {
+  flex: 1;
+  max-width: 240px;
+  padding-top: 6px;
+
+  color: #64748b;
+  border-top: 1px solid #94a3b8;
+
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* =========================================
+   CONFIDENTIAL
+   ========================================= */
+
+.exp-confidential {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 700px) {
+  .exp-sheet {
+    width: calc(100% - 20px);
+    margin: 12px auto;
+    padding: 20px 14px;
+  }
+
+  .exp-header {
+    align-items: flex-start;
+  }
+
+  .exp-sheet h1 {
+    font-size: 23px;
+  }
+
+  .exp-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .exp-summary {
+    gap: 12px;
+  }
+
+  .exp-signatures {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 450px) {
+  .exp-toolbar {
+    padding: 10px;
+  }
+
+  .exp-toolbar button {
+    flex: 1;
+    padding: 9px 8px;
+    font-size: 11px;
+  }
+
+  .exp-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .exp-folio {
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+/* =========================================
+   PRINT
+   ========================================= */
+
+@media print {
+  @page {
+    size: letter;
+    margin: 14mm;
+  }
+
+  body > *:not(.exp-overlay) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .exp-overlay {
+    position: static;
+    overflow: visible;
+    background: #fff;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .exp-toolbar,
+  .exp-message {
+    display: none !important;
+  }
+
+  .exp-sheet {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 12px;
+  }
+
+  .exp-scroll {
+    overflow: visible;
+  }
+}

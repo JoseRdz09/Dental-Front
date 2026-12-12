@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
-import { financeApi } from "../hooks/useFinance";
+import { financeApi } from "../hooks/financeApi";
 import type { Category, Clinic, ExpenseItem, FormValues } from "../types/financeTypes";
 import { emptyForm, errorMessage, fromExpense, METHODS } from "../utils/financeUtils";
 import "../css/Modals.css";
@@ -22,6 +22,7 @@ function Modal({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+  
 
   return (
     <div
@@ -51,6 +52,15 @@ export function ExpenseFormModal({ categories, clinics, initial, onClose, onSave
   const [f, setF] = useState<FormValues>(initial ? fromExpense(initial) : emptyForm());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initial && clinics.length > 0 && !f.clinic_id) {
+      setF((prev) => ({
+        ...prev,
+        clinic_id: String(clinics[0].id),
+      }));
+    }
+  }, [clinics, initial, f.clinic_id]);
 
   /** Enlaza value/onChange de cada campo en una sola línea. */
   const bind = (k: keyof FormValues) => ({
@@ -99,10 +109,17 @@ export function ExpenseFormModal({ categories, clinics, initial, onClose, onSave
         <label className="fin-label">
           <span>Clínica</span>
           <select className="fin-input" {...bind("clinic_id")}>
-            <option value="">General (toda la organización)</option>
+            {/* Primero aparecen todas las clínicas */}
             {clinics.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
             ))}
+
+            {/* Siempre al final */}
+            <option value="">
+              General (toda la organización)
+            </option>
           </select>
         </label>
         <label className="fin-label">

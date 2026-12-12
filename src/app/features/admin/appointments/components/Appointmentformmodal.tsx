@@ -17,7 +17,7 @@ import type { ApiAppointmentOptions } from "../services/appointmentService";
 import { usePatientSearch } from "../hooks/useAppointments";
 
 import "../css/Appointmentformmodal.css";
-import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
+import LoadingScreenMin from "../../../../../assets/shared/components/LoadingScreenMin";
 
 interface Props {
   mode: "create" | "edit";
@@ -652,7 +652,7 @@ export default function AppointmentFormModal({
                     showResults &&
                     patientSearch.trim() !== "" && (
                       <div className="patient-search-results">
-                        {patientsLoading && <LoadingScreen />}
+                        {patientsLoading && <LoadingScreenMin variant="section" />}
 
                         {!patientsLoading && patientsError && (
                           <div className="patient-search-results__empty">

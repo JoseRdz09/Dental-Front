@@ -20,6 +20,8 @@ import {
   Banknote,
   LayoutDashboard,
   MessagesCircle,
+  MessageCircle,
+  NotepadText,
 } from "lucide-react";
 
 import { useAuth } from "../app/features/auth/useAuth";
@@ -47,9 +49,10 @@ const ownerMenuItems = [
 const adminMenuItems = [
   { label: "Calendario", path: "/dashboard", icon: CalendarDays },
   { label: "Lista de pacientes", path: "/patients", icon: Users },
+  { label: "Generar receta",path: "/prescription", icon: NotepadText},
   { label: "Pagos y adeudos", path: "/payments", icon: Banknote },
   { label: "Segumineto", path: "/FollowUp", icon: UserRoundSearch },
-  { label: "Notificaciones", path: "/notifications", icon: Bell },
+  { label: "Mensjaes notificaciones", path: "/msjnotifications", icon: MessageCircle },
   { label: "Configuración", path: "/settings", icon: Settings },
 ];
 

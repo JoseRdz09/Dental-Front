@@ -153,8 +153,8 @@ select.fin-input {
   font-weight: 500;
 }
 
-/* Category */
-.fin-cats__name {
+/* Category - Expenses Table */
+.fin-expense-category {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -162,13 +162,12 @@ select.fin-input {
   white-space: nowrap;
 }
 
-.fin-dot {
+.fin-expense-category__dot {
   display: inline-block;
   flex: 0 0 8px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #94a3b8;
 }
 
 /* Amount */
@@ -217,45 +216,141 @@ select.fin-input {
   background: #fee2e2;
 }
 
-/* Actions */
+/* ==========================================
+   ACTIONS
+========================================== */
+
 .fin-table__actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 13px;
+  gap: 8px;
   white-space: nowrap;
 }
 
-.fin-link {
-  padding: 5px 0;
-  border: none;
-  background: transparent;
-  color: #64748b;
+/* ==========================================
+   EDIT BUTTON
+========================================== */
+
+.fin-link--edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: color 0.18s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
-.fin-link:hover {
+.fin-link--edit:hover {
+  border-color: #2563eb;
+  background: #dbeafe;
   color: #1d4ed8;
 }
 
-.fin-link--accent {
-  color: #2563eb;
+.fin-link--edit:active {
+  transform: scale(0.97);
 }
 
-.fin-link--accent:hover {
-  color: #1e40af;
+.fin-link--edit:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
-.fin-link--danger {
-  color: #94a3b8;
+.fin-link--edit svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
-.fin-link--danger:hover {
+/* ==========================================
+   DELETE BUTTON
+========================================== */
+
+.fin-link--delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff;
   color: #dc2626;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fin-link--delete:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+.fin-link--delete:active {
+  transform: scale(0.97);
+}
+
+.fin-link--delete:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
+}
+
+.fin-link--delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fin-link--delete svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   MARK AS PAID
+========================================== */
+
+.fin-link--paid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fin-link--paid:hover {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
 }
 
 /* Empty state */

@@ -1,0 +1,39 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap");
+.rx { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px; padding: 32px; background: #edf1f4; color: #17293a; font-family: "Source Sans 3", sans-serif; align-items: start; }
+.rx * { box-sizing: border-box; }
+.rx h1, .rx h2 { font-family: "Source Serif 4", serif; color: #123a5a; margin: 0 0 4px; }
+.rx p { margin: 2px 0; }
+.rx-form, .rx-form fieldset { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.rx-form { background: #fff; padding: 28px; border-radius: 12px; }
+.rx-form fieldset { border: 0; padding: 0; margin: 0; }
+.rx-form fieldset:disabled { opacity: .55; }
+.rx-form h2 { font-size: 1.1rem; margin-top: 14px; padding-bottom: 6px; border-bottom: 1px solid #d8e0e7; }
+.rx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 12px; }
+.rx-field { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .9rem; }
+.rx-field :is(input,select,textarea) { width: 100%; font: inherit; font-weight: 400; padding: 9px 11px; border: 1px solid #bac7d2; border-radius: 6px; background: #fff; color: inherit; }
+.rx :is(input,select,textarea,button):focus-visible { outline: 3px solid #4a9ac9; outline-offset: 1px; }
+.rx-item { border-left: 3px solid #0f6b73; padding-left: 14px; }
+.rx-btn { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 6px; border: 1px solid #123a5a; background: #123a5a; color: #fff; cursor: pointer; }
+.rx-btn.ghost { background: #fff; color: #123a5a; }
+.rx-btn:disabled { opacity: .5; cursor: not-allowed; }
+.rx-link { font: inherit; border: 0; background: none; color: #0f6b73; padding: 6px 0; cursor: pointer; text-decoration: underline; }
+.rx-history { text-align: left; }
+.rx-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.rx-error { color: #a32626; background: #fdeeee; padding: 10px; border-radius: 6px; }
+.rx-sheet { background: #fff; padding: 44px; border-top: 10px solid #123a5a; min-height: 900px; display: flex; flex-direction: column; gap: 14px; overflow-wrap: anywhere; }
+.rx-sheet header { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #0f6b73; padding-bottom: 14px; }
+.rx-folio { text-align: right; }
+.rx-patient { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; background: #f2f6f8; padding: 12px; }
+.rx-symbol { font: 600 3rem "Source Serif 4", serif; color: #0f6b73; line-height: 1; }
+.rx-sheet li { margin-bottom: 12px; break-inside: avoid; }
+.rx-notes { white-space: pre-line; }
+.rx-sheet footer { margin: auto auto 0; width: 260px; border-top: 1px solid #17293a; text-align: center; padding-top: 6px; break-inside: avoid; }
+@media (max-width: 960px) { .rx { grid-template-columns: 1fr; padding: 12px; } .rx-sheet { padding: 20px; } }
+@media print {
+  @page { size: letter; margin: 12mm; }
+  body * { visibility: hidden; }
+  .rx-sheet, .rx-sheet * { visibility: visible; }
+  .rx { display: block; padding: 0; background: none; }
+  .rx-form { display: none; }
+  .rx-sheet { position: absolute; inset: 0 0 auto 0; min-height: 250mm; padding: 0; border: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -11,9 +11,7 @@ import {
 
 import { createClinicTeamMember } from "../services/clinicTeamServices";
 
-import {
-  CLINIC_TEAM_ROLES,
-} from "../types/clinicTeam";
+import { CLINIC_TEAM_ROLES } from "../types/clinicTeam";
 
 import type {
   ClinicTeamRole,
@@ -38,15 +36,19 @@ export default function ClinicTeamCreateModal({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ClinicTeamRole>("dentist");
 
+  // Datos profesionales del odontólogo
+  const [professionalLicense, setProfessionalLicense] = useState("");
+  const [institution, setInstitution] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const [copied, setCopied] = useState(false);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  const isDentist = role === "dentist";
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (loading) return;
@@ -58,9 +60,16 @@ export default function ClinicTeamCreateModal({
 
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedLicense = professionalLicense.trim();
+    const normalizedInstitution = institution.trim();
 
     if (!normalizedName || !normalizedEmail) {
       setError("Completa el nombre y el correo electrónico.");
+      return;
+    }
+
+    if (isDentist && (!normalizedLicense || !normalizedInstitution)) {
+      setError("Completa la cédula profesional y la institución.");
       return;
     }
 
@@ -71,6 +80,10 @@ export default function ClinicTeamCreateModal({
         name: normalizedName,
         email: normalizedEmail,
         role,
+        ...(isDentist && {
+          professional_license: normalizedLicense,
+          institution: normalizedInstitution,
+        }),
       });
 
       setSuccessMessage(
@@ -280,6 +293,7 @@ export default function ClinicTeamCreateModal({
 
                   if (selectedRole) {
                     setRole(selectedRole);
+                    setError("");
                   }
                 }}
                 disabled={loading}
@@ -291,6 +305,48 @@ export default function ClinicTeamCreateModal({
                 ))}
               </select>
             </div>
+
+            {isDentist && (
+              <>
+                <div className="clinic-team-create-modal__field">
+                  <label htmlFor="team-member-license">
+                    Cédula profesional
+                  </label>
+
+                  <input
+                    id="team-member-license"
+                    type="text"
+                    value={professionalLicense}
+                    onChange={(event) =>
+                      setProfessionalLicense(event.target.value)
+                    }
+                    placeholder="Ej. 12345678"
+                    maxLength={30}
+                    required
+                    disabled={loading}
+                  />
+                </div>
+
+                <div className="clinic-team-create-modal__field">
+                  <label htmlFor="team-member-institution">
+                    Institución de expedición
+                  </label>
+
+                  <input
+                    id="team-member-institution"
+                    type="text"
+                    value={institution}
+                    onChange={(event) =>
+                      setInstitution(event.target.value)
+                    }
+                    placeholder="Ej. Universidad Autónoma de Durango"
+                    maxLength={150}
+                    required
+                    disabled={loading}
+                  />
+                </div>
+              </>
+            )}
 
             <footer className="clinic-team-create-modal__footer">
               <button

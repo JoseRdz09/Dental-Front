@@ -19,6 +19,7 @@ import NotificatiosnPage from "./features/admin/notifications/pages/Notification
 import FolloUpPage from "./features/admin/follow-up/pages/FollowUpPage.tsx";
 import InventoryPage from "./features/owner/inventory/pages/InventoryPage.tsx"
 import WhatsAppTemplatesPage from "./features/owner/watsApp-templates/pages/WhatsAppTemplatesPage.tsx"
+import PrescriptionPage from "./features/admin/prescription/pages/PrescriptionPage.tsx";
 
 
 
@@ -53,9 +54,10 @@ export default function AppRouter() {
           <Route element={<AdminLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/patients" element={<PatientsPage />} />
+            <Route path="/prescription" element={<PrescriptionPage />} />
             <Route path="/payments" element={<PaymentsPage/>} />
             <Route path="/FollowUp" element={< FolloUpPage />} />
-            <Route path="/notifications" element={< NotificatiosnPage />} />
+            <Route path="/msjnotifications" element={< NotificatiosnPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>

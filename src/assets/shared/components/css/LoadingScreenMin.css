@@ -1,0 +1,77 @@
+/* =========================================
+   LOADING BASE
+========================================= */
+
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+/* =========================================
+   LOADING SCREEN
+========================================= */
+
+.loading-screen--screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 250px;
+  z-index: 10;
+}
+
+/* =========================================
+   LOADING SECTION
+   Solo ocupa el espacio de su contenido
+========================================= */
+
+.loading-screen--section {
+  position: relative;
+  inset: auto;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: auto;
+  min-height: 0;
+
+  padding: 10px;
+  margin: 0;
+
+  z-index: 1;
+  background: transparent;
+}
+
+/* =========================================
+   ANIMATION
+========================================= */
+
+.loading-screen__animation {
+  width: 150px;
+  height: 237px;
+}
+
+.loading-screen--section .loading-screen__animation {
+  width: 55px;
+  height: 55px;
+}
+
+/* =========================================
+   TEXT
+========================================= */
+
+.loading-screen__text {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}

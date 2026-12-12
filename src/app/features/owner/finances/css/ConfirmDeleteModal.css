@@ -1,0 +1,127 @@
+.fin-modal {
+  width: min(400px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  font-family: "Manrope", sans-serif;
+}
+
+.fin-modal[open] {
+  animation: fin-modal-in 0.18s ease-out;
+}
+
+.fin-modal::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.fin-modal__body {
+  padding: 26px 24px 22px;
+  text-align: center;
+}
+
+.fin-modal__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.fin-modal__title {
+  margin: 0;
+  color: #172554;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.fin-modal__text {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.fin-modal__detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 13px 14px;
+  border: 1px solid #e8edf4;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.fin-modal__detail strong {
+  color: #172554;
+  white-space: nowrap;
+}
+
+.fin-modal__error {
+  margin: 12px 0 0;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fin-modal__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.fin-modal__btn {
+  flex: 1;
+  height: 42px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fin-modal__btn:hover {
+  background: #f8fafc;
+}
+
+.fin-modal__btn:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.45);
+  outline-offset: 2px;
+}
+
+.fin-modal__btn--danger,
+.fin-modal__btn--danger:hover {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.fin-modal__btn--danger:hover {
+  background: #b91c1c;
+}
+
+.fin-modal__btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@keyframes fin-modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fin-modal[open] { animation: none; }
+}

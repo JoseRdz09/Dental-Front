@@ -4,7 +4,7 @@ import lottie from "lottie-web";
 
 import loadingAnimation from "../../../assets/animations/lottieflow-loading.json";
 
-import "./LoadingScreen.css";
+import "./css/LoadingScreen.css";
 
 interface Props {
   variant?: "screen" | "section";

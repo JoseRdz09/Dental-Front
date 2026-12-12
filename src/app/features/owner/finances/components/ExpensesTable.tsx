@@ -1,6 +1,10 @@
+import { useState } from "react";
+import {Pencil, Trash2} from "lucide-react"
 import type { ExpenseItem } from "../types/financeTypes";
 import { money, today } from "../utils/financeUtils";
+import ConfirmDeleteModal from "./ConfirmDeleteModal";
 import "../css/ExpensesTable.css";
+
 
 type Props = {
   expenses: ExpenseItem[];
@@ -11,13 +15,20 @@ type Props = {
   onStatus: (v: string) => void;
   onPay: (x: ExpenseItem) => void;
   onEdit: (x: ExpenseItem) => void;
-  onDelete: (x: ExpenseItem) => void;
+  onDelete: (x: ExpenseItem) => void | Promise<void>;
 };
 
 export default function ExpensesTable({
   expenses, loading, search, status, onSearch, onStatus, onPay, onEdit, onDelete,
 }: Props) {
   const now = today();
+  const [toDelete, setToDelete] = useState<ExpenseItem | null>(null);
+
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    await onDelete(toDelete);
+    setToDelete(null);
+  };
 
   return (
     <section className="fin-panel fin-panel--flush">
@@ -70,10 +81,13 @@ export default function ExpensesTable({
                     {x.supplier && <span className="fin-table__sub">{x.supplier}</span>}
                   </td>
                   <td data-label="Categoría">
-                    <span className="fin-cats__name">
-                      <i className="fin-dot" style={{ background: x.category?.color }} />
-                      {x.category?.name}
-                    </span>
+                    <span className="fin-expense-category">
+                    <i
+                      className="fin-expense-category__dot"
+                      style={{ backgroundColor: x.category?.color || "#94a3b8" }}
+                    />
+                    {x.category?.name}
+                  </span>
                   </td>
                   <td data-label="Clínica">{x.clinic?.name ?? "General"}</td>
                   <td data-label="Monto" className="is-right is-num">{money(x.amount)}</td>
@@ -86,15 +100,35 @@ export default function ExpensesTable({
                       </span>
                     )}
                   </td>
-                  <td className="fin-table__actions">
+                  <td data-label="Acciones" className="fin-table__actions">
                     {x.status === "pending" && (
-                      <button type="button" className="fin-link fin-link--accent" onClick={() => onPay(x)}>
+                      <button
+                        type="button"
+                        className="fin-link--paid"
+                        onClick={() => onPay(x)}
+                      >
                         Marcar pagado
                       </button>
                     )}
-                    <button type="button" className="fin-link" onClick={() => onEdit(x)}>Editar</button>
-                    <button type="button" className="fin-link fin-link--danger" onClick={() => onDelete(x)}>
-                      Eliminar
+
+                    <button
+                      type="button"
+                      className="fin-link--edit"
+                      onClick={() => onEdit(x)}
+                      aria-label="Editar gasto"
+                      title="Editar"
+                    >
+                      <Pencil size={16} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="fin-link--delete"
+                      onClick={() => setToDelete(x)}
+                      aria-label="Eliminar gasto"
+                      title="Eliminar"
+                    >
+                      <Trash2 size={16} />
                     </button>
                   </td>
                 </tr>
@@ -103,6 +137,14 @@ export default function ExpensesTable({
           </tbody>
         </table>
       </div>
+
+      {toDelete && (
+        <ConfirmDeleteModal
+          expense={toDelete}
+          onCancel={() => setToDelete(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
     </section>
   );
 }
