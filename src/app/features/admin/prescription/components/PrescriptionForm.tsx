@@ -1,13 +1,11 @@
-
 import type { FormEvent } from "react";
 
-import type { FieldChange } from "../types/prescriptionsTypes";
+import type {
+  FieldChange,
+  PrescriptionFormData,
+} from "../types/prescriptionsTypes";
 
-import {
-  ITEM_FIELDS,
-  ROUTES,
-  MAX_ITEMS,
-} from "../constants/prescriptionsConstants";
+import "../css/PrescriptionForm.css";
 
 import PrescriptionField from "./PrescriptionField";
 import usePrescriptions from "../hooks/usePrescriptions";
@@ -28,40 +26,52 @@ export default function PrescriptionForm({ data }: Props) {
     doctor,
     form,
     updateField,
-    updateItem,
-    addItem,
-    removeItem,
+    updateMedication,
+    addMedication,
+    removeMedication,
     history,
     saved,
     saving,
     error,
     createPrescription,
     resetPrescription,
+    viewPrescription,
   } = data;
+
+  // Si hay una receta seleccionada se muestran sus datos; si no, la captura actual
+  const values = {
+    license: saved ? saved.doctor_license : doctor.doctor_license,
+    institution: saved ? saved.doctor_institution : doctor.doctor_institution,
+    diagnosis: saved ? saved.diagnosis : form.diagnosis,
+    allergies: saved ? (saved.allergies ?? "") : form.allergies,
+    weight: saved ? String(saved.weight ?? "") : form.weight,
+    instructions: saved ? (saved.instructions ?? "") : form.instructions,
+    medications: saved ? saved.medications : form.medications,
+  };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void createPrescription();
+    if (!saved) createPrescription();
   };
 
   const handleField =
-    (name: "diagnosis" | "allergies" | "weight" | "instructions") =>
+    (name: keyof Omit<PrescriptionFormData, "medications">) =>
     (e: FieldChange) => {
       updateField(name, e.target.value);
     };
 
   return (
     <form className="rx-form" onSubmit={handleSubmit}>
-      <h1>Nueva receta</h1>
+      <h1>{saved ? "Receta médica (solo lectura)" : "Nueva receta"}</h1>
 
-      {/* Paciente */}
+      {/* PACIENTE */}
       <label className="rx-field">
         <span>Paciente</span>
 
         <select
           value={patientId}
           onChange={(e) => setPatientId(e.target.value)}
-          disabled={saving}
+          disabled={saving || !!saved}
         >
           <option value="">Selecciona un paciente</option>
 
@@ -74,61 +84,66 @@ export default function PrescriptionForm({ data }: Props) {
       </label>
 
       <fieldset disabled={!patient || saving || !!saved}>
-        {/* Médico */}
+        {/* MÉDICO */}
         <h2>Médico que prescribe</h2>
 
-        <label className="rx-field">
-          <span>Doctor</span>
+        {saved ? (
+          // Nombre guardado en la receta, aunque el doctor ya no esté activo
+          <PrescriptionField label="Doctor" value={saved.doctor_name} readOnly />
+        ) : (
+          <label className="rx-field">
+            <span>Doctor</span>
 
-          <select
-            required
-            value={doctorId}
-            onChange={(e) => selectDoctor(e.target.value)}
-          >
-            <option value="">
-              {patient && dentists.length === 0
-                ? "No hay dentistas activos"
-                : "Selecciona un doctor"}
-            </option>
-
-            {dentists.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
+            <select
+              required
+              value={doctorId}
+              onChange={(e) => selectDoctor(e.target.value)}
+            >
+              <option value="">
+                {patient && dentists.length === 0
+                  ? "No hay dentistas activos"
+                  : "Selecciona un doctor"}
               </option>
-            ))}
-          </select>
-        </label>
 
-        {/* Datos automáticos del médico */}
+              {dentists.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {/* DATOS DEL MÉDICO */}
         <div className="rx-grid">
           <PrescriptionField
             label="Cédula profesional"
-            value={doctor.doctor_license}
+            value={values.license}
             readOnly
           />
 
           <PrescriptionField
             label="Institución del título"
-            value={doctor.doctor_institution}
+            value={values.institution}
             readOnly
           />
         </div>
 
-        {/* Consulta */}
+        {/* CONSULTA */}
         <h2>Consulta</h2>
 
         <PrescriptionField
           label="Diagnóstico"
           required
           maxLength={500}
-          value={form.diagnosis}
+          value={values.diagnosis}
           onChange={handleField("diagnosis")}
         />
 
         <div className="rx-grid">
           <PrescriptionField
             label="Alergias"
-            value={form.allergies}
+            value={values.allergies}
             onChange={handleField("allergies")}
           />
 
@@ -138,87 +153,97 @@ export default function PrescriptionForm({ data }: Props) {
             step="0.01"
             min="0.5"
             max="500"
-            value={form.weight}
+            value={values.weight}
             onChange={handleField("weight")}
           />
         </div>
 
-        {/* Medicamentos */}
-        <h2>Medicamentos</h2>
-
-        {form.items.map((item) => (
-          <div className="rx-item" key={item.key}>
-            <div className="rx-grid">
-              {ITEM_FIELDS.map(([name, label]) => (
-                <PrescriptionField
-                  key={name}
-                  label={label}
-                  required
-                  value={item[name]}
-                  onChange={(e) =>
-                    updateItem(item.key, name, e.target.value)
-                  }
-                />
-              ))}
-
-              <label className="rx-field">
-                <span>Vía</span>
-
-                <select
-                  value={item.route}
-                  onChange={(e) =>
-                    updateItem(item.key, "route", e.target.value)
-                  }
-                >
-                  {ROUTES.map((route) => (
-                    <option key={route} value={route}>
-                      {route}
-                    </option>
-                  ))}
-                </select>
-              </label>
+        {/* MEDICAMENTOS */}
+        <div className="rx-medications-section">
+          <div className="rx-medications-heading">
+            <div>
+              <h2>Medicamentos</h2>
+              {!saved && <p>Agrega cada medicamento por separado.</p>}
             </div>
 
-            {form.items.length > 1 && (
-              <button
-                type="button"
-                className="rx-link"
-                onClick={() => removeItem(item.key)}
-              >
-                Quitar medicamento
-              </button>
-            )}
+            <span className="rx-medications-count">
+              {values.medications.length}{" "}
+              {values.medications.length === 1
+                ? "medicamento"
+                : "medicamentos"}
+            </span>
           </div>
-        ))}
 
-        {form.items.length < MAX_ITEMS && (
-          <button
-            type="button"
-            className="rx-btn ghost"
-            onClick={addItem}
-          >
-            Agregar medicamento
-          </button>
-        )}
+          <div className="rx-medications-list">
+            {values.medications.map((medication, index) => (
+              <div className="rx-medication-card" key={index}>
+                <div className="rx-medication-card-header">
+                  <span>Medicamento {index + 1}</span>
 
+                  {!saved && values.medications.length > 1 && (
+                    <button
+                      type="button"
+                      className="rx-medication-remove"
+                      onClick={() => removeMedication(index)}
+                      aria-label={`Eliminar medicamento ${index + 1}`}
+                    >
+                      Eliminar
+                    </button>
+                  )}
+                </div>
+
+                <PrescriptionField
+                  area
+                  label="Nombre del medicamento e indicaciones"
+                  required
+                  rows={4}
+                  maxLength={2000}
+                  value={medication}
+                  onChange={(e) => updateMedication(index, e.target.value)}
+                />
+
+                {!saved && (
+                  <p className="rx-medication-help">
+                    Puedes escribir libremente el nombre, dosis, frecuencia,
+                    duración y cualquier indicación.
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {!saved && (
+            <button
+              type="button"
+              className="rx-add-medication"
+              onClick={addMedication}
+              disabled={form.medications.length >= 20}
+            >
+              <span aria-hidden="true">+</span>
+              Agregar otro medicamento
+            </button>
+          )}
+        </div>
+
+        {/* INDICACIONES GENERALES */}
         <PrescriptionField
           area
           label="Indicaciones generales"
           rows={3}
           maxLength={2000}
-          value={form.instructions}
+          value={values.instructions}
           onChange={handleField("instructions")}
         />
       </fieldset>
 
-      {/* Errores */}
+      {/* ERRORES */}
       {error && (
         <p className="rx-error" role="alert">
           {error}
         </p>
       )}
 
-      {/* Acciones */}
+      {/* ACCIONES */}
       <div className="rx-actions">
         {saved ? (
           <>
@@ -242,30 +267,40 @@ export default function PrescriptionForm({ data }: Props) {
           <button
             type="submit"
             className="rx-btn"
-            disabled={!patient || !doctorId || saving}
+            disabled={
+              !patient ||
+              !doctorId ||
+              !form.diagnosis.trim() ||
+              !form.medications.some((medication) => medication.trim()) ||
+              saving
+            }
           >
             {saving ? "Generando…" : "Generar receta"}
           </button>
         )}
       </div>
 
-      {/* Historial */}
+      {/* HISTORIAL */}
       {history.length > 0 && (
         <>
           <h2>Recetas anteriores</h2>
 
-          {history.map((r) => (
-            <button
-              type="button"
-              key={r.id}
-              className="rx-link rx-history"
-              onClick={() => data && data.saved !== r && undefined}
-            >
-              {r.folio},{" "}
-              {new Date(r.issued_at).toLocaleDateString("es-MX")}:{" "}
-              {r.diagnosis}
-            </button>
-          ))}
+          <div className="rx-history-list">
+            {history.map((r) => (
+              <button
+                type="button"
+                key={r.id}
+                className="rx-link rx-history"
+                aria-current={saved?.id === r.id}
+                disabled={saving}
+                onClick={() => viewPrescription(r)}
+              >
+                {r.folio},{" "}
+                {new Date(r.issued_at).toLocaleDateString("es-MX")}:{" "}
+                {r.diagnosis}
+              </button>
+            ))}
+          </div>
         </>
       )}
     </form>

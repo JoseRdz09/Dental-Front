@@ -1,0 +1,311 @@
+/* =========================================
+   RECETA MÉDICA - VISTA PREVIA
+========================================= */
+
+.rx-sheet {
+  --rx-primary: #1769aa;
+  --rx-dark: #123b63;
+  --rx-light: #eaf4fc;
+  --rx-border: #cbddec;
+  --rx-text: #26384a;
+  --rx-muted: #64788c;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 1050px;
+  padding: clamp(22px, 4vw, 45px);
+
+  color: var(--rx-text);
+  background: #fff;
+  border: 1px solid #dce7f1;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(22, 66, 105, 0.08);
+
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.rx-sheet *,
+.rx-sheet *::before,
+.rx-sheet *::after {
+  box-sizing: border-box;
+}
+
+/* Línea superior */
+.rx-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, var(--rx-dark), #1976c9, #58a9e8);
+}
+
+/* =========================================
+   ENCABEZADO Y FOLIO
+========================================= */
+
+.rx-sheet > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--rx-primary);
+}
+
+.rx-sheet > header h2 {
+  margin: 0 0 10px;
+  color: var(--rx-dark);
+  font-size: clamp(19px, 3vw, 25px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.rx-sheet > header p {
+  margin: 3px 0;
+  color: var(--rx-muted);
+  font-size: 12px;
+}
+
+.rx-sheet > header strong {
+  color: var(--rx-primary);
+  font-size: 14px;
+}
+
+.rx-folio {
+  flex-shrink: 0;
+  min-width: 130px;
+  padding: 10px 14px;
+  text-align: right;
+  background: var(--rx-light);
+  border: 1px solid var(--rx-border);
+  border-radius: 8px;
+}
+
+.rx-folio p:first-child {
+  margin: 0 0 4px;
+  color: var(--rx-primary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.rx-folio p:last-child {
+  margin: 0;
+  font-size: 11px;
+}
+
+/* =========================================
+   PACIENTE Y DIAGNÓSTICO
+========================================= */
+
+.rx-patient {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  margin: 20px 0;
+  padding: 16px;
+  background: #f4f8fc;
+  border: 1px solid var(--rx-border);
+  border-radius: 8px;
+}
+
+.rx-patient p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.rx-patient b,
+.rx-diagnosis b {
+  color: var(--rx-dark);
+}
+
+.rx-sheet .rx-diagnosis {
+  margin: 16px 0;
+  line-height: 1.7;
+}
+
+/* =========================================
+   MEDICAMENTOS
+========================================= */
+
+.rx-symbol {
+  margin: 24px 0 16px;
+  color: var(--rx-primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rx-medications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rx-medication-item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  break-inside: avoid;
+}
+
+.rx-medication-number {
+  padding-top: 1px;
+  color: var(--rx-dark);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+.rx-medication-text {
+  margin: 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.rx-empty-medications {
+  margin: 0;
+  color: var(--rx-muted);
+  font-size: 12px;
+}
+
+/* =========================================
+   INDICACIONES Y FIRMA
+========================================= */
+
+.rx-sheet .rx-notes {
+  margin: 22px 0 0;
+  padding: 13px 16px;
+  background: #f0f7fd;
+  border-left: 4px solid var(--rx-primary);
+  border-radius: 0 7px 7px 0;
+  font-size: 12px;
+  break-inside: avoid;
+}
+
+.rx-sheet .rx-notes b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--rx-dark);
+  font-size: 13px;
+}
+
+.rx-sheet .rx-notes span {
+  display: block;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.rx-sheet > footer {
+  width: min(220px, 100%);
+  margin: auto auto 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--rx-dark);
+  color: var(--rx-dark);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  break-inside: avoid;
+}
+
+/* =========================================
+   RESPONSIVE (solo pantalla)
+========================================= */
+
+@media screen and (max-width: 600px) {
+  .rx-sheet {
+    min-height: 900px;
+    padding: 25px 18px;
+    border-radius: 7px;
+  }
+
+  .rx-sheet > header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rx-sheet > header h2 {
+    font-size: 21px;
+  }
+
+  .rx-folio {
+    width: 100%;
+    text-align: left;
+  }
+
+  .rx-patient {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 13px;
+  }
+
+  .rx-symbol {
+    margin: 22px 0 14px;
+    font-size: 42px;
+  }
+
+  .rx-medications-list {
+    gap: 14px;
+  }
+
+  .rx-medication-item {
+    grid-template-columns: 21px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .rx-medication-number {
+    font-size: 13px;
+  }
+
+  .rx-medication-text {
+    font-size: 12px;
+  }
+
+  .rx-sheet .rx-notes {
+    padding: 12px;
+  }
+}
+
+/* =========================================
+   IMPRESIÓN A4
+   Nota: @page, html y body son reglas globales.
+========================================= */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .rx-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 15mm;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rx-medications-list {
+    gap: 14px;
+  }
+}

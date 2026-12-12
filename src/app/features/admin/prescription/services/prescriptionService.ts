@@ -44,13 +44,10 @@ export const prescriptionsService = {
       {
         doctor_id: doctorId,
         ...prescription,
-        weight: prescription.weight || null,
-        items: prescription.items.map(
-          ({ key, ...item }) => item
-        ),
       }
     );
 
     return data.prescription;
   },
+
 };

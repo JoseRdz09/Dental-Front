@@ -4,29 +4,6 @@ import type {
   InputHTMLAttributes,
 } from "react";
 
-export type ItemName =
-  | "medication"
-  | "presentation"
-  | "dose"
-  | "route"
-  | "frequency"
-  | "duration";
-
-export type PrescriptionItem = {
-  id?: number;
-  key?: string;
-  medication: string;
-  presentation: string;
-  dose: string;
-  route: string;
-  frequency: string;
-  duration: string;
-};
-
-export type FormItem = PrescriptionItem & {
-  key: string;
-};
-
 export type Doctor = {
   doctor_name: string;
   doctor_license: string;
@@ -44,16 +21,16 @@ export type PrescriptionFormData = {
   diagnosis: string;
   allergies: string;
   weight: string;
+  medications: string[];
   instructions: string;
-  items: FormItem[];
 };
 
 export type PrescriptionDraft = Doctor & {
   diagnosis: string;
   allergies: string | null;
   weight: string | number | null;
+  medications: string[];
   instructions: string | null;
-  items: PrescriptionItem[];
 };
 
 export type Prescription = PrescriptionDraft & {

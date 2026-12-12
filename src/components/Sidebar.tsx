@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Users,
   Pill,
-  Bell,
   Settings,
   PackagePlus,
   UserRoundSearch,
@@ -18,7 +17,6 @@ import {
   Building2,
   CreditCard,
   Banknote,
-  LayoutDashboard,
   MessagesCircle,
   MessageCircle,
   NotepadText,
@@ -34,26 +32,89 @@ interface SidebarProps {
   logo?: string | null;
 }
 
-const ownerMenuItems = [
-  { label: "Inicio", path: "/owner-dashboard", icon: LayoutDashboard },
-  { label: "Clínicas", path: "/clinics", icon: Building2 },
-  { label: "Equipo Clínico", path: "/team", icon: Users },
-  { label: "Tratamientos", path: "/treatments", icon: Pill },
-  { label: "Gastos y finanzas",path: "./finances", icon: HandCoins },
-  { label: "Facturación", path: "/billing", icon: CreditCard },
-  { label: "Inventario", path: "/inventory", icon: PackagePlus },
-  { label: "Plantillas de WhatsApp", path: "/whatsapptamplates", icon :MessagesCircle},
-  { label: "Configuración", path: "/owner-settings", icon: Settings },
+interface MenuItem {
+  label: string;
+  path: string;
+  icon: React.ElementType;
+}
+
+interface MenuGroup {
+  title: string;
+  items: MenuItem[];
+}
+
+const ownerMenuGroups: MenuGroup[] = [
+  {
+    title: "ORGANIZACIÓN",
+    items: [
+      { label: "Clínicas", path: "/clinics", icon: Building2 },
+      { label: "Equipo clínico", path: "/team", icon: Users },
+    ],
+  },
+  {
+    title: "GESTIÓN",
+    items: [
+      { label: "Tratamientos", path: "/treatments", icon: Pill },
+      { label: "Inventario", path: "/inventory", icon: PackagePlus },
+    ],
+  },
+  {
+    title: "FINANZAS",
+    items: [
+      { label: "Gastos y finanzas", path: "/finances", icon: HandCoins },
+      { label: "Facturación", path: "/billing", icon: CreditCard },
+    ],
+  },
+  {
+    title: "COMUNICACIÓN",
+    items: [
+      {
+        label: "Plantillas de WhatsApp",
+        path: "/whatsapptamplates",
+        icon: MessagesCircle,
+      },
+    ],
+  },
+  {
+    title: "SISTEMA",
+    items: [
+      { label: "Configuración", path: "/owner-settings", icon: Settings },
+    ],
+  },
 ];
 
-const adminMenuItems = [
-  { label: "Calendario", path: "/dashboard", icon: CalendarDays },
-  { label: "Lista de pacientes", path: "/patients", icon: Users },
-  { label: "Generar receta",path: "/prescription", icon: NotepadText},
-  { label: "Pagos y adeudos", path: "/payments", icon: Banknote },
-  { label: "Segumineto", path: "/FollowUp", icon: UserRoundSearch },
-  { label: "Mensjaes notificaciones", path: "/msjnotifications", icon: MessageCircle },
-  { label: "Configuración", path: "/settings", icon: Settings },
+const adminMenuGroups: MenuGroup[] = [
+  {
+    title: "GESTIÓN CLÍNICA",
+    items: [
+      { label: "Calendario", path: "/dashboard", icon: CalendarDays },
+      { label: "Pacientes", path: "/patients", icon: Users },
+    ],
+  },
+  {
+    title: "ADMINISTRACIÓN",
+    items: [
+      { label: "Recetas", path: "/prescription", icon: NotepadText },
+      { label: "Pagos y adeudos", path: "/payments", icon: Banknote },
+    ],
+  },
+  {
+    title: "COMUNICACIÓN",
+    items: [
+      { label: "Seguimiento", path: "/FollowUp", icon: UserRoundSearch },
+      {
+        label: "Mensajes y notificaciones",
+        path: "/msjnotifications",
+        icon: MessageCircle,
+      },
+    ],
+  },
+  {
+    title: "SISTEMA",
+    items: [
+      { label: "Configuración", path: "/settings", icon: Settings },
+    ],
+  },
 ];
 
 const MOBILE_BREAKPOINT = 768;
@@ -90,7 +151,9 @@ export default function Sidebar({
 
   const isOwner = role === "owner";
 
-  const menuItems = isOwner ? ownerMenuItems : adminMenuItems;
+  const menuGroups = isOwner
+    ? ownerMenuGroups
+    : adminMenuGroups;
 
   const displayName =
     name || (isOwner ? "Mi organización" : "Mi clínica");
@@ -113,7 +176,6 @@ export default function Sidebar({
 
       {/* Identidad de organización o clínica */}
       <div className="sidebar-brand">
-
         <div className="sidebar-logo">
           {logo ? (
             <img
@@ -130,7 +192,6 @@ export default function Sidebar({
           <h2>{displayName}</h2>
           <span>{subtitle}</span>
         </div>
-
       </div>
 
       {/* Contraer menú */}
@@ -138,12 +199,8 @@ export default function Sidebar({
         type="button"
         className="sidebar-toggle"
         onClick={() => setCollapsed((prev) => !prev)}
-        aria-label={
-          collapsed ? "Expandir menú" : "Contraer menú"
-        }
-        title={
-          collapsed ? "Expandir menú" : "Contraer menú"
-        }
+        aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
+        title={collapsed ? "Expandir menú" : "Contraer menú"}
       >
         {collapsed ? (
           <Menu size={22} />
@@ -154,24 +211,31 @@ export default function Sidebar({
         <span>{collapsed ? "" : "Contraer menú"}</span>
       </button>
 
-      <p className="sidebar-section-title">
-        MENÚ PRINCIPAL
-      </p>
-
       {/* Navegación */}
       <nav className="sidebar-nav">
-        {menuItems.map(({ label, path, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            title={collapsed ? label : undefined}
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <Icon size={20} />
-            <span>{label}</span>
-          </NavLink>
+        {menuGroups.map((group) => (
+          <div className="sidebar-group" key={group.title}>
+
+            <p className="sidebar-section-title">
+              {group.title}
+            </p>
+
+            {group.items.map(({ label, path, icon: Icon }) => (
+              <NavLink
+                key={path}
+                to={path}
+                end
+                title={collapsed ? label : undefined}
+                className={({ isActive }) =>
+                  `sidebar-link ${isActive ? "active" : ""}`
+                }
+              >
+                <Icon size={20} />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+
+          </div>
         ))}
       </nav>
 

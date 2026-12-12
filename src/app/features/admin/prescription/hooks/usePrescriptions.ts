@@ -1,350 +1,219 @@
-
-import { useCallback, useEffect, useState } from "react";
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
-  Dentist,
   Doctor,
-  Patient,
   Prescription,
+  PrescriptionContext,
   PrescriptionDraft,
   PrescriptionFormData,
-  ItemName,
 } from "../types/prescriptionsTypes";
 
 import {
   createEmptyForm,
   EMPTY_DOCTOR,
-  createEmptyItem,
-  MAX_ITEMS,
 } from "../constants/prescriptionsConstants";
-
 import { prescriptionsService } from "../services/prescriptionService";
 import { getPrescriptionError } from "../utils/prescriptionsUtils";
 
-// Claves de caché
+const MAX_MEDICATIONS = 20;
+
 const prescriptionKeys = {
   all: ["prescriptions"] as const,
-
-  patients: () =>
-    [...prescriptionKeys.all, "patients"] as const,
-
+  patients: () => [...prescriptionKeys.all, "patients"] as const,
   patientContext: (patientId: string) =>
     [...prescriptionKeys.all, "patient", patientId] as const,
+};
+
+type EditablePrescriptionField = Exclude<
+  keyof PrescriptionFormData,
+  "medications"
+>;
+
+type CreateVariables = {
+  patientId: number;
+  doctorId: number;
+  draft: PrescriptionDraft;
 };
 
 export default function usePrescriptions() {
   const queryClient = useQueryClient();
 
-  // ------------------------------------
-  // ESTADOS LOCALES
-  // ------------------------------------
-
   const [patientId, setPatientId] = useState("");
-
   const [doctorId, setDoctorId] = useState("");
-  const [doctor, setDoctor] = useState<Doctor>(EMPTY_DOCTOR);
-
-  const [form, setForm] = useState<PrescriptionFormData>(
-    createEmptyForm
-  );
-
+  const [form, setForm] = useState<PrescriptionFormData>(createEmptyForm);
   const [saved, setSaved] = useState<Prescription | null>(null);
 
   // ------------------------------------
-  // CONSULTAR PACIENTES
+  // CONSULTAS
   // ------------------------------------
 
   const patientsQuery = useQuery({
     queryKey: prescriptionKeys.patients(),
-
     queryFn: prescriptionsService.getPatients,
   });
 
-  const patients = patientsQuery.data ?? [];
-
-  // ------------------------------------
-  // CONSULTAR PACIENTE, DENTISTAS E
-  // HISTORIAL DE RECETAS
-  // ------------------------------------
-
   const patientQuery = useQuery({
     queryKey: prescriptionKeys.patientContext(patientId),
-
-    queryFn: () =>
-      prescriptionsService.getPatientContext(patientId),
-
+    queryFn: () => prescriptionsService.getPatientContext(patientId),
     enabled: !!patientId,
   });
 
   const patient = patientQuery.data?.patient ?? null;
-
-  const dentists: Dentist[] =
-    patientQuery.data?.dentists ?? [];
-
-  const history: Prescription[] =
-    patientQuery.data?.history ?? [];
-
-  const clinic = patientQuery.data?.clinic ?? "";
+  const dentists = patientQuery.data?.dentists ?? [];
 
   // ------------------------------------
-  // REINICIAR FORMULARIO AL CAMBIAR
-  // DE PACIENTE
+  // DOCTOR (derivado de doctorId)
   // ------------------------------------
 
-  useEffect(() => {
-    setDoctorId("");
-    setDoctor(EMPTY_DOCTOR);
-    setForm(createEmptyForm());
-    setSaved(null);
-  }, [patientId]);
-
-  // ------------------------------------
-  // ACTUALIZAR CAMPOS GENERALES
-  // ------------------------------------
-
-  const updateField = useCallback(
-    (
-      name: keyof Omit<PrescriptionFormData, "items">,
-      value: string
-    ) => {
-      setForm((current) => ({
-        ...current,
-        [name]: value,
-      }));
-    },
-    []
+  const selectedDentist = dentists.find(
+    (dentist) => dentist.id === Number(doctorId)
   );
 
-  // ------------------------------------
-  // SELECCIONAR DENTISTA
-  // ------------------------------------
-
-  const selectDoctor = useCallback(
-    (selectedId: string) => {
-      setDoctorId(selectedId);
-
-      const selected = dentists.find(
-        (dentist) => dentist.id === Number(selectedId)
-      );
-
-      if (!selected) {
-        setDoctor(EMPTY_DOCTOR);
-        return;
+  const doctor: Doctor = selectedDentist
+    ? {
+        doctor_name: selectedDentist.name,
+        doctor_license: selectedDentist.professional_license ?? "",
+        doctor_institution: selectedDentist.institution ?? "",
       }
-
-      setDoctor({
-        doctor_name: selected.name,
-        doctor_license: selected.professional_license ?? "",
-        doctor_institution: selected.institution ?? "",
-      });
-    },
-    [dentists]
-  );
-
-  // ------------------------------------
-  // ACTUALIZAR MEDICAMENTOS
-  // ------------------------------------
-
-  const updateItem = useCallback(
-    (key: string, name: ItemName, value: string) => {
-      setForm((current) => ({
-        ...current,
-        items: current.items.map((item) =>
-          item.key === key
-            ? { ...item, [name]: value }
-            : item
-        ),
-      }));
-    },
-    []
-  );
-
-  // ------------------------------------
-  // AGREGAR MEDICAMENTO
-  // ------------------------------------
-
-  const addItem = useCallback(() => {
-    setForm((current) => {
-      if (current.items.length >= MAX_ITEMS) {
-        return current;
-      }
-
-      return {
-        ...current,
-        items: [...current.items, createEmptyItem()],
-      };
-    });
-  }, []);
-
-  // ------------------------------------
-  // ELIMINAR MEDICAMENTO
-  // ------------------------------------
-
-  const removeItem = useCallback((key: string) => {
-    setForm((current) => ({
-      ...current,
-      items: current.items.filter(
-        (item) => item.key !== key
-      ),
-    }));
-  }, []);
-
-  // ------------------------------------
-  // MUTATION: GENERAR RECETA
-  // ------------------------------------
-
-  const createMutation = useMutation({
-    mutationFn: async () => {
-      if (!patient || !doctorId) {
-        throw new Error("Selecciona un paciente y un doctor.");
-      }
-
-      const payload: PrescriptionDraft = {
-        ...doctor,
-        ...form,
-        weight: form.weight || null,
-        items: form.items.map(({ key, ...item }) => item),
-      };
-
-      return prescriptionsService.create(
-        patient.id,
-        Number(doctorId),
-        payload
-      );
-    },
-
-    onSuccess: (prescription) => {
-      setSaved(prescription);
-
-      // Actualizar el historial en caché
-      queryClient.setQueryData(
-        prescriptionKeys.patientContext(patientId),
-        (current: Awaited<
-          ReturnType<typeof prescriptionsService.getPatientContext>
-        > | undefined) => {
-          if (!current) return current;
-
-          return {
-            ...current,
-            history: [
-              prescription,
-              ...current.history.filter(
-                (item) => item.id !== prescription.id
-              ),
-            ],
-          };
-        }
-      );
-    },
-  });
+    : EMPTY_DOCTOR;
 
   // ------------------------------------
   // GENERAR RECETA
   // ------------------------------------
 
-  const createPrescription = useCallback(async () => {
-    if (
-      !patient ||
-      !doctorId ||
-      createMutation.isPending ||
-      saved
-    ) {
-      return;
-    }
+  const createMutation = useMutation({
+    mutationFn: async ({ patientId, doctorId, draft }: CreateVariables) => {
+      if (draft.medications.length === 0) {
+        throw new Error("Escribe al menos un medicamento.");
+      }
 
-    await createMutation.mutateAsync();
-  }, [
-    patient,
-    doctorId,
-    doctor,
-    form,
-    saved,
-    createMutation.mutateAsync,
-    createMutation.isPending,
-  ]);
-
-  // ------------------------------------
-  // VISUALIZAR RECETA DEL HISTORIAL
-  // ------------------------------------
-
-  const viewPrescription = useCallback(
-    (prescription: Prescription) => {
-      setSaved(prescription);
+      return prescriptionsService.create(patientId, doctorId, draft);
     },
-    []
-  );
+
+    onSuccess: (prescription, variables) => {
+      setSaved(prescription);
+
+      queryClient.setQueryData<PrescriptionContext>(
+        prescriptionKeys.patientContext(String(variables.patientId)),
+        (current) =>
+          current && {
+            ...current,
+            history: [
+              prescription,
+              ...current.history.filter((item) => item.id !== prescription.id),
+            ],
+          }
+      );
+    },
+  });
+
+  const createPrescription = () => {
+    if (!patient || !doctorId || createMutation.isPending || saved) return;
+
+    createMutation.mutate({
+      patientId: patient.id,
+      doctorId: Number(doctorId),
+      draft: {
+        ...doctor,
+        diagnosis: form.diagnosis.trim(),
+        allergies: form.allergies.trim() || null,
+        weight: form.weight || null,
+        medications: form.medications.map((m) => m.trim()).filter(Boolean),
+        instructions: form.instructions.trim() || null,
+      },
+    });
+  };
 
   // ------------------------------------
-  // NUEVA RECETA
+  // REINICIO Y SELECCIÓN
   // ------------------------------------
 
-  const resetPrescription = useCallback(() => {
-    setSaved(null);
+  const resetPrescription = () => {
     setDoctorId("");
-    setDoctor(EMPTY_DOCTOR);
     setForm(createEmptyForm());
+    setSaved(null);
     createMutation.reset();
-  }, [createMutation.reset]);
+  };
+
+  const viewPrescription = (prescription: Prescription) => {
+    createMutation.reset(); // limpia errores de un guardado anterior
+    setSaved(prescription);
+  };
+
+  const selectPatient = (id: string) => {
+    setPatientId(id);
+    resetPrescription();
+  };
 
   // ------------------------------------
-  // ERRORES
+  // FORMULARIO
   // ------------------------------------
 
-  const error =
-    createMutation.error
-      ? getPrescriptionError(createMutation.error)
-      : patientQuery.error
-        ? getPrescriptionError(patientQuery.error)
-        : patientsQuery.error
-          ? getPrescriptionError(patientsQuery.error)
-          : "";
+  const updateField = (name: EditablePrescriptionField, value: string) => {
+    setForm((current) => ({ ...current, [name]: value }));
+  };
 
-  // ------------------------------------
-  // RETORNO DEL HOOK
-  // ------------------------------------
+  const updateMedication = (index: number, value: string) => {
+    setForm((current) => ({
+      ...current,
+      medications: current.medications.map((medication, i) =>
+        i === index ? value : medication
+      ),
+    }));
+  };
+
+  const addMedication = () => {
+    setForm((current) =>
+      current.medications.length >= MAX_MEDICATIONS
+        ? current
+        : { ...current, medications: [...current.medications, ""] }
+    );
+  };
+
+  const removeMedication = (index: number) => {
+    // Siempre debe existir al menos un cuadro.
+    setForm((current) =>
+      current.medications.length <= 1
+        ? current
+        : {
+            ...current,
+            medications: current.medications.filter((_, i) => i !== index),
+          }
+    );
+  };
+
+  const queryError =
+    createMutation.error ?? patientQuery.error ?? patientsQuery.error;
 
   return {
-    // Pacientes
-    patients,
+    patients: patientsQuery.data ?? [],
     patientId,
-    setPatientId,
+    setPatientId: selectPatient,
     patient,
 
-    // Médicos
     dentists,
     doctorId,
-    selectDoctor,
+    selectDoctor: setDoctorId,
     doctor,
 
-    // Formulario
     form,
     updateField,
-    updateItem,
-    addItem,
-    removeItem,
+    updateMedication,
+    addMedication,
+    removeMedication,
 
-    // Clínica e historial
-    clinic,
-    history,
+    clinic: patientQuery.data?.clinic ?? "",
+    history: patientQuery.data?.history ?? [],
     saved,
-    viewPrescription,
+    viewPrescription: setSaved,
 
-    // Estados de consultas
     isLoadingPatients: patientsQuery.isLoading,
     isLoadingPatient: patientQuery.isLoading,
 
-    // Estados de mutación
     saving: createMutation.isPending,
+    error: queryError ? getPrescriptionError(queryError) : "",
 
-    // Errores
-    error,
-
-    // Acciones
     createPrescription,
     resetPrescription,
   };

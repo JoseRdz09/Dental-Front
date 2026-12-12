@@ -20,12 +20,14 @@ export default function Prescriptions() {
     <div className="rx">
       <PrescriptionForm data={data} />
 
-      <PrescriptionPreview
-        clinic={data.clinic}
-        patient={data.patient}
-        saved={data.saved}
-        view={view}
-      />
+      <div className="rx-print">
+        <PrescriptionPreview
+          clinic={data.clinic}
+          patient={data.patient}
+          saved={data.saved}
+          view={view}
+        />
+      </div>
     </div>
-  );
+);
 }

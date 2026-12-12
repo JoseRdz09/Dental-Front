@@ -7,6 +7,8 @@ import type {
 
 import { calculateAge } from "../utils/prescriptionsUtils";
 
+import "../css/PrescriptionPreview.css";
+
 type Props = {
   clinic: string;
   patient: Patient | null;
@@ -22,8 +24,13 @@ export default function PrescriptionPreview({
 }: Props) {
   const issuedAt = saved?.issued_at || Date.now();
 
+  const medications = Array.isArray(view.medications)
+    ? view.medications.filter((medication) => medication.trim())
+    : [];
+
   return (
     <article className="rx-sheet">
+      {/* ENCABEZADO */}
       <header>
         <div>
           <h2>{clinic || "Clínica"}</h2>
@@ -35,10 +42,10 @@ export default function PrescriptionPreview({
           </p>
 
           <p>
-            Cédula profesional: {view.doctor_license}
+            Cédula profesional: {view.doctor_license || "No especificada"}
           </p>
 
-          <p>{view.doctor_institution}</p>
+          <p>{view.doctor_institution || ""}</p>
         </div>
 
         <div className="rx-folio">
@@ -52,24 +59,27 @@ export default function PrescriptionPreview({
         </div>
       </header>
 
+      {/* INFORMACIÓN DEL PACIENTE */}
       <section className="rx-patient">
         <p>
           <b>Paciente:</b>{" "}
-          {patient &&
-            `${patient.first_name} ${patient.last_name}`}
+          {patient
+            ? `${patient.first_name} ${patient.last_name}`
+            : ""}
         </p>
 
         <p>
-          <b>Expediente:</b> {patient?.record_clinical}
+          <b>Expediente:</b>{" "}
+          {patient?.record_clinical || ""}
         </p>
 
         <p>
           <b>Edad:</b>{" "}
-          {patient && calculateAge(patient.birth_date)}
+          {patient ? calculateAge(patient.birth_date) : ""}
         </p>
 
         <p>
-          <b>Sexo:</b> {patient?.gender}
+          <b>Sexo:</b> {patient?.gender || ""}
         </p>
 
         <p>
@@ -78,40 +88,57 @@ export default function PrescriptionPreview({
         </p>
 
         <p>
-          <b>Alergias:</b> {view.allergies}
+          <b>Alergias:</b>{" "}
+          {view.allergies || "No especificadas"}
         </p>
       </section>
 
-      <p>
-        <b>Diagnóstico:</b> {view.diagnosis}
+      {/* DIAGNÓSTICO */}
+      <p className="rx-diagnosis">
+        <b>Diagnóstico:</b>{" "}
+        {view.diagnosis || "Sin diagnóstico registrado"}
       </p>
 
+      {/* SÍMBOLO DE RECETA */}
       <div className="rx-symbol" aria-hidden="true">
         ℞
       </div>
 
-      <ol>
-        {view.items
-          .filter((item) => item.medication)
-          .map((item, index) => (
-            <li key={item.id ?? item.key ?? index}>
-              <strong>{item.medication}</strong>{" "}
-              {item.presentation}
+      {/* MEDICAMENTOS */}
+      <section className="rx-prescribed-medications">
+        {medications.length > 0 ? (
+          <div className="rx-medications-list">
+            {medications.map((medication, index) => (
+              <div
+                className="rx-medication-item"
+                key={`${index}-${medication}`}
+              >
+                <span className="rx-medication-number">
+                  {index + 1}.
+                </span>
 
-              <p>
-                {item.dose}, vía {item.route.toLowerCase()},{" "}
-                {item.frequency}, durante {item.duration}.
-              </p>
-            </li>
-          ))}
-      </ol>
+                <p className="rx-medication-text">
+                  {medication}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rx-empty-medications">
+            Sin medicamentos registrados.
+          </p>
+        )}
+      </section>
 
-      {view.instructions && (
+      {/* INDICACIONES GENERALES */}
+      {view.instructions?.trim() && (
         <p className="rx-notes">
-          <b>Indicaciones:</b> {view.instructions}
+          <b>Indicaciones generales:</b>
+          <span>{view.instructions}</span>
         </p>
       )}
 
+      {/* FIRMA */}
       <footer>Firma del médico</footer>
     </article>
   );
