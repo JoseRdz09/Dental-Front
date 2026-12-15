@@ -7,7 +7,7 @@ import OrganizationSection from "../components/OrganizationSection";
 
 import "../css/SettingsPage.css";
 
-import { useAuth } from "../../auth/useAuth";
+import { useAuth } from "../../auth/hooks/useAuth";
 
 type SettingsTab = "account" | "organization" | "subscription";
 

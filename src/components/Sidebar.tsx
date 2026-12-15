@@ -22,7 +22,7 @@ import {
   NotepadText,
 } from "lucide-react";
 
-import { useAuth } from "../app/features/auth/useAuth";
+import { useAuth } from "../app/features/auth/hooks/useAuth";
 
 type UserRole = "owner" | "admin";
 

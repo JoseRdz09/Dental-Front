@@ -73,7 +73,7 @@ const detailKey = (clinicId: number | null, appointmentId: string | null) =>
 ========================================== */
 
 const NO_CLINIC_MESSAGE = "No hay una clínica seleccionada.";
-const MIN_SEARCH_LENGTH = 2;
+export const MIN_SEARCH_LENGTH = 2;
 
 const EMPTY_CLINICS: ApiClinic[] = [];
 const EMPTY_APPOINTMENTS: AppointmentDetail[] = [];
@@ -764,7 +764,7 @@ export function usePatientSearch(
 
   return {
     patients: canSearch ? (patientsQuery.data ?? EMPTY_PATIENTS) : EMPTY_PATIENTS,
-    loading: canSearch && (patientsQuery.isFetching || isDebouncing),
+    loading: isDebouncing || (canSearch && patientsQuery.isFetching),
     error: patientsQuery.error,
   };
 }

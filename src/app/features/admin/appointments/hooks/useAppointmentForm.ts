@@ -1,0 +1,185 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+
+import { toCents } from "../../payment/components/AppointmentPaymentFields";
+import type {
+  AppointmentFormValues,
+  AppointmentFormItem,
+  AppointmentSubmitValues,
+  PaymentFormValues,
+} from "../types/appointmentForm";
+import type { ApiAppointmentOptions } from "../services/appointmentService";
+import {
+  LOCKED_MESSAGES,
+  PAYABLE_STATUS,
+  buildItemRows,
+  buildSubmitValues,
+  getAppointmentError,
+  getEstimatedTotal,
+  getScheduleLimits,
+  getValidationError,
+  normalizeValues,
+} from "../utils/appointmentForm";
+
+interface Params {
+  mode: "create" | "edit";
+  initialValues: AppointmentFormValues;
+  treatments: ApiAppointmentOptions["treatments"];
+  alreadyPaid: number;
+  onSubmit: (values: AppointmentSubmitValues) => Promise<void> | void;
+}
+
+export function useAppointmentForm({
+  mode,
+  initialValues,
+  treatments,
+  alreadyPaid,
+  onSubmit,
+}: Params) {
+  const [values, setValues] = useState(() => normalizeValues(initialValues));
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [confirmZero, setConfirmZero] = useState(false);
+  // Una sola clave por apertura del modal: los reintentos no duplican el pago.
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
+
+  const isEdit = mode === "edit";
+  // Se evalúa contra el estado ORIGINAL de la cita.
+  const lockedMessage = isEdit
+    ? (LOCKED_MESSAGES[initialValues.status] ?? null)
+    : null;
+  const readOnly = lockedMessage !== null;
+  const locked = saving || readOnly;
+
+  const schedule = getScheduleLimits(values, initialValues, isEdit, readOnly);
+  const rows = buildItemRows(values.items, treatments);
+  const total = getEstimatedTotal(rows);
+  const pendingCents = Math.max(toCents(total) - toCents(alreadyPaid), 0);
+
+  /* ---------- Acciones ---------- */
+
+  const update = (
+    recipe: (prev: AppointmentFormValues) => AppointmentFormValues,
+  ) => {
+    if (readOnly) return;
+    setValues(recipe);
+    setError(null);
+  };
+
+  const patch = (changes: Partial<AppointmentFormValues>) =>
+    update((prev) => ({ ...prev, ...changes }));
+
+  const patchPayment = (changes: Partial<PaymentFormValues>) =>
+    update((prev) => ({
+      ...prev,
+      payment: { ...prev.payment, ...changes },
+    }));
+
+  const addItem = (item: AppointmentFormItem) =>
+    update((prev) => ({ ...prev, items: [...prev.items, item] }));
+
+  const removeItem = (index: number) =>
+    update((prev) => ({
+      ...prev,
+      items: prev.items.filter((_, i) => i !== index),
+    }));
+
+  const changeDate = (date: string) => {
+    const { today, nextSlotIsToday, nextSlotTime } = schedule;
+    const clearTimes =
+      date === today &&
+      (!nextSlotIsToday ||
+        !values.startTime ||
+        values.startTime < nextSlotTime);
+
+    patch({ date, ...(clearTimes ? { startTime: "", endTime: "" } : {}) });
+  };
+
+  const changeStartTime = (startTime: string) =>
+    patch({
+      startTime,
+      endTime: values.endTime > startTime ? values.endTime : "",
+    });
+
+  const save = async () => {
+    try {
+      setSaving(true);
+      setError(null);
+      await onSubmit(
+        buildSubmitValues(values, initialValues, isEdit, idempotencyKey),
+      );
+    } catch (err: unknown) {
+      console.error("Error al guardar la cita:", err);
+      setError(getAppointmentError(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    // TEMPORAL: quitar cuando el modal funcione.
+    console.log("SUBMIT", {
+      status: values.status,
+      total,
+      alreadyPaid,
+      monto: values.payment.amount,
+      locked,
+    });
+    if (locked) return;
+
+    const validationError = getValidationError(values, {
+      initial: initialValues,
+      isEdit,
+      pendingCents,
+    });
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    // Completada sin ningún cobro: primero se pide confirmación.
+    const amount = values.payment.amount.trim();
+    const noCharge =
+      alreadyPaid <= 0 && (amount === "" || toCents(amount) === 0);
+
+    if (values.status === PAYABLE_STATUS && noCharge) {
+      console.log("ABRIR CONFIRMACIÓN"); // TEMPORAL
+      setConfirmZero(true);
+      return;
+    }
+
+    void save();
+  };
+
+  const confirmZeroSave = () => {
+    setConfirmZero(false);
+    void save();
+  };
+
+  const cancelZeroSave = () => setConfirmZero(false);
+
+  return {
+    values,
+    error,
+    saving,
+    isEdit,
+    readOnly,
+    locked,
+    lockedMessage,
+    schedule,
+    rows,
+    total,
+    setError,
+    patch,
+    patchPayment,
+    addItem,
+    removeItem,
+    changeDate,
+    changeStartTime,
+    submit,
+    confirmZero,
+    confirmZeroSave,
+    cancelZeroSave,
+  };
+}

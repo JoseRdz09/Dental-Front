@@ -2,7 +2,7 @@
 import { Outlet } from "react-router-dom";
 
 import Sidebar from "../../components/Sidebar";
-import { useAuth } from "../features/auth/useAuth";
+import { useAuth } from "../features/auth/hooks/useAuth";
 
 import "./css/AdminLayout.css";
 

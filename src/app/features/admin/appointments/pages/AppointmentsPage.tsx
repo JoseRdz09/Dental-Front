@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 
 import AppointmentCalendar from "../components/AppoinmentCalendar";
-import AppointmentFormModal from "../components/Appointmentformmodal";
+import AppointmentFormModal from "../components/AppoimentFormModal";
 import PatientPaymentModal from "../../payment/components/PatientPaymentModal";
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 

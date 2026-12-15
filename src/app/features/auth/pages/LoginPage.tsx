@@ -5,14 +5,14 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 
-import { useAuth } from "../useAuth";
+import { useAuth } from "../hooks/useAuth";
 import type {
   ApiErrorResponse,
   Organization,
   Clinic,
 } from "../../../../types/auth";
 
-import "./LoginPage.css";
+import "../css/LoginPage.css";
 
 /* -------------------------------------------------------------------------- */
 /* Rutas autorizadas                                                          */

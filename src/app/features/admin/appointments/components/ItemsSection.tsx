@@ -1,0 +1,243 @@
+import { useState } from "react";
+
+import type { AppointmentFormItem } from "../types/appointmentForm";
+import type { ApiAppointmentOptions } from "../services/appointmentService";
+import { formatCurrency } from "../utils/appointmentForm";
+import type { ItemRow } from "../utils/appointmentForm";
+import SectionHeading from "./SectionHeading";
+
+const ITEM_LABELS: Record<string, string> = {
+  treatment: "Tratamiento",
+  product: "Producto",
+  extra: "Cargo adicional",
+};
+
+interface Props {
+  rows: ItemRow[];
+  total: number;
+  treatments: ApiAppointmentOptions["treatments"];
+  readOnly: boolean;
+  locked: boolean;
+  onAdd: (item: AppointmentFormItem) => void;
+  onRemove: (index: number) => void;
+  onError: (message: string) => void;
+}
+
+export default function ItemsSection({
+  rows,
+  total,
+  treatments,
+  readOnly,
+  locked,
+  onAdd,
+  onRemove,
+  onError,
+}: Props) {
+  const [extraDescription, setExtraDescription] = useState("");
+  const [extraUnitPrice, setExtraUnitPrice] = useState("");
+
+  const available = treatments.filter((t) => t.is_active !== false);
+  const hasUnavailable = rows.some(
+    (r) => r.item.type === "treatment" && r.inactive,
+  );
+
+  const handleAddTreatment = (id: string) => {
+    if (!id) return;
+    const treatmentId = Number(id);
+
+    if (!available.some((t) => Number(t.id) === treatmentId)) {
+      onError("El tratamiento seleccionado no está disponible.");
+      return;
+    }
+    onAdd({ type: "treatment", treatmentId, quantity: 1 });
+  };
+
+  const handleAddExtra = () => {
+    const description = extraDescription.trim();
+    const unitPrice = Number(extraUnitPrice);
+
+    if (!description) {
+      onError("Escribe la descripción del cargo adicional.");
+      return;
+    }
+    if (
+      extraUnitPrice.trim() === "" ||
+      !Number.isFinite(unitPrice) ||
+      unitPrice < 0
+    ) {
+      onError("Ingresa un precio válido.");
+      return;
+    }
+
+    onAdd({ type: "extra", description, quantity: 1, unitPrice });
+    setExtraDescription("");
+    setExtraUnitPrice("");
+  };
+
+  return (
+    <section className="appt-section appt-section--items">
+      <SectionHeading
+        number="04"
+        title="Conceptos de la cita"
+        description="Tratamientos y cargos adicionales."
+      >
+        <span className="appt-items__count">{rows.length}</span>
+      </SectionHeading>
+
+      {!readOnly && (
+        <>
+          <label className="appt-field">
+            <span>Agregar tratamiento</span>
+            <select
+              value=""
+              onChange={(e) => handleAddTreatment(e.target.value)}
+              disabled={locked || available.length === 0}
+            >
+              <option value="">
+                {available.length === 0
+                  ? "No hay tratamientos disponibles"
+                  : "Selecciona un tratamiento..."}
+              </option>
+              {available.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} — {formatCurrency(Number(t.price))}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="appt-extra-box">
+            <div className="appt-extra-box__heading">
+              <strong>Cargo adicional</strong>
+              <span>Materiales u otros conceptos.</span>
+            </div>
+
+            <div className="appt-extra-grid">
+              <label className="appt-field">
+                <span>Descripción</span>
+                <input
+                  type="text"
+                  value={extraDescription}
+                  onChange={(e) => setExtraDescription(e.target.value)}
+                  placeholder="Ej. Material"
+                  maxLength={255}
+                  disabled={locked}
+                />
+              </label>
+
+              <label className="appt-field">
+                <span>Precio</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={extraUnitPrice}
+                  onChange={(e) => setExtraUnitPrice(e.target.value)}
+                  placeholder="0.00"
+                  disabled={locked}
+                />
+              </label>
+            </div>
+
+            <button
+              type="button"
+              className="appt-btn appt-btn--secondary appt-add-extra"
+              onClick={handleAddExtra}
+              disabled={locked}
+            >
+              + Agregar cargo
+            </button>
+          </div>
+        </>
+      )}
+
+      <div className="appt-items__list">
+        <div className="appt-items__list-header">
+          <h4>Conceptos agregados</h4>
+        </div>
+
+        {rows.length === 0 ? (
+          <div className="appt-items__empty">
+            <span>+</span>
+            <strong>Sin conceptos todavía</strong>
+            <p>
+              {readOnly
+                ? "Esta cita no tiene conceptos registrados."
+                : "Agrega un tratamiento o cargo adicional."}
+            </p>
+          </div>
+        ) : (
+          <div className="appt-items__table">
+            {rows.map(({ item, description, unitPrice, inactive }, i) => (
+              <div
+                className="appt-items__item"
+                key={`${item.type}-${item.id ?? i}`}
+              >
+                <div className="appt-items__item-info">
+                  <strong>{description}</strong>
+
+                  <div className="appt-items__item-meta">
+                    <span
+                      className={`appt-item-badge appt-item-badge--${
+                        item.type === "treatment" ? "treatment" : "extra"
+                      }`}
+                    >
+                      {ITEM_LABELS[item.type] ?? ITEM_LABELS.extra}
+                    </span>
+                    {inactive && (
+                      <span className="appt-item-inactive">No disponible</span>
+                    )}
+                  </div>
+
+                  {unitPrice === null && (
+                    <span className="appt-item-warning">
+                      Este tratamiento ya no está disponible.
+                    </span>
+                  )}
+                </div>
+
+                <strong className="appt-items__total">
+                  {unitPrice === null
+                    ? "—"
+                    : formatCurrency(
+                        unitPrice * (Number(item.quantity) || 1),
+                      )}
+                </strong>
+
+                {!readOnly && (
+                  <button
+                    type="button"
+                    className="appt-items__remove"
+                    onClick={() => onRemove(i)}
+                    disabled={locked}
+                    aria-label={`Eliminar ${description}`}
+                    title="Eliminar concepto"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="appt-items__summary">
+        <div>
+          <span>Total estimado</span>
+          <small>
+            {rows.length} {rows.length === 1 ? "concepto" : "conceptos"}
+          </small>
+        </div>
+        <strong>{formatCurrency(total)}</strong>
+      </div>
+
+      {hasUnavailable && (
+        <p className="appt-inline-warning">
+          Hay tratamientos que ya no están disponibles en el catálogo. Se
+          conservarán como conceptos existentes.
+        </p>
+      )}
+    </section>
+  );
+}
