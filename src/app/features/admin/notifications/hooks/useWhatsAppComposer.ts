@@ -1,10 +1,12 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { followupService } from '../../follow-up/services/FollowupService';
 import { renderTemplatePreview } from '../../follow-up/utils/WhatsAppPreview';
 import { getErrorMessage } from '../../notifications/utils/NotificationsUtils';
+
+// AJUSTA la ruta a tu useAuth.
+import { useAuth } from '../../../auth/hooks/useAuth';
 
 // ============================================
 // CONFIGURACIÓN DE CACHÉ
@@ -15,8 +17,11 @@ const TEMPLATES_STALE_TIME = 1000 * 60 * 5; // 5 minutos
 const TEMPLATES_GC_TIME = 1000 * 60 * 30; // 30 minutos
 
 // Clave compartida entre seguimiento y notificaciones.
-export const whatsAppTemplatesKey = (category?: string) =>
-  ['whatsapp-templates', category ?? 'follow_up'] as const;
+// Incluye la clínica: cada clínica tiene sus propias plantillas.
+export const whatsAppTemplatesKey = (
+  clinicId: number | undefined,
+  category?: string,
+) => ['whatsapp-templates', clinicId, category ?? 'follow_up'] as const;
 
 // ============================================
 // HOOK PRINCIPAL
@@ -34,17 +39,23 @@ export function useWhatsAppComposer(
 ) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
+  const { activeClinic } = useAuth();
+  const clinicId = activeClinic?.id;
+
   // ============================================
   // CONSULTA DE PLANTILLAS
   // ============================================
 
   const query = useQuery({
-    queryKey: whatsAppTemplatesKey(category),
+    queryKey: whatsAppTemplatesKey(clinicId, category),
 
     queryFn: () =>
-      followupService.getWhatsAppTemplates(category),
+      followupService.getWhatsAppTemplates(
+        clinicId!,
+        category ?? 'follow_up',
+      ),
 
-    enabled: open,
+    enabled: open && Boolean(clinicId),
 
     staleTime: TEMPLATES_STALE_TIME,
 
@@ -88,12 +99,18 @@ export function useWhatsAppComposer(
   // ============================================
 
   const link = useMutation({
-    mutationFn: (templateId: number) =>
-      followupService.createWhatsAppLink({
+    mutationFn: (templateId: number) => {
+      if (!clinicId) {
+        throw new Error('No hay una clínica activa seleccionada.');
+      }
+
+      return followupService.createWhatsAppLink({
         patient_id: patientId,
+        clinic_id: clinicId,
         template_id: templateId,
         appointment_id: appointmentId,
-      }),
+      });
+    },
   });
 
   // ============================================
@@ -145,21 +162,25 @@ export function useWhatsAppComposer(
   // RESULTADO
   // ============================================
 
+  const missingClinic = open && !clinicId;
+
   return {
     // Plantillas
     templates,
 
     clinicName,
 
-    loading: query.isPending,
+    loading: Boolean(clinicId) && query.isPending,
     fetching: query.isFetching,
 
-    loadError: query.isError
-      ? getErrorMessage(
-          query.error,
-          'No se pudieron cargar las plantillas.',
-        )
-      : null,
+    loadError: missingClinic
+      ? 'No hay una clínica activa seleccionada.'
+      : query.isError
+        ? getErrorMessage(
+            query.error,
+            'No se pudieron cargar las plantillas.',
+          )
+        : null,
 
     retry,
 

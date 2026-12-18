@@ -1,10 +1,13 @@
+
 import { useCallback, useState } from "react";
+
+import { useAuth } from "../../../auth/hooks/useAuth";
+
 import type { Filters, ExpenseItem } from "../types/financeTypes";
 import { currentMonth } from "../utils/financeUtils";
 
 import {
   useFinanceCategories,
-  useFinanceClinics,
   useFinanceExpenses,
   useFinanceSummary,
 } from "./useFinanceQueries";
@@ -12,8 +15,18 @@ import {
 import { useFinanceMutations } from "./useFinanceMutations";
 
 export function useFinance() {
+  const {
+    clinics,
+    activeClinic,
+    setActiveClinic,
+    loading: authLoading,
+  } = useAuth();
+
+  const clinicId = activeClinic?.id
+    ? String(activeClinic.id)
+    : "";
+
   const [filters, setFilters] = useState<Filters>({
-    clinicId: "",
     month: currentMonth(),
     status: "",
     search: "",
@@ -29,17 +42,16 @@ export function useFinance() {
     []
   );
 
-  const clinicsQuery = useFinanceClinics();
-  const categoriesQuery = useFinanceCategories();
+  const categoriesQuery = useFinanceCategories(clinicId);
 
   const summaryQuery = useFinanceSummary(
     filters.month,
-    filters.clinicId
+    clinicId
   );
 
   const expensesQuery = useFinanceExpenses({
     month: filters.month,
-    clinicId: filters.clinicId,
+    clinicId,
     status: filters.status,
     search: filters.search,
   });
@@ -47,15 +59,19 @@ export function useFinance() {
   const mutations = useFinanceMutations();
 
   const load = useCallback(async () => {
+    if (!clinicId) return;
+
     await Promise.all([
       summaryQuery.refetch(),
       expensesQuery.refetch(),
     ]);
-  }, [summaryQuery.refetch, expensesQuery.refetch]);
+  }, [clinicId, summaryQuery.refetch, expensesQuery.refetch]);
 
   const loadCategories = useCallback(async () => {
+    if (!clinicId) return;
+
     await categoriesQuery.refetch();
-  }, [categoriesQuery.refetch]);
+  }, [clinicId, categoriesQuery.refetch]);
 
   const payExpense = async (x: ExpenseItem) => {
     await mutations.payExpense.mutateAsync(x.id);
@@ -68,16 +84,22 @@ export function useFinance() {
   };
 
   return {
-    clinics: clinicsQuery.data ?? [],
+    clinics,
+    clinicId,
+    activeClinic,
+    setActiveClinic,
+
     categories: categoriesQuery.data ?? [],
     summary: summaryQuery.data ?? null,
     expenses: expensesQuery.data ?? [],
 
     loading:
-      clinicsQuery.isLoading ||
-      categoriesQuery.isLoading ||
-      summaryQuery.isLoading ||
-      expensesQuery.isLoading,
+      authLoading ||
+      (!!clinicId && (
+        categoriesQuery.isLoading ||
+        summaryQuery.isLoading ||
+        expensesQuery.isLoading
+      )),
 
     error:
       summaryQuery.error || expensesQuery.error

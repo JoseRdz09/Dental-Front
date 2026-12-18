@@ -1,0 +1,172 @@
+
+/* ==========================================
+   FORM - INSTITUCIONAL DENTAL
+========================================== */
+
+.catalog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* ==========================================
+   GRID DE CAMPOS
+========================================== */
+
+.catalog-form__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+/* ==========================================
+   LABELS
+========================================== */
+
+.catalog-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #123653;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.1px;
+}
+
+/* ==========================================
+   INPUTS Y SELECTS
+========================================== */
+
+.catalog-form__control {
+  width: 100%;
+  height: 43px;
+  padding: 0 13px;
+  border: 1px solid #dce5ee;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #243b53;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 450;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.catalog-form__control::placeholder {
+  color: #a0acb9;
+}
+
+.catalog-form__control:hover {
+  border-color: #b8cadb;
+}
+
+.catalog-form__control:focus {
+  border-color: #1769AA;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.11);
+}
+
+/* SELECT */
+
+.catalog-form select.catalog-form__control {
+  cursor: pointer;
+  appearance: none;
+  padding-right: 36px;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364778b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+/* ==========================================
+   BOTÓN PRINCIPAL
+========================================== */
+
+.catalog-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 5px;
+}
+
+.catalog-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 145px;
+  min-height: 42px;
+  padding: 0 20px;
+
+  border: 1px solid #1769AA;
+  border-radius: 9px;
+
+  background: #1769AA;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  box-shadow: 0 3px 8px rgba(23, 105, 170, 0.16);
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.catalog-form__submit:hover:not(:disabled) {
+  background: #123653;
+  border-color: #123653;
+  box-shadow: 0 5px 12px rgba(18, 54, 83, 0.18);
+  transform: translateY(-1px);
+}
+
+.catalog-form__submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.catalog-form__submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .catalog-form__fields {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .catalog-form__footer {
+    justify-content: stretch;
+  }
+
+  .catalog-form__submit {
+    width: 100%;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-form__control,
+  .catalog-form__submit {
+    transition: none;
+  }
+}

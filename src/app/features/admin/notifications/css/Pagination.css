@@ -1,0 +1,128 @@
+
+.nt-pagination {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  background: #fff;
+  border-top: 1px solid #edf0f4;
+  box-sizing: border-box;
+}
+
+.nt-pagination__info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.nt-pagination__info strong {
+  color: #334155;
+  font-weight: 650;
+}
+
+.nt-pagination__divider {
+  margin: 0 5px;
+  color: #cbd5e1;
+}
+
+.nt-pagination__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nt-pagination__button,
+.nt-pagination__page {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #fff;
+  color: #475569;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.nt-pagination__button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nt-pagination__button:hover:not(:disabled),
+.nt-pagination__page:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.nt-pagination__page--active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.18);
+}
+
+.nt-pagination__page--active:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.nt-pagination__button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.nt-pagination__page:disabled {
+  cursor: default;
+}
+
+.nt-pagination__button:focus-visible,
+.nt-pagination__page:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.16);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .nt-pagination {
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 10px;
+  }
+
+  .nt-pagination__info {
+    justify-content: center;
+  }
+
+  .nt-pagination__controls {
+    width: 100%;
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-pagination__button,
+  .nt-pagination__page {
+    transition: none;
+  }
+}

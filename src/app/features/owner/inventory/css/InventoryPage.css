@@ -1,115 +1,371 @@
 
-.coming-soon {
-  min-height: 100%;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  background: #f8fafc;
-  box-sizing: border-box;
-}
+/* ========================================
+   INVENTORY
+   Identidad institucional dental
+======================================== */
 
-.coming-soon__container {
+.inventory {
+  --inv-navy: #123653;
+  --inv-blue: #1769aa;
+  --inv-sky: #54b4df;
+  --inv-bg: #f7fafd;
+  --inv-border: #e5edf4;
+  --inv-muted: #718096;
+
   width: 100%;
-  max-width: 540px;
-  text-align: center;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  color: #263b50;
+  font-family: inherit;
 }
 
-.coming-soon__icon {
-  width: 76px;
-  height: 76px;
+/* ========================================
+   HEADER
+======================================== */
+
+.inventory__header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #dbeafe;
-  border-radius: 22px;
-  margin-bottom: 26px;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0 24px;
 }
 
-.coming-soon__icon svg {
-  width: 34px;
-  height: 34px;
+.inventory__heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
 
-.coming-soon__badge {
+.inventory__heading-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #dceaf6;
+  border-radius: 13px;
+  background: #eaf3fb;
+  color: var(--inv-blue);
+}
+
+.inventory__eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--inv-blue);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.inventory__heading h1 {
+  margin: 0;
+  color: var(--inv-navy);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.inventory__heading p {
+  margin: 4px 0 0;
+  color: var(--inv-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.inventory__clinic {
+  min-width: 220px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* ========================================
+   NAVIGATION CONTAINER
+======================================== */
+
+.inventory__navigation {
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--inv-border);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgb(18 54 83 / 3%);
+}
+
+/* Tres secciones independientes */
+
+.inventory__navigation-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* ========================================
+   NAVIGATION GROUPS
+======================================== */
+
+.inventory__group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.inventory__group + .inventory__group {
+  padding-left: 22px;
+  border-left: 1px solid var(--inv-border);
+}
+
+.inventory__group-title {
+  display: block;
+  color: #8293a5;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ========================================
+   NAVIGATION ITEMS
+======================================== */
+
+.inventory__group-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.inventory__tab {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  padding: 7px 13px;
-  border-radius: 30px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 12px;
+
+  padding: 8px 10px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  background: transparent;
+  color: #64748b;
+
+  font: inherit;
+  font-size: 0.79rem;
   font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.inventory__tab svg {
+  flex-shrink: 0;
+  color: #8295a8;
+  transition: color 160ms ease;
+}
+
+.inventory__tab:hover {
+  background: #f3f7fb;
+  color: var(--inv-blue);
+}
+
+.inventory__tab:hover svg {
+  color: var(--inv-blue);
+}
+
+.inventory__tab--active {
+  border-color: #dceaf6;
+  background: #eaf3fb;
+  color: var(--inv-blue);
+  font-weight: 750;
+}
+
+.inventory__tab--active svg {
+  color: var(--inv-blue);
+}
+
+.inventory__tab--active:hover {
+  background: #eaf3fb;
+}
+
+.inventory__tab:focus-visible {
+  outline: 3px solid rgb(23 105 170 / 20%);
+  outline-offset: 2px;
+}
+
+/* ========================================
+   MAIN CONTENT
+======================================== */
+
+.inventory__main {
+  width: 100%;
+  min-width: 0;
+  padding-top: 28px;
+}
+
+.inventory__page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 22px;
 }
 
-.coming-soon__dot {
-  width: 7px;
-  height: 7px;
-  background: #3b82f6;
-  border-radius: 50%;
-  animation: pulse 1.8s infinite;
-}
-
-.coming-soon h1 {
-  color: #172554;
-  font-size: clamp(30px, 5vw, 42px);
-  font-weight: 750;
-  letter-spacing: -1.5px;
-  line-height: 1.2;
+.inventory__page-heading h2 {
   margin: 0;
+  color: var(--inv-navy);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
-.coming-soon h1 span {
-  display: block;
-  color: #2563eb;
+.inventory__page-heading p {
+  margin: 5px 0 0;
+  color: var(--inv-muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
 }
 
-.coming-soon__description {
-  max-width: 430px;
-  color: #64748b;
-  font-size: 15px;
-  line-height: 1.8;
-  margin: 20px 0 28px;
+.inventory__page-content {
+  width: 100%;
+  min-width: 0;
 }
 
-.coming-soon__divider {
-  width: 55px;
-  height: 3px;
-  background: #dbeafe;
-  border-radius: 10px;
-}
+/* ========================================
+   TABLET
+======================================== */
 
-.coming-soon__footer {
-  margin-top: 22px;
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.3);
-  }
-  50% {
-    opacity: 0.65;
-    box-shadow: 0 0 0 5px rgba(59, 130, 246, 0);
-  }
-}
-
-@media (max-width: 480px) {
-  .coming-soon {
-    padding: 30px 18px;
+@media (max-width: 1050px) {
+  .inventory__navigation {
+    padding: 16px;
   }
 
-  .coming-soon__description {
-    font-size: 14px;
+  .inventory__navigation-groups {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .inventory__group + .inventory__group {
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--inv-border);
+  }
+
+  .inventory__group-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 650px) {
+  .inventory__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 18px;
+  }
+
+  .inventory__clinic {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .inventory__heading-icon {
+    width: 43px;
+    height: 43px;
+  }
+
+  .inventory__heading h1 {
+    font-size: 1.3rem;
+  }
+
+  .inventory__navigation {
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  .inventory__navigation-groups {
+    gap: 15px;
+  }
+
+  .inventory__group {
+    gap: 10px;
+  }
+
+  .inventory__group + .inventory__group {
+    padding-top: 15px;
+  }
+
+  .inventory__group-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inventory__tab {
+    min-height: 39px;
+    padding: 8px;
+    font-size: 0.76rem;
+  }
+
+  .inventory__tab svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .inventory__main {
+    padding-top: 22px;
+  }
+
+  .inventory__page-heading {
+    margin-bottom: 17px;
+  }
+
+  .inventory__page-heading h2 {
+    font-size: 1.2rem;
+  }
+
+  .inventory__page-heading p {
+    font-size: 0.8rem;
+  }
+}
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 380px) {
+  .inventory__group-items {
+    grid-template-columns: 1fr;
+  }
+
+  .inventory__tab {
+    min-height: 37px;
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .inventory__tab,
+  .inventory__tab svg {
+    transition: none;
   }
 }

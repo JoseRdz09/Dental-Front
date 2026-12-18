@@ -17,11 +17,6 @@ import type {
    API TYPES
 ========================================== */
 
-export type ApiClinic = {
-  id: number;
-  name: string;
-};
-
 export type ApiPatient = {
   id: number;
   first_name: string;
@@ -271,21 +266,6 @@ function mapAppointmentDetail(appointment: ApiAppointment): AppointmentDetail {
     ...mapPaymentSummary(appointment),
     items: (appointment.items ?? []).map(mapAppointmentItem),
   };
-}
-
-/* ==========================================
-   CLINICS
-========================================== */
-
-export async function getClinics(
-  { signal }: RequestOptions = {},
-): Promise<ApiClinic[]> {
-  const response = await api.get<ApiEnvelope<ApiClinic[]>>(
-    "/api/appointments/clinics",
-    { signal },
-  );
-
-  return response.data.data;
 }
 
 /* ==========================================

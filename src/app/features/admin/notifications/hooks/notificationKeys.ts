@@ -1,3 +1,4 @@
+
 import type { TabKey } from '../types/NotificationsTypes';
 
 export const notificationKeys = {
@@ -6,10 +7,22 @@ export const notificationKeys = {
   lists: () => [...notificationKeys.all, 'list'] as const,
 
   list: (
+    clinicId: number | null,
     tab: TabKey,
     params: Record<string, unknown>,
     page: number,
-  ) => [...notificationKeys.lists(), tab, params, page] as const,
+  ) => [
+    ...notificationKeys.lists(),
+    clinicId,
+    tab,
+    params,
+    page,
+  ] as const,
 
   summaries: () => [...notificationKeys.all, 'summary'] as const,
+
+  summary: (clinicId: number | null) => [
+    ...notificationKeys.summaries(),
+    clinicId,
+  ] as const,
 };

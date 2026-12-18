@@ -1,20 +1,170 @@
-import type { ComponentType } from 'react';
-import { useState } from 'react';
-import { Categories, Suppliers, Products } from '../pages/Catalogs';
-import { Purchases, Movements, Consumption } from '../pages/Operations';
-import { Stock, Expirations, Reports } from '../pages/Queries';
-import "../css/styles.css"
 
-const pages: Record<string, ComponentType> = { Productos: Products, 'Categorías': Categories, Proveedores: Suppliers, Compras: Purchases, Movimientos: Movements,
-  Existencias: Stock, Caducidades: Expirations, Consumo: Consumption, Reportes: Reports };
+import { useState } from "react";
+import type { ComponentType } from "react";
 
-export default function App() {
-  const [page, setPage] = useState('Productos');
+import {
+  Package,
+  Tags,
+  Truck,
+  ShoppingCart,
+  ArrowLeftRight,
+  ClipboardList,
+  Boxes,
+  CalendarClock,
+  ChartColumnIncreasing,
+} from "lucide-react";
+
+import {
+  Categories,
+  Suppliers,
+  Products,
+} from "./CatalogsPage";
+
+import {
+  Purchases,
+  Movements,
+  Consumption,
+} from "./OperationsPage";
+
+import {
+  Stock,
+  Expirations,
+  Reports,
+} from "../pages/Queries";
+
+import { ClinicSelector } from "../components/ClinicSelector";
+
+import "../css/InventoryPage.css";
+
+const pages: Record<string, ComponentType> = {
+  Productos: Products,
+  Categorías: Categories,
+  Proveedores: Suppliers,
+  Compras: Purchases,
+  Movimientos: Movements,
+  Consumo: Consumption,
+  Existencias: Stock,
+  Caducidades: Expirations,
+  Reportes: Reports,
+};
+
+const sections = [
+  {
+    title: "Catálogo",
+    items: [
+      { label: "Productos", icon: Package },
+      { label: "Categorías", icon: Tags },
+      { label: "Proveedores", icon: Truck },
+    ],
+  },
+  {
+    title: "Operaciones",
+    items: [
+      { label: "Compras", icon: ShoppingCart },
+      { label: "Movimientos", icon: ArrowLeftRight },
+      { label: "Consumo", icon: ClipboardList },
+    ],
+  },
+  {
+    title: "Consultas",
+    items: [
+      { label: "Existencias", icon: Boxes },
+      { label: "Caducidades", icon: CalendarClock },
+      { label: "Reportes", icon: ChartColumnIncreasing },
+    ],
+  },
+];
+
+const descriptions: Record<string, string> = {
+  Productos: "Administra los materiales y productos de tu inventario.",
+  Categorías: "Organiza los productos mediante categorías.",
+  Proveedores: "Administra la información de tus proveedores.",
+  Compras: "Registra las adquisiciones y entradas de materiales.",
+  Movimientos: "Controla las salidas y ajustes de existencias.",
+  Consumo: "Registra los materiales utilizados en tratamientos.",
+  Existencias: "Consulta las cantidades disponibles en inventario.",
+  Caducidades: "Supervisa los lotes y sus fechas de vencimiento.",
+  Reportes: "Consulta información y movimientos del inventario.",
+};
+
+export default function InventoryPage() {
+  const [page, setPage] = useState("Productos");
+
   const Page = pages[page];
+
   return (
-    <div className="app">
-      <nav>{Object.keys(pages).map(p => <button key={p} aria-current={p === page} onClick={() => setPage(p)}>{p}</button>)}</nav>
-      <main><h1>{page}</h1><Page key={page} /></main>
+    <div className="inventory">
+      {/* Encabezado */}
+      <header className="inventory__header">
+        <div className="inventory__heading">
+          <div className="inventory__heading-icon">
+            <Package size={22} />
+          </div>
+
+          <div>
+            <span className="inventory__eyebrow">
+              ADMINISTRACIÓN
+            </span>
+
+            <h1>Inventario</h1>
+
+            <p>Control y administración de materiales.</p>
+          </div>
+        </div>
+
+        <div className="inventory__clinic">
+          <ClinicSelector />
+        </div>
+      </header>
+
+      {/* Navegación */}
+      <section className="inventory__navigation">
+        <div className="inventory__navigation-groups">
+          {sections.map((section) => (
+            <div
+              className="inventory__group"
+              key={section.title}
+            >
+              <span className="inventory__group-title">
+                {section.title}
+              </span>
+
+              <div className="inventory__group-items">
+                {section.items.map(({ label, icon: Icon }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={`inventory__tab ${
+                      page === label
+                        ? "inventory__tab--active"
+                        : ""
+                    }`}
+                    aria-current={page === label ? "page" : undefined}
+                    onClick={() => setPage(label)}
+                  >
+                    <Icon size={16} strokeWidth={1.9} />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Contenido */}
+      <main className="inventory__main">
+        <div className="inventory__page-heading">
+          <div>
+            <h2>{page}</h2>
+            <p>{descriptions[page]}</p>
+          </div>
+        </div>
+
+        <div className="inventory__page-content">
+          <Page key={page} />
+        </div>
+      </main>
     </div>
   );
 }

@@ -41,3 +41,20 @@ export interface Appointment {
   status: AppointmentStatus;
   details: string;
 }
+
+import type { QueryKey } from "@tanstack/react-query";
+import type { AppointmentDetail } from "../services/appointmentService";
+
+export interface AppointmentRange {
+  start: string;
+  end: string;
+}
+
+export interface MoveAppointmentPayload {
+  id: string;
+  range: AppointmentRange;
+}
+
+export type AppointmentsSnapshot = Array<
+  [QueryKey, AppointmentDetail[] | undefined]
+>;

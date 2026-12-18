@@ -4,6 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 
 import {
   Activity,
+  LayoutGrid,
   CalendarDays,
   Users,
   Pill,
@@ -47,6 +48,7 @@ const ownerMenuGroups: MenuGroup[] = [
   {
     title: "ORGANIZACIÓN",
     items: [
+      { label: "Dashboard", path: "/owner-dashboard", icon: LayoutGrid },
       { label: "Clínicas", path: "/clinics", icon: Building2 },
       { label: "Equipo clínico", path: "/team", icon: Users },
     ],

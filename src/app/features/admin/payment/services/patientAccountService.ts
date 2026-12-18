@@ -94,6 +94,12 @@ export type Receivables = {
   total: number;
   patientsCount: number;
   patients: ReceivablePatient[];
+  meta: {
+    currentPage: number;
+    perPage: number;
+    total: number;
+    lastPage: number;
+  };
 };
 
 type ApiReceivablePatient = {
@@ -108,6 +114,12 @@ type ApiReceivables = {
   total: number | string;
   patients_count: number;
   patients: ApiReceivablePatient[];
+  meta: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    last_page: number;
+  };
 };
 /* ==========================================
    MAPPING
@@ -150,6 +162,7 @@ function mapReceivables(data: ApiReceivables): Receivables {
   return {
     total: Number(data.total),
     patientsCount: data.patients_count,
+
     patients: data.patients.map((p) => ({
       patientId: p.patient_id,
       patientName: p.patient_name,
@@ -157,6 +170,13 @@ function mapReceivables(data: ApiReceivables): Receivables {
       appointmentsCount: p.appointments_count,
       oldestAt: p.oldest_at,
     })),
+
+    meta: {
+      currentPage: data.meta.current_page,
+      perPage: data.meta.per_page,
+      total: data.meta.total,
+      lastPage: data.meta.last_page,
+    },
   };
 }
 /* ==========================================
@@ -212,14 +232,30 @@ export async function cancelPatientPayment(
 }
 
 // Funcion para aduedos
+type ReceivablesParams = {
+  page: number;
+  perPage?: number;
+  search: string;
+  sortBy: "oldest" | "amount" | "name";
+};
+
 export async function getReceivables(
   clinicId: number,
-  { signal }: { signal?: AbortSignal } = {},
+  params: ReceivablesParams,
+  options: { signal?: AbortSignal } = {},
 ): Promise<Receivables> {
-  const response = await api.get<ApiEnvelope<ApiReceivables>>(
+  const { data } = await api.get<ApiEnvelope<ApiReceivables>>(
     `/api/clinics/${clinicId}/receivables`,
-    { signal },
+    {
+      params: {
+        page: params.page,
+        per_page: params.perPage ?? 9,
+        search: params.search || undefined,
+        sort_by: params.sortBy,
+      },
+      signal: options.signal,
+    },
   );
 
-  return mapReceivables(response.data.data);
+  return mapReceivables(data.data);
 }

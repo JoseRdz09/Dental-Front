@@ -12,6 +12,9 @@ import type { Field, Values } from "../types/types";
 import { api } from "../services/api";
 import { Form } from "./Form";
 import { Table } from "./Table";
+import { useAuth } from "../../../auth/hooks/useAuth";
+
+import "../css/Catalog.css";
 
 type Props<T> = {
   path: string;
@@ -28,46 +31,56 @@ export function Catalog<T extends { id: number; name: string }>({
 
   const queryClient = useQueryClient();
 
-  // Endpoint completo
+  const { activeClinic, loading: authLoading } = useAuth();
+
+  const clinicId = activeClinic?.id;
+
   const endpoint = `inventory/${path.replace(/^\/+/, "")}`;
 
-  // Consultar registros
+  const queryKey = ["inventory", path, clinicId];
+
   const {
     data: rows = [],
     isLoading,
     isError,
     error,
   } = useQuery<T[]>({
-    queryKey: ["inventory", path],
-    queryFn: () => api<T[]>(endpoint),
+    queryKey,
+    queryFn: () =>
+      api<T[]>(`${endpoint}?clinic_id=${clinicId}`),
+    enabled: !authLoading && !!clinicId,
   });
 
-  // Crear o actualizar
   const saveMutation = useMutation({
     mutationFn: (values: Values) =>
       api(
         edit ? `${endpoint}/${edit.id}` : endpoint,
         edit ? "PUT" : "POST",
-        values
+        {
+          ...values,
+          clinic_id: clinicId,
+        }
       ),
 
     onSuccess: async () => {
       setEdit(null);
 
       await queryClient.invalidateQueries({
-        queryKey: ["inventory", path],
+        queryKey,
       });
     },
   });
 
-  // Eliminar
   const deleteMutation = useMutation({
     mutationFn: (id: number) =>
-      api(`${endpoint}/${id}`, "DELETE"),
+      api(
+        `${endpoint}/${id}?clinic_id=${clinicId}`,
+        "DELETE"
+      ),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: ["inventory", path],
+        queryKey,
       });
     },
   });
@@ -98,65 +111,126 @@ export function Catalog<T extends { id: number; name: string }>({
     }
   };
 
+  if (authLoading) {
+    return (
+      <div className="catalog__status">
+        Cargando sesión...
+      </div>
+    );
+  }
+
+  if (!clinicId) {
+    return (
+      <div className="catalog__status catalog__status--info">
+        Debes seleccionar una clínica activa.
+      </div>
+    );
+  }
+
   if (isLoading) {
-    return <p>Cargando registros...</p>;
+    return (
+      <div className="catalog__status">
+        Cargando registros...
+      </div>
+    );
   }
 
   if (isError) {
     return (
-      <p role="alert">
+      <div className="catalog__status catalog__status--error" role="alert">
         {error instanceof Error
           ? error.message
           : "Error al cargar los registros."}
-      </p>
+      </div>
     );
   }
 
   return (
-    <>
-      <Form
-        key={edit?.id ?? "new"}
-        fields={fields}
-        initial={edit ?? {}}
-        onSave={save}
-      />
+    <section className="catalog">
 
-      {edit && (
-        <button
-          className="link"
-          onClick={() => setEdit(null)}
-        >
-          Cancelar edición
-        </button>
-      )}
+      {/* Formulario */}
+      <div className="catalog__form">
 
-      <Table
-        rows={rows}
-        cols={[
-          ...cols,
-          [
-            "Acciones",
-            (row) => (
-              <>
-                <button
-                  className="link"
-                  onClick={() => setEdit(row)}
-                >
-                  Editar
-                </button>
+        <div className="catalog__form-header">
+          <div>
+            <h2 className="catalog__form-title">
+              {edit ? "Editar registro" : "Nuevo registro"}
+            </h2>
 
-                <button
-                  className="link"
-                  disabled={deleteMutation.isPending}
-                  onClick={() => remove(row)}
-                >
-                  Borrar
-                </button>
-              </>
-            ),
-          ],
-        ]}
-      />
-    </>
+            <p className="catalog__form-description">
+              {edit
+                ? "Modifica la información del registro."
+                : "Completa los campos para agregar un nuevo registro."}
+            </p>
+          </div>
+
+          {edit && (
+            <button
+              type="button"
+              className="catalog__cancel"
+              onClick={() => setEdit(null)}
+            >
+              Cancelar
+            </button>
+          )}
+        </div>
+
+        <Form
+          key={`${clinicId}-${edit?.id ?? "new"}`}
+          fields={fields}
+          initial={edit ?? {}}
+          onSave={save}
+        />
+
+      </div>
+
+      {/* Tabla */}
+      <div className="catalog__table">
+
+        <div className="catalog__table-header">
+          <h3 className="catalog__table-title">
+            Registros
+          </h3>
+
+          <p className="catalog__table-description">
+            Administra los registros de tu clínica.
+          </p>
+        </div>
+
+        <Table
+          rows={rows}
+          cols={[
+            ...cols,
+            [
+              "Acciones",
+              (row) => (
+                <div className="catalog__actions">
+
+                  <button
+                    type="button"
+                    className="catalog__action catalog__action--edit"
+                    onClick={() => setEdit(row)}
+                  >
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    className="catalog__action catalog__action--delete"
+                    disabled={deleteMutation.isPending}
+                    onClick={() => remove(row)}
+                  >
+                    Borrar
+                  </button>
+
+                </div>
+              ),
+            ],
+          ]}
+        />
+
+      </div>
+
+    </section>
   );
 }

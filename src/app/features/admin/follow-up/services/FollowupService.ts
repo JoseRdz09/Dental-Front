@@ -1,8 +1,7 @@
-
 import { api } from '../../../../../lib/axios';
 
 import type {
- CreateFollowupPayload,
+  CreateFollowupPayload,
   FollowupHistory,
   FollowupRecord,
   PendingParams,
@@ -53,13 +52,17 @@ export const followupService = {
     return data;
   },
 
+  // Ahora exige clinic_id: el backend responde 422 si no llega.
   async getWhatsAppTemplates(
+    clinicId: number,
     category = 'follow_up',
   ): Promise<WhatsAppTemplatesResult> {
     const { data } = await api.get<{
       data: WhatsAppTemplate[];
       meta: { clinic_name: string };
-    }>(`${WA_BASE}/templates`, { params: { category } });
+    }>(`${WA_BASE}/templates`, {
+      params: { clinic_id: clinicId, category },
+    });
 
     return { templates: data.data, clinicName: data.meta.clinic_name };
   },
@@ -75,4 +78,3 @@ export const followupService = {
     return data.data;
   },
 };
-

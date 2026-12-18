@@ -1,10 +1,14 @@
 
 import type { Batch, Product, Report } from "../types/types";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { money, day, daysLeft } from "../utils/utils";
 import { Table } from "../components/Table";
 import { useData } from "../hooks/useData";
+
+// ========================================
+// EXISTENCIAS
+// ========================================
 
 export function Stock() {
   const {
@@ -33,6 +37,10 @@ export function Stock() {
     />
   );
 }
+
+// ========================================
+// CADUCIDADES
+// ========================================
 
 export function Expirations() {
   const {
@@ -94,16 +102,25 @@ export function Expirations() {
   );
 }
 
+// ========================================
+// REPORTES
+// ========================================
+
 export function Reports() {
   const [q, setQ] = useState({
     from: "",
     to: "",
   });
 
+  const [submitted, setSubmitted] = useState({
+    from: "",
+    to: "",
+  });
+
   const params = new URLSearchParams();
 
-  if (q.from) params.set("from", q.from);
-  if (q.to) params.set("to", q.to);
+  if (submitted.from) params.set("from", submitted.from);
+  if (submitted.to) params.set("to", submitted.to);
 
   const queryString = params.toString();
 
@@ -114,6 +131,15 @@ export function Reports() {
   } = useData<Report>(
     `inventory/reports${queryString ? `?${queryString}` : ""}`
   );
+
+  const applyFilters = () => {
+    setSubmitted(q);
+  };
+
+  // Aplicar filtros automáticamente
+  useEffect(() => {
+    setSubmitted(q);
+  }, [q.from, q.to]);
 
   if (loading && !d) return <p>Cargando reportes...</p>;
   if (error) return <p role="alert">{error}</p>;

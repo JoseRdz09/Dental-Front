@@ -1,4 +1,5 @@
 export interface PendingParams {
+  clinic_id?: number;
   page?: number;
   limit?: number;
   search?: string;
@@ -72,6 +73,8 @@ export type FollowupOutcome =
   | 'scheduled'
   | 'declined'
   | 'wrong_number';
+
+// export type FollowupStatus = 'never' | 'recent' | 'overdue';
 
 export type FollowupStatus =
   | 'new'
@@ -148,6 +151,7 @@ export interface WhatsAppTemplatesResult {
 }
 export interface WhatsAppLinkPayload {
   patient_id: number;
+  clinic_id: number;
   template_id?: number;
   category?: string;
   appointment_id?: number;

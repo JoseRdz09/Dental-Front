@@ -25,15 +25,15 @@ export interface AppointmentFormValues {
   patientId: number | null;
   dentistUserId: number | null;
 
-  // Conceptos asociados a la cita.
   items: AppointmentFormItem[];
 
-  // Datos generales de la cita.
   details: string;
   date: string;
   startTime: string;
   endTime: string;
   status: AppointmentStatus;
+
+  payment: PaymentFormValues;
 }
 
 export interface ApiErrorResponse {
@@ -57,11 +57,6 @@ export interface PaymentFormValues {
   amount: string;
   method: PaymentMethod;
   reference: string;
-}
-
-export interface AppointmentFormValues {
-  // ...tus campos actuales (patientId, dentistUserId, date, startTime, endTime, status, details, items)
-  payment: PaymentFormValues;   // <- agrega esta línea
 }
 
 export type AppointmentSubmitValues = Omit<AppointmentFormValues, "payment"> & {

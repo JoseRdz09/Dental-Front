@@ -1,0 +1,235 @@
+
+/* ==========================================
+   TABLE - INSTITUCIONAL DENTAL
+========================================== */
+
+.catalog-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+}
+
+/* ==========================================
+   BARRA SUPERIOR
+========================================== */
+
+.catalog-table__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.catalog-table__search {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+}
+
+.catalog-table__search input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px 0 40px;
+  border: 1px solid #dce5ee;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #243b53;
+  font-family: inherit;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.catalog-table__search input::placeholder {
+  color: #a0acb9;
+}
+
+.catalog-table__search input:hover {
+  border-color: #b8cadb;
+}
+
+.catalog-table__search input:focus {
+  border-color: #1769AA;
+  box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.10);
+}
+
+.catalog-table__search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: #899bad;
+  pointer-events: none;
+}
+
+/* ==========================================
+   CONTADOR
+========================================== */
+
+.catalog-table__count {
+  color: #8291a1;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.catalog-table__count strong {
+  color: #1769AA;
+  font-weight: 700;
+}
+
+/* ==========================================
+   CONTENEDOR DE TABLA
+========================================== */
+
+.catalog-table__scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5edf5;
+  border-radius: 12px;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd8e4 transparent;
+}
+
+.catalog-table__scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.catalog-table__scroll::-webkit-scrollbar-track {
+  background: #f4f7fa;
+}
+
+.catalog-table__scroll::-webkit-scrollbar-thumb {
+  background: #cbd8e4;
+  border-radius: 10px;
+}
+
+/* ==========================================
+   TABLA
+========================================== */
+
+.catalog-table__table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+/* ENCABEZADOS */
+
+.catalog-table__table thead {
+  background: #f2f7fb;
+}
+
+.catalog-table__table th {
+  padding: 15px 18px;
+  color: #123653;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid #e4edf5;
+}
+
+/* CELDAS */
+
+.catalog-table__table td {
+  padding: 15px 18px;
+  color: #526579;
+  font-size: 13px;
+  font-weight: 450;
+  border-bottom: 1px solid #edf1f5;
+  vertical-align: middle;
+}
+
+/* FILAS */
+
+.catalog-table__table tbody tr {
+  transition: background 0.18s ease;
+}
+
+.catalog-table__table tbody tr:hover {
+  background: #f5faff;
+}
+
+.catalog-table__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================
+   ESTADO VACÍO
+========================================== */
+
+.catalog-table__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 25px;
+  color: #8998a8;
+  text-align: center;
+}
+
+.catalog-table__empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  background: #edf5fb;
+  color: #1769AA;
+}
+
+.catalog-table__empty-title {
+  margin: 0;
+  color: #123653;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.catalog-table__empty-description {
+  margin: 0;
+  color: #8a99a9;
+  font-size: 12px;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .catalog-table__toolbar {
+    align-items: stretch;
+  }
+
+  .catalog-table__search {
+    max-width: none;
+  }
+
+  .catalog-table__count {
+    padding-left: 2px;
+  }
+
+  .catalog-table__table th,
+  .catalog-table__table td {
+    padding: 13px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-table__table tbody tr,
+  .catalog-table__search input {
+    transition: none;
+  }
+}

@@ -1,20 +1,23 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CircleDollarSign } from "lucide-react";
 
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 
 import PatientPaymentModal from "../components/PatientPaymentModal";
 import { useActiveClinic } from "../hooks/debtors/useActiveClinic";
-import { useReceivables } from "../hooks/usePatientAccount";
+import {
+  useReceivables,
+  type ReceivablesSortBy,
+} from "../hooks/usePatientAccount";
 
 import "../css/PaymentPage.css";
 
 /* ==========================================
-   UTILIDADES
+   CONSTANTES Y UTILIDADES
 ========================================== */
 
-type SortBy = "oldest" | "amount" | "name";
+const PER_PAGE = 9;
 
 const money = new Intl.NumberFormat("es-MX", {
   style: "currency",
@@ -58,50 +61,85 @@ export default function PaymentsPage() {
     error: clinicsError,
   } = useActiveClinic();
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-    isError,
-    refetch,
-  } = useReceivables(clinicId);
-
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<SortBy>("oldest");
+  const [sortBy, setSortBy] = useState<ReceivablesSortBy>("oldest");
 
   const [collect, setCollect] = useState<{
     id: number;
     name: string;
   } | null>(null);
 
-  const patients = useMemo(() => {
-    const term = search.trim().toLowerCase();
+  // Si cambia la clínica, siempre comenzamos desde la primera página.
+  useEffect(() => {
+    setPage(1);
+  }, [clinicId]);
 
-    const filtered = (data?.patients ?? []).filter((p) =>
-      !term || p.patientName.toLowerCase().includes(term),
-    );
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useReceivables(clinicId, {
+    page,
+    perPage: PER_PAGE,
+    search: search.trim(),
+    sortBy,
+  });
 
-    if (sortBy === "amount") {
-      return [...filtered].sort((a, b) => b.balance - a.balance);
-    }
+  // La búsqueda y el ordenamiento los realiza el backend.
+  const patients = data?.patients ?? [];
 
-    if (sortBy === "name") {
-      return [...filtered].sort((a, b) =>
-        a.patientName.localeCompare(b.patientName, "es"),
-      );
-    }
+  const lastPage = data?.meta.lastPage ?? 1;
+  const currentPage = data?.meta.currentPage ?? page;
 
-    return filtered;
-  }, [data, search, sortBy]);
+  const pages = useMemo(
+    () => Array.from({ length: lastPage }, (_, index) => index + 1),
+    [lastPage],
+  );
 
+  // Solo mostramos la antigüedad global cuando estamos viendo
+  // la primera página, sin búsqueda y ordenada por antigüedad.
   const oldestDays = useMemo(() => {
-    const first = data?.patients[0];
-    return first ? daysSince(first.oldestAt) : 0;
-  }, [data]);
+    if (
+      !data?.patients.length ||
+      page !== 1 ||
+      search.trim() !== "" ||
+      sortBy !== "oldest"
+    ) {
+      return null;
+    }
 
-  /* ---------- Estados previos al render ---------- */
+    return daysSince(data.patients[0].oldestAt);
+  }, [data, page, search, sortBy]);
 
-  if (clinicsLoading) return <LoadingScreen />;
+  /* ==========================================
+     MANEJADORES
+  ========================================== */
+
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleSort = (value: ReceivablesSortBy) => {
+    setSortBy(value);
+    setPage(1);
+  };
+
+  const handleClinicChange = (id: number) => {
+    setPage(1);
+    selectClinic(id);
+  };
+
+  /* ==========================================
+     ESTADOS PREVIOS AL RENDER
+  ========================================== */
+
+  if (clinicsLoading) {
+    return <LoadingScreen />;
+  }
 
   if (clinicsError || clinicId === null) {
     return (
@@ -115,11 +153,16 @@ export default function PaymentsPage() {
     );
   }
 
-  /* ---------- Render ---------- */
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  /* ==========================================
+     RENDER
+  ========================================== */
 
   return (
     <section className="pay-page">
-
       {/* HEADER */}
 
       <header className="pay-page__header">
@@ -140,19 +183,17 @@ export default function PaymentsPage() {
 
             <select
               value={clinicId}
-              onChange={(e) => selectClinic(Number(e.target.value))}
+              onChange={(e) => handleClinicChange(Number(e.target.value))}
             >
-              {clinics.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
+              {clinics.map((clinic) => (
+                <option key={clinic.id} value={clinic.id}>
+                  {clinic.name}
                 </option>
               ))}
             </select>
           </label>
         )}
       </header>
-
-      {isLoading && <LoadingScreen />}
 
       {/* ERROR */}
 
@@ -166,12 +207,13 @@ export default function PaymentsPage() {
         </div>
       )}
 
-      {data && (
+      {/* CONTENIDO */}
+
+      {data && !isError && (
         <>
           {/* RESUMEN */}
 
           <div className="pay-summary">
-
             <article className="pay-card pay-card--debt">
               <span>Total por cobrar</span>
               <strong>{formatCurrency(data.total)}</strong>
@@ -185,11 +227,14 @@ export default function PaymentsPage() {
             <article className="pay-card">
               <span>Adeudo más antiguo</span>
               <strong>
-                {data.patientsCount === 0 ? "—" : `${oldestDays} días`}
+                {oldestDays === null
+                  ? "—"
+                  : `${oldestDays} días`}
               </strong>
             </article>
-
           </div>
+
+          {/* SIN ADEUDOS GLOBALES */}
 
           {data.patientsCount === 0 ? (
             <div className="pay-empty">
@@ -201,14 +246,13 @@ export default function PaymentsPage() {
               {/* FILTROS */}
 
               <div className="pay-filters">
-
                 <label className="pay-field">
                   <span>Buscar paciente</span>
 
                   <input
                     type="search"
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => handleSearch(e.target.value)}
                     placeholder="Nombre del paciente..."
                     autoComplete="off"
                   />
@@ -220,7 +264,7 @@ export default function PaymentsPage() {
                   <select
                     value={sortBy}
                     onChange={(e) =>
-                      setSortBy(e.target.value as SortBy)
+                      handleSort(e.target.value as ReceivablesSortBy)
                     }
                   >
                     <option value="oldest">Adeudo más antiguo</option>
@@ -229,12 +273,11 @@ export default function PaymentsPage() {
                   </select>
                 </label>
 
-                {isFetching && !isLoading && (
+                {isFetching && (
                   <span className="pay-filters__status" role="status">
                     Actualizando...
                   </span>
                 )}
-
               </div>
 
               {/* LISTA DE PACIENTES */}
@@ -246,34 +289,30 @@ export default function PaymentsPage() {
                 </div>
               ) : (
                 <div className="pay-patients-list">
-
-                  {patients.map((p) => (
+                  {patients.map((patient) => (
                     <article
                       className="pay-patient-card"
-                      key={p.patientId}
+                      key={patient.patientId}
                     >
-
                       {/* INFORMACIÓN DEL PACIENTE */}
 
                       <div className="pay-patient">
-
                         <div className="pay-patient-avatar">
-                          {getInitials(p.patientName)}
+                          {getInitials(patient.patientName)}
                         </div>
 
                         <div className="pay-patient-info">
                           <strong className="pay-patient-name">
-                            {p.patientName}
+                            {patient.patientName}
                           </strong>
 
                           <span className="pay-patient-subtitle">
                             Paciente con saldo pendiente
                           </span>
                         </div>
-
                       </div>
 
-                      {/* CITAS PENDIENTES */}
+                      {/* CITAS CON SALDO */}
 
                       <div className="pay-patient-section">
                         <span className="pay-label">
@@ -281,11 +320,11 @@ export default function PaymentsPage() {
                         </span>
 
                         <strong className="pay-detail-value">
-                          {p.appointmentsCount}
+                          {patient.appointmentsCount}
                         </strong>
 
                         <span className="pay-detail">
-                          {p.appointmentsCount === 1
+                          {patient.appointmentsCount === 1
                             ? "Cita pendiente"
                             : "Citas pendientes"}
                         </span>
@@ -299,11 +338,11 @@ export default function PaymentsPage() {
                         </span>
 
                         <strong className="pay-detail-value">
-                          {formatDate(p.oldestAt)}
+                          {formatDate(patient.oldestAt)}
                         </strong>
 
                         <span className="pay-detail">
-                          Hace {daysSince(p.oldestAt)} días
+                          Hace {daysSince(patient.oldestAt)} días
                         </span>
                       </div>
 
@@ -315,7 +354,7 @@ export default function PaymentsPage() {
                         </span>
 
                         <strong>
-                          {formatCurrency(p.balance)}
+                          {formatCurrency(patient.balance)}
                         </strong>
                       </div>
 
@@ -327,8 +366,8 @@ export default function PaymentsPage() {
                           className="pay-btn pay-btn--primary"
                           onClick={() =>
                             setCollect({
-                              id: p.patientId,
-                              name: p.patientName,
+                              id: patient.patientId,
+                              name: patient.patientName,
                             })
                           }
                         >
@@ -336,12 +375,66 @@ export default function PaymentsPage() {
                           Cobrar
                         </button>
                       </div>
-
                     </article>
                   ))}
-
                 </div>
               )}
+
+              {/* PAGINACIÓN */}
+
+              {lastPage > 1 && (
+                <nav
+                  className="pay-pagination"
+                  aria-label="Paginación de pacientes con adeudo"
+                >
+                  <button
+                    type="button"
+                    className="pay-pagination__arrow"
+                    disabled={currentPage <= 1 || isFetching}
+                    onClick={() => setPage((current) => current - 1)}
+                  >
+                    Anterior
+                  </button>
+
+                  <div className="pay-pagination__pages">
+                    {pages.map((pageNumber) => (
+                      <button
+                        key={pageNumber}
+                        type="button"
+                        className={`pay-pagination__page ${
+                          currentPage === pageNumber
+                            ? "is-active"
+                            : ""
+                        }`}
+                        aria-current={
+                          currentPage === pageNumber ? "page" : undefined
+                        }
+                        disabled={isFetching}
+                        onClick={() => setPage(pageNumber)}
+                      >
+                        {pageNumber}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="pay-pagination__arrow"
+                    disabled={currentPage >= lastPage || isFetching}
+                    onClick={() => setPage((current) => current + 1)}
+                  >
+                    Siguiente
+                  </button>
+                </nav>
+              )}
+
+              {/* INFORMACIÓN DE PAGINACIÓN */}
+
+              <div className="pay-pagination__info">
+                Página {currentPage} de {lastPage}
+                {" · "}
+                {data.meta.total} pacientes encontrados
+              </div>
             </>
           )}
         </>
@@ -358,7 +451,6 @@ export default function PaymentsPage() {
           onClose={() => setCollect(null)}
         />
       )}
-
     </section>
   );
 }

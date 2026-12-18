@@ -1,0 +1,237 @@
+
+/* ========================================
+   CATALOG - DISEÑO INSTITUCIONAL
+======================================== */
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  color: #172554;
+  font-family: inherit;
+}
+
+/* ========================================
+   FORMULARIO
+======================================== */
+
+.catalog__form {
+  background: #ffffff;
+  border: 1px solid #e5edf5;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 3px 12px rgba(18, 54, 83, 0.045);
+}
+
+.catalog__form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.catalog__form-title {
+  margin: 0;
+  color: #123653;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.catalog__form-description {
+  margin: 5px 0 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+/* ========================================
+   BOTONES
+======================================== */
+
+.catalog button {
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.catalog__cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid #dce7f0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #52677c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.catalog__cancel:hover {
+  background: #f1f6fa;
+  border-color: #b9cddd;
+  color: #123653;
+}
+
+.catalog__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.catalog__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.catalog__action--edit {
+  color: #1769AA;
+  background: #edf6fc;
+}
+
+.catalog__action--edit:hover {
+  background: #dceefa;
+  border-color: #c4e1f4;
+}
+
+.catalog__action--delete {
+  color: #d34b55;
+  background: #fff1f1;
+}
+
+.catalog__action--delete:hover {
+  background: #ffe2e3;
+  border-color: #f8c9cc;
+}
+
+.catalog__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   TABLA
+======================================== */
+
+.catalog__table {
+  background: #ffffff;
+  border: 1px solid #e5edf5;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(18, 54, 83, 0.045);
+}
+
+.catalog__table-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #eaf0f5;
+}
+
+.catalog__table-title {
+  margin: 0;
+  color: #123653;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.catalog__table-description {
+  margin: 5px 0 0;
+  color: #8593a3;
+  font-size: 12px;
+}
+
+/* ========================================
+   ESTADOS
+======================================== */
+
+.catalog__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 24px;
+  border: 1px solid #e5edf5;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #718096;
+  font-size: 14px;
+  text-align: center;
+}
+
+.catalog__status--error {
+  color: #c2414b;
+  background: #fff8f8;
+  border-color: #f5d4d6;
+}
+
+.catalog__status--info {
+  color: #1769AA;
+  background: #f2f8fd;
+  border-color: #d8eaf7;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+  .catalog {
+    gap: 16px;
+  }
+
+  .catalog__form {
+    padding: 18px;
+    border-radius: 13px;
+  }
+
+  .catalog__form-header {
+    align-items: flex-start;
+  }
+
+  .catalog__table {
+    border-radius: 13px;
+  }
+
+  .catalog__table-header {
+    padding: 17px 18px;
+  }
+
+  .catalog__actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .catalog__form {
+    padding: 15px;
+  }
+
+  .catalog__form-title {
+    font-size: 17px;
+  }
+
+  .catalog__actions {
+    gap: 5px;
+  }
+
+  .catalog__action {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+}

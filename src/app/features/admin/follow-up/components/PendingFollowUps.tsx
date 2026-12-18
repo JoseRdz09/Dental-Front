@@ -1,8 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-
 import { useFollowUps } from '../hooks/useFollowUps';
 import { useFollowupWhatsApp } from '../hooks/useFollowupWhatsApp';
-import { followupService } from '../services/FollowupService';
+import { useWhatsAppTemplates } from '../hooks/useWhatsAppTemplates';
 import PatientRow from './PatientRow';
 
 import type {
@@ -85,21 +83,15 @@ export default function PendingFollowUps({
     reload,
   } = useFollowUps(contactPeriod);
 
-  // Plantillas de WhatsApp: cacheadas con TanStack Query (1 sola petición)
-  const { data: templatesData } = useQuery({
-    queryKey: ['whatsapp-templates', 'follow_up'],
-    queryFn: () => followupService.getWhatsAppTemplates('follow_up'),
-    staleTime: 1000 * 60 * 30, // 30 min sin volver a pedir
-    gcTime: 1000 * 60 * 60, // 1 h en memoria
-  });
-  const templates = templatesData?.templates ?? [];
-  const clinicName = templatesData?.clinicName ?? '';
+  // Plantillas de WhatsApp de la clínica activa (cacheadas con TanStack Query)
+  const { templates, clinicName } = useWhatsAppTemplates('follow_up');
 
+  // Al abrir WhatsApp se abre el formulario de seguimiento del paciente
   const {
     open: openWhatsApp,
     loadingId,
     error: whatsappError,
-  } = useFollowupWhatsApp(onFollowUp); // abre el modal de resultado
+  } = useFollowupWhatsApp((patient) => onFollowUp(patient));
 
   const handleFilterChange = (period: ContactPeriod | undefined) => {
     if (period === contactPeriod) return;
@@ -271,11 +263,11 @@ export default function PendingFollowUps({
                 <PatientRow
                   key={patient.patient_id}
                   patient={patient}
-                  onFollowUp={onFollowUp}
-                  onWhatsApp={openWhatsApp}
                   templates={templates}
                   clinicName={clinicName}
                   whatsappLoading={loadingId === patient.patient_id}
+                  onWhatsApp={openWhatsApp}
+                  onFollowUp={onFollowUp}
                 />
               ))
             )}

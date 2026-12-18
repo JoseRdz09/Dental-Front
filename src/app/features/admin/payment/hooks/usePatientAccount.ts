@@ -1,9 +1,7 @@
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import {
-  APPOINTMENTS_QUERY_KEY,
-  APPOINTMENT_DETAIL_QUERY_KEY,
-} from "../../appointments/hooks/useAppointments";
+import { appointmentKeys } from "../../../admin/appointments";
 
 import {
   cancelPatientPayment,
@@ -14,12 +12,9 @@ import {
   type PatientAccount,
 } from "../services/patientAccountService";
 
-export const PATIENT_ACCOUNT_QUERY_KEY = ["patient-account"] as const;
+import { patientAccountKeys } from "../../patients/queryKeys/patientAccountKeys";
 
-export const RECEIVABLES_QUERY_KEY = ["receivables"] as const;
-
-const accountKey = (clinicId: number | null, patientId: number | null) =>
-  [...PATIENT_ACCOUNT_QUERY_KEY, clinicId, patientId] as const;
+const STALE_TIME = 15 * 1000;
 
 /** Adeudo y desglose por cita de un paciente. */
 export function usePatientAccount(
@@ -27,18 +22,23 @@ export function usePatientAccount(
   patientId: number | null,
 ) {
   return useQuery({
-    queryKey: accountKey(clinicId, patientId),
+    queryKey: patientAccountKeys.account(clinicId, patientId),
+
     queryFn: ({ signal }) =>
-      getPatientAccount(clinicId as number, patientId as number, { signal }),
+      getPatientAccount(
+        clinicId as number,
+        patientId as number,
+        { signal },
+      ),
+
     enabled: clinicId !== null && patientId !== null,
-    staleTime: 15 * 1000,
+    staleTime: STALE_TIME,
   });
 }
 
 /**
- * Abonos y cancelaciones. La respuesta trae la cuenta actualizada
- * (se guarda directo en caché) y se invalidan las citas, porque su
- * `paidTotal` / `balance` cambiaron.
+ * Abonos y cancelaciones.
+ * Guarda la cuenta actualizada e invalida las citas y los adeudos.
  */
 export function usePatientPaymentActions(
   clinicId: number,
@@ -46,24 +46,38 @@ export function usePatientPaymentActions(
 ) {
   const queryClient = useQueryClient();
 
-  const onSuccess = (account: PatientAccount) => {
-    queryClient.setQueryData(accountKey(clinicId, patientId), account);
+  const onSuccess = async (account: PatientAccount) => {
+    queryClient.setQueryData(
+      patientAccountKeys.account(clinicId, patientId),
+      account,
+    );
 
-    void queryClient.invalidateQueries({
-      queryKey: APPOINTMENTS_QUERY_KEY,
-    });
+    await Promise.all([
+      // Actualiza las listas de citas.
+      queryClient.invalidateQueries({
+        queryKey: appointmentKeys.all,
+      }),
 
-    void queryClient.invalidateQueries({
-      queryKey: APPOINTMENT_DETAIL_QUERY_KEY,
-    });
+      // Actualiza los detalles de las citas.
+      queryClient.invalidateQueries({
+        queryKey: appointmentKeys.detailAll,
+      }),
 
-    void queryClient.invalidateQueries({
-      queryKey: [...RECEIVABLES_QUERY_KEY, clinicId],
-    });
+      // Actualiza la lista de pacientes con adeudos.
+      queryClient.invalidateQueries({
+        queryKey: patientAccountKeys.receivables(clinicId),
+      }),
+    ]);
   };
 
-  const pay = useMutation<PatientAccount, Error, CreatePatientPaymentInput>({
-    mutationFn: (input) => createPatientPayment(clinicId, patientId, input),
+  const pay = useMutation<
+    PatientAccount,
+    Error,
+    CreatePatientPaymentInput
+  >({
+    mutationFn: (input) =>
+      createPatientPayment(clinicId, patientId, input),
+
     onSuccess,
   });
 
@@ -74,18 +88,40 @@ export function usePatientPaymentActions(
   >({
     mutationFn: ({ paymentId, reason }) =>
       cancelPatientPayment(clinicId, patientId, paymentId, reason),
+
     onSuccess,
   });
 
   return { pay, cancel };
 }
 
-/** Lista general de pacientes con adeudos de una clínica. */
-export function useReceivables(clinicId: number) {
+export type ReceivablesSortBy = "oldest" | "amount" | "name";
+
+export type ReceivablesParams = {
+  page: number;
+  perPage?: number;
+  search: string;
+  sortBy: ReceivablesSortBy;
+};
+
+/** Lista paginada de pacientes con adeudos de una clínica. */
+export function useReceivables(
+  clinicId: number | null,
+  params: ReceivablesParams,
+) {
   return useQuery({
-    queryKey: [...RECEIVABLES_QUERY_KEY, clinicId],
-    queryFn: ({ signal }) => getReceivables(clinicId, { signal }),
-    enabled: clinicId > 0,
-    staleTime: 15 * 1000,
+    queryKey: patientAccountKeys.receivables(clinicId, params),
+
+    queryFn: ({ signal }) => {
+      if (clinicId === null) {
+        throw new Error("No hay una clínica seleccionada.");
+      }
+
+      return getReceivables(clinicId, params, { signal });
+    },
+
+    enabled: clinicId !== null,
+    staleTime: STALE_TIME,
+    placeholderData: (previousData) => previousData,
   });
 }

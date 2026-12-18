@@ -1,0 +1,101 @@
+
+/* ==========================================
+   CATALOG PAGES
+   Identidad institucional dental
+========================================== */
+
+.catalog-pages {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  animation: catalogPageEnter 0.3s ease both;
+}
+
+@keyframes catalogPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   ESTADOS
+========================================== */
+
+.catalog-pages__status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-height: 110px;
+  padding: 22px;
+
+  border: 1px solid #e5edf5;
+  border-radius: 13px;
+
+  background: #ffffff;
+  color: #64748b;
+
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.catalog-pages__status--error {
+  color: #c2414b;
+  background: #fff8f8;
+  border-color: #f5d4d6;
+}
+
+.catalog-pages__status--info {
+  color: #1769aa;
+  background: #f2f8fd;
+  border-color: #d8eaf7;
+}
+
+/* Indicador de carga */
+
+.catalog-pages__loader {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+
+  border: 2px solid #dceaf6;
+  border-top-color: #1769aa;
+  border-radius: 50%;
+
+  animation: catalogSpin 0.7s linear infinite;
+}
+
+@keyframes catalogSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .catalog-pages__status {
+    min-height: 95px;
+    padding: 17px;
+    font-size: 0.82rem;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-pages,
+  .catalog-pages__loader {
+    animation: none;
+  }
+}

@@ -1,9 +1,8 @@
 export const financeKeys = {
   all: ["finance"] as const,
 
-  clinics: () => [...financeKeys.all, "clinics"] as const,
-
-  categories: () => [...financeKeys.all, "categories"] as const,
+  categories: (clinicId: string) =>
+    [...financeKeys.all, "categories", clinicId] as const,
 
   summary: (month: string, clinicId: string) =>
     [...financeKeys.all, "summary", month, clinicId] as const,

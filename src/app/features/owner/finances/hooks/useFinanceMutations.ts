@@ -23,7 +23,7 @@ export function useFinanceMutations() {
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: financeKeys.categories(),
+        queryKey: [...financeKeys.all, "categories"],
       });
     },
   });
@@ -36,7 +36,7 @@ export function useFinanceMutations() {
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: financeKeys.categories(),
+        queryKey: [...financeKeys.all, "categories"],
       });
     },
   });

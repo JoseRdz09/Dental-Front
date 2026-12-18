@@ -1,15 +1,13 @@
+
 import { api } from "../../../../../lib/axios";
-import type { Category, Clinic } from "../types/financeTypes";
+import type { Category } from "../types/financeTypes";
 
 const BASE = "/api/finance";
-const CLINICS_URL = "/api/dashboard-owner/clinics";
 
 export const financeApi = {
-  clinics: () =>
-    api.get<{ data: Clinic[] }>(CLINICS_URL).then((r) => r.data.data),
-
   categories: () =>
-    api.get<{ data: Category[] }>(`${BASE}/categories`).then((r) => r.data.data),
+    api.get<{ data: Category[] }>(`${BASE}/categories`)
+      .then((r) => r.data.data),
 
   createCategory: (body: {
     name: string;

@@ -57,13 +57,20 @@ export default function FinanceModule() {
           <div className="fin-toolbar">
             <select
               className="fin-input"
-              value={filters.clinicId}
-              onChange={(e) => f.setFilter("clinicId", e.target.value)}
+              value={f.activeClinic?.id ?? ""}
+              onChange={(e) => {
+                const clinicId = Number(e.target.value);
+
+                if (clinicId) {
+                  f.setActiveClinic(clinicId);
+                }
+              }}
               aria-label="Clínica"
             >
-              <option value="">Todas las clínicas</option>
               {f.clinics.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
               ))}
             </select>
 

@@ -1,5 +1,3 @@
-export type Clinic = { id: number; name: string };
-
 export type Category = {
   id: number;
   organization_id: number;
@@ -70,7 +68,6 @@ export type FormValues = {
 export type FormState = { expense: ExpenseItem | null } | null;
 
 export type Filters = {
-  clinicId: string;
   month: string;
   status: string;
   search: string;

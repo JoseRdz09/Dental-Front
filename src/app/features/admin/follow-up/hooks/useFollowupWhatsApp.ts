@@ -2,42 +2,61 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { followupService } from '../services/FollowupService';
 import type { PendingPatient } from '../types/FollowupTypes';
 
-// Tiempo durante el cual se reutiliza un enlace ya generado
-// para el mismo paciente + plantilla (evita POST repetidos).
+// AJUSTA la ruta a donde está tu useAuth.
+import { useAuth } from '../../../auth/hooks/useAuth';
+
+// Tiempo durante el cual se reutiliza un enlace ya generado.
 const LINK_STALE_TIME = 1000 * 60 * 5; // 5 min
 
 export const whatsAppLinkKey = (
   patientId: number,
   templateId?: number,
+  clinicId?: number,
 ) =>
-  ['whatsapp-link', patientId, templateId ?? 'follow_up'] as const;
+  ['whatsapp-link', clinicId, patientId, templateId ?? 'follow_up'] as const;
+
+type ApiError = Error & {
+  response?: {
+    data?: {
+      message?: string;
+      errors?: Record<string, string[] | string>;
+    };
+  };
+};
 
 export function useFollowupWhatsApp(
   onOpened: (patient: PendingPatient) => void,
 ) {
   const queryClient = useQueryClient();
 
+  const { activeClinic } = useAuth();
+  const clinicId = activeClinic?.id;
+
   const mutation = useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       patient,
       templateId,
     }: {
       patient: PendingPatient;
       templateId?: number;
-    }) =>
-      // fetchQuery devuelve el valor cacheado si aún es "fresh";
-      // si no, ejecuta la petición y la guarda en caché.
-      queryClient.fetchQuery({
-        queryKey: whatsAppLinkKey(patient.patient_id, templateId),
+    }) => {
+      if (!clinicId) {
+        throw new Error('No hay una clínica activa seleccionada.');
+      }
+
+      return queryClient.fetchQuery({
+        queryKey: whatsAppLinkKey(patient.patient_id, templateId, clinicId),
         queryFn: () =>
           followupService.createWhatsAppLink({
             patient_id: patient.patient_id,
+            clinic_id: clinicId, // AJUSTA al nombre que pida el backend
             ...(templateId
               ? { template_id: templateId }
               : { category: 'follow_up' }),
           }),
         staleTime: LINK_STALE_TIME,
-      }),
+      });
+    },
   });
 
   const open = (patient: PendingPatient, templateId?: number) => {
@@ -51,15 +70,27 @@ export function useFollowupWhatsApp(
           else window.location.href = url;
           onOpened(patient);
         },
-        onError: () => win?.close(),
+        onError: (err) => {
+          win?.close();
+          console.error('WhatsApp:', (err as ApiError).response?.data ?? err);
+        },
       },
     );
   };
 
-  const error =
-    (mutation.error as { response?: { data?: { message?: string } } })
-      ?.response?.data?.message ??
-    (mutation.isError ? 'No se pudo abrir WhatsApp.' : null);
+  const apiError = mutation.error as ApiError | null;
+  const data = apiError?.response?.data;
+
+  // Muestra el detalle de validación del 422 si el backend lo envía.
+  const validation = data?.errors
+    ? Object.values(data.errors).flat().join(' ')
+    : '';
+
+  const error = apiError
+    ? validation ||
+      data?.message ||
+      (!apiError.response ? apiError.message : 'No se pudo abrir WhatsApp.')
+    : null;
 
   return {
     open,

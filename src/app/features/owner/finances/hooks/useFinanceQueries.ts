@@ -1,34 +1,28 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../../../../lib/axios";
+
 import type {
   Category,
-  Clinic,
   ExpenseItem,
   Summary,
 } from "../types/financeTypes";
+
 import { financeKeys } from "./financeKeys";
 
 const BASE = "/api/finance";
 
-export function useFinanceClinics() {
+export function useFinanceCategories(clinicId: string) {
   return useQuery({
-    queryKey: financeKeys.clinics(),
-    queryFn: async () => {
-      const { data } = await api.get<{ data: Clinic[] }>(
-        "/api/dashboard-owner/clinics"
-      );
-      return data.data;
-    },
-  });
-}
+    queryKey: financeKeys.categories(clinicId),
 
-export function useFinanceCategories() {
-  return useQuery({
-    queryKey: financeKeys.categories(),
+    enabled: !!clinicId,
+
     queryFn: async () => {
       const { data } = await api.get<{ data: Category[] }>(
         `${BASE}/categories`
       );
+
       return data.data;
     },
   });
@@ -37,13 +31,16 @@ export function useFinanceCategories() {
 export function useFinanceSummary(month: string, clinicId: string) {
   return useQuery({
     queryKey: financeKeys.summary(month, clinicId),
+
+    enabled: !!clinicId,
+
     queryFn: async () => {
       const { data } = await api.get<{ data: Summary }>(
         `${BASE}/summary`,
         {
           params: {
             month,
-            clinic_id: clinicId || undefined,
+            clinic_id: clinicId,
           },
         }
       );
@@ -68,12 +65,14 @@ export function useFinanceExpenses(filters: {
   return useQuery({
     queryKey: financeKeys.expenses(filters),
 
+    enabled: !!filters.clinicId,
+
     queryFn: async () => {
       const { data } = await api.get<{ data: ExpenseItem[] }>(
         `${BASE}/expenses`,
         {
           params: {
-            clinic_id: filters.clinicId || undefined,
+            clinic_id: filters.clinicId,
             status: filters.status || undefined,
             search: filters.search || undefined,
             from,

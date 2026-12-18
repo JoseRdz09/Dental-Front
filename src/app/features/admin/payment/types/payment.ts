@@ -64,3 +64,13 @@ type ApiEnvelope<T> = {
   message?: string;
   data: T;
 };
+
+export type ReceivablesSortBy = "oldest" | "amount" | "name";
+
+export type ReceivablesParams = {
+  page: number;
+  perPage?: number;
+  search: string;
+  sortBy: ReceivablesSortBy;
+};
+

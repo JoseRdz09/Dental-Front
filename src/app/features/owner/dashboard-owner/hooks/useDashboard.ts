@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { useAuth } from "../../../auth/hooks/useAuth";
 import { dashboardService } from "../services/dashboardService";
 
 const getLocalDate = () => {
@@ -15,36 +16,77 @@ const getLocalDate = () => {
 };
 
 export const useDashboard = () => {
-  const [clinicId, setClinicId] = useState<number | null>(null);
+  const {
+    clinics,
+    activeClinic,
+    activeOrganization,
+    setActiveClinic,
+    loading: authLoading,
+    isOwner,
+    isClinicAdmin,
+  } = useAuth();
+
   const [date, setDate] = useState<string>(getLocalDate);
+  const [allClinics, setAllClinics] = useState(false);
 
-  // Clínicas
-  const clinicsQuery = useQuery({
-    queryKey: ["dashboard-owner", "clinics"],
-    queryFn: ({ signal }) =>
-      dashboardService.getClinics(signal),
-    staleTime: 2 * 60 * 1000,
-  });
+  const availableClinics =
+    isOwner && activeOrganization
+      ? clinics.filter(
+          (clinic) =>
+            clinic.organization_id === activeOrganization.id
+        )
+      : clinics;
 
-  // Estadísticas por clínica y fecha
+  // null significa todas las clínicas
+  const clinicId = allClinics
+    ? null
+    : activeClinic?.id ?? null;
+
+  const handleClinicChange = (value: number | null) => {
+    if (value === null) {
+      setAllClinics(true);
+      return;
+    }
+
+    setAllClinics(false);
+    setActiveClinic(value);
+  };
+
   const statsQuery = useQuery({
-    queryKey: ["dashboard-owner", "stats", clinicId, date],
+    queryKey: [
+      "dashboard-owner",
+      "stats",
+      allClinics ? "all" : clinicId,
+      date,
+    ],
+
     queryFn: ({ signal }) =>
       dashboardService.getStats(clinicId, date, signal),
+
+    enabled: !authLoading && (allClinics || !!clinicId),
+
     placeholderData: keepPreviousData,
   });
 
-  // Equipo
   const teamQuery = useQuery({
-    queryKey: ["dashboard-owner", "team", clinicId],
+    queryKey: [
+      "dashboard-owner",
+      "team",
+      allClinics ? "all" : clinicId,
+    ],
+
     queryFn: ({ signal }) =>
       dashboardService.getTeam(clinicId, signal),
+
+    enabled: !authLoading && (allClinics || !!clinicId),
   });
 
   return {
-    clinics: clinicsQuery.data ?? [],
+    clinics: availableClinics,
+
     clinicId,
-    setClinicId,
+    allClinics,
+    setClinicId: handleClinicChange,
 
     date,
     setDate,
@@ -52,9 +94,13 @@ export const useDashboard = () => {
     stats: statsQuery.data ?? null,
     team: teamQuery.data ?? [],
 
-    loading: statsQuery.isLoading,
+    loading: authLoading || statsQuery.isLoading,
+
     error: statsQuery.isError
       ? "No se pudieron cargar las estadísticas."
       : null,
+
+    isOwner,
+    isClinicAdmin,
   };
 };

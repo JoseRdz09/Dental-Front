@@ -1,11 +1,11 @@
-
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { followupService } from '../services/FollowupService';
 import { followupKeys } from '../queries/followupKeys';
 import { PAGE_SIZE } from '../constants/FollowupConstants';
 import { getErrorMessage } from '../utils/FollowupUtils';
+import { useAuth } from '../../../auth/hooks/useAuth';
 
 import type {
   ContactPeriod,
@@ -19,7 +19,16 @@ export function useFollowUps(
 ) {
   const [page, setPage] = useState(1);
 
+  const { activeClinic } = useAuth();
+  const clinicId = activeClinic?.id;
+
+  // Al cambiar de clínica se vuelve a la primera página.
+  useEffect(() => {
+    setPage(1);
+  }, [clinicId]);
+
   const params: PendingParams = {
+    ...(clinicId ? { clinic_id: clinicId } : {}),
     page,
     limit: PAGE_SIZE,
     ...(contactPeriod ? { contact_period: contactPeriod } : {}),
@@ -27,10 +36,13 @@ export function useFollowUps(
   };
 
   const pendingQuery = useQuery({
+    // params incluye clinic_id, así cada clínica tiene su propia caché.
     queryKey: followupKeys.list(params),
     queryFn: async () => {
       return await followupService.getPending(params);
     },
+    // No pedir nada hasta tener una clínica activa.
+    enabled: Boolean(clinicId),
     staleTime: 60 * 1000,
     gcTime: 10 * 60 * 1000,
     placeholderData: keepPreviousData,

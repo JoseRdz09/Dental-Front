@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
-import { financeApi } from "../hooks/financeApi";
+import { financeApi } from "../Services/financeApi";
 import type { Category, Clinic, ExpenseItem, FormValues } from "../types/financeTypes";
 import { emptyForm, errorMessage, fromExpense, METHODS } from "../utils/financeUtils";
 import "../css/Modals.css";
