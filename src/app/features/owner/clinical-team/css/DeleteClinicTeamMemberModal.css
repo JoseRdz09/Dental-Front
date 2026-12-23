@@ -6,16 +6,16 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--owner-primary) 50%, transparent);
 }
 
 .delete-team-modal {
   width: 100%;
   max-width: 420px;
   padding: 24px;
-  background: #fff;
+  background: var(--owner-surface);
   border-radius: 12px;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 35px color-mix(in srgb, var(--owner-primary) 20%, transparent);
 }
 
 .delete-team-modal h2 {
@@ -47,13 +47,21 @@
 }
 
 .delete-team-modal__cancel {
-  background: #e5e7eb;
-  color: #111827;
+  background: var(--owner-surface-tinted);
+  color: var(--owner-primary);
+}
+
+.delete-team-modal__cancel:hover:not(:disabled) {
+  background: var(--owner-menu-logout);
 }
 
 .delete-team-modal__confirm {
   background: #dc2626;
-  color: #fff;
+  color: var(--owner-surface);
+}
+
+.delete-team-modal__confirm:hover:not(:disabled) {
+  background: #b91c1c;
 }
 
 .delete-team-modal__actions button:disabled {

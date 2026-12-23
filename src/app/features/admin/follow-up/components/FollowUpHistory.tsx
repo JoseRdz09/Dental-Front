@@ -1,5 +1,7 @@
 
 import { useState } from 'react';
+import LoadingScreen from '../../../../../assets/shared/components/LoadingScreen';
+import LoadingScreenMin from '../../../../../assets/shared/components/LoadingScreenMin';
 
 import { useContactedFollowUps } from '../hooks/useContactedFollowUps';
 
@@ -41,6 +43,7 @@ export default function FollowUpHistory() {
     isLoading,
     isError,
     isFetching,
+    isPlaceholderData,
   } = useContactedFollowUps({
     page,
     limit: PAGE_SIZE,
@@ -80,9 +83,9 @@ export default function FollowUpHistory() {
       </div>
 
       {isLoading ? (
-        <div className="sfh-state">
-          Cargando seguimientos...
-        </div>
+        <LoadingScreen variant="section" />
+      ) : isPlaceholderData ? (
+        <LoadingScreenMin variant="section" />
       ) : isError ? (
         <div className="sfh-state sfh-error">
           No fue posible cargar los seguimientos.

@@ -1,45 +1,40 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "../../../../../lib/axios";
-import type { Category } from "../types/financeTypes";
+import { useAuth } from "../../../auth/hooks/useAuth";
+import { financeApi } from "../Services/financeApi";
 import { financeKeys } from "./financeKeys";
 
-const BASE = "/api/finance";
+export function useFinanceCategoryMutations() {
+  const queryClient = useQueryClient();
+  const { activeOrganization } = useAuth();
+
+  const invalidateCategories = () =>
+    queryClient.invalidateQueries({ queryKey: financeKeys.categories });
+
+  const createCategory = useMutation({
+    mutationFn: (body: Omit<Parameters<typeof financeApi.createCategory>[0], "organization_id">) => {
+      if (!activeOrganization) throw new Error("Selecciona una organización.");
+      return financeApi.createCategory({ ...body, organization_id: activeOrganization.id });
+    },
+    onSuccess: invalidateCategories,
+  });
+
+  const toggleCategory = useMutation({
+    mutationFn: financeApi.toggleCategory,
+    onSuccess: invalidateCategories,
+  });
+
+  return { createCategory, toggleCategory };
+}
 
 export function useFinanceMutations() {
   const queryClient = useQueryClient();
 
-  const invalidateFinance = () => {
-    return queryClient.invalidateQueries({
-      queryKey: financeKeys.all,
-    });
+  const invalidateExpenses = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: financeKeys.summaries }),
+      queryClient.invalidateQueries({ queryKey: financeKeys.expenseLists }),
+    ]);
   };
-
-  const createCategory = useMutation({
-    mutationFn: (body: {
-      name: string;
-      type: string;
-      color: string;
-    }) => api.post(`${BASE}/categories`, body),
-
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: [...financeKeys.all, "categories"],
-      });
-    },
-  });
-
-  const toggleCategory = useMutation({
-    mutationFn: (category: Category) =>
-      api.put(`${BASE}/categories/${category.id}`, {
-        is_active: !category.is_active,
-      }),
-
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: [...financeKeys.all, "categories"],
-      });
-    },
-  });
 
   const saveExpense = useMutation({
     mutationFn: ({
@@ -48,31 +43,24 @@ export function useFinanceMutations() {
     }: {
       id: number | null;
       body: Record<string, unknown>;
-    }) =>
-      id
-        ? api.put(`${BASE}/expenses/${id}`, body)
-        : api.post(`${BASE}/expenses`, body),
+    }) => financeApi.saveExpense(id, body),
 
-    onSuccess: invalidateFinance,
+    onSuccess: invalidateExpenses,
   });
 
   const payExpense = useMutation({
-    mutationFn: (id: number) =>
-      api.post(`${BASE}/expenses/${id}/pay`, {}),
+    mutationFn: financeApi.payExpense,
 
-    onSuccess: invalidateFinance,
+    onSuccess: invalidateExpenses,
   });
 
   const deleteExpense = useMutation({
-    mutationFn: (id: number) =>
-      api.delete(`${BASE}/expenses/${id}`),
+    mutationFn: financeApi.deleteExpense,
 
-    onSuccess: invalidateFinance,
+    onSuccess: invalidateExpenses,
   });
 
   return {
-    createCategory,
-    toggleCategory,
     saveExpense,
     payExpense,
     deleteExpense,

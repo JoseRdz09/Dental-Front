@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 import { Search, X } from "lucide-react";
 
+import { useAuth } from "../../../auth/hooks/useAuth";
+import { usePlanAccess } from "../../../plan-access/hooks/usePlanAccess";
 import { usePatientsPage } from "../hooks/usePatientsPage";
 import PatientsTable from "../components/PatientsTable";
 import PatientModal from "../components/PatientModal";
@@ -13,7 +15,10 @@ const PatientRecord = lazy(
 );
 
 export default function PatientsPage() {
-  const p = usePatientsPage();
+  const { role, activeClinic } = useAuth();
+  const isDoctor = role === "doctor";
+  const { data: planAccess } = usePlanAccess();
+  const p = usePatientsPage(activeClinic?.id);
   const searching = p.search.trim() !== "";
 
   return (
@@ -25,13 +30,15 @@ export default function PatientsPage() {
             <span className="patients-page__title-accent">de pacientes</span>
           </h2>
           <p className="patients-page__description">
-            Administra los expedientes de tus pacientes.
+            {isDoctor ? "Consulta la información clínica de tus pacientes." : "Administra los expedientes de tus pacientes."}
           </p>
         </div>
-        <button type="button" className="patient-button patient-button--primary" onClick={p.openCreate}>
-          <span aria-hidden="true">＋</span>
-          Nuevo paciente
-        </button>
+        {!isDoctor && (
+          <button type="button" className="patient-button patient-button--primary" onClick={p.openCreate}>
+            <span aria-hidden="true">＋</span>
+            Nuevo paciente
+          </button>
+        )}
       </header>
 
       <section className="patients-page__stats">
@@ -48,7 +55,6 @@ export default function PatientsPage() {
         <div className="patients-page__panel-header">
           <div>
             <h2>Directorio de pacientes</h2>
-            <p>Consulta y administra los expedientes registrados.</p>
           </div>
 
           <div className="patients-page__search">
@@ -83,7 +89,9 @@ export default function PatientsPage() {
           failed={Boolean(p.error)}
           searching={searching}
           onRetry={p.refresh}
-          onCreate={p.openCreate}
+          onCreate={isDoctor ? undefined : p.openCreate}
+          clinical={isDoctor}
+          showOdontogram={isDoctor && planAccess?.modules.odontogram === true}
           onView={(id) => void p.openPatient(id, "view")}
           onRecord={p.openRecord}
           onEdit={(id) => void p.openPatient(id, "edit")}

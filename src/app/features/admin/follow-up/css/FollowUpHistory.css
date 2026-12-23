@@ -15,22 +15,22 @@
 
 .sfh-header h2 {
   margin: 0 0 5px;
-  color: #172554;
+  color: var(--admin-navy);
   font-size: 19px;
   font-weight: 700;
 }
 
 .sfh-header p {
   margin: 0;
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 13px;
 }
 
 .sfh-total {
   padding: 7px 12px;
   border-radius: 8px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--admin-sky);
+  color: var(--admin-navy);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -40,16 +40,21 @@
   width: 100%;
   max-width: 360px;
   padding: 11px 13px;
-  border: 1px solid #dbe3ef;
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
   outline: none;
-  color: #172554;
+  color: var(--admin-navy);
+  background: var(--admin-background);
   font-size: 14px;
 }
 
+.sfh-toolbar input::placeholder {
+  color: var(--admin-muted);
+}
+
 .sfh-toolbar input:focus {
-  border-color: #4776e6;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 9%);
+  border-color: var(--admin-blue);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
 }
 
 .sfh-list {
@@ -64,20 +69,20 @@
   align-items: flex-start;
   gap: 20px;
   padding: 17px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--admin-border);
   border-radius: 11px;
-  background: #fff;
+  background: var(--admin-surface);
 }
 
 .sfh-patient h3 {
   margin: 0 0 6px;
-  color: #172554;
+  color: var(--admin-navy);
   font-size: 14px;
   font-weight: 650;
 }
 
 .sfh-patient > span {
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 13px;
 }
 
@@ -89,7 +94,7 @@
 }
 
 .sfh-date {
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 12px;
 }
 
@@ -103,8 +108,8 @@
 .sfh-tag {
   padding: 5px 9px;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--admin-background);
+  color: var(--admin-muted);
   font-size: 11px;
   font-weight: 600;
 }
@@ -112,7 +117,7 @@
 .sfh-notes {
   max-width: 400px;
   margin: 0;
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 12px;
   text-align: right;
   overflow-wrap: anywhere;
@@ -121,15 +126,15 @@
 .sfh-empty,
 .sfh-state {
   padding: 45px 20px;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--admin-border);
   border-radius: 12px;
-  color: #64748b;
+  color: var(--admin-muted);
   text-align: center;
 }
 
 .sfh-empty h3 {
   margin: 0 0 8px;
-  color: #172554;
+  color: var(--admin-navy);
   font-size: 15px;
 }
 
@@ -151,24 +156,24 @@
 }
 
 .sfh-pagination span {
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 13px;
 }
 
 .sfh-pagination button {
   padding: 8px 13px;
-  border: 1px solid #dbe3ef;
+  border: 1px solid var(--admin-border);
   border-radius: 8px;
-  background: #fff;
-  color: #172554;
+  background: var(--admin-surface);
+  color: var(--admin-navy);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .sfh-pagination button:hover:not(:disabled) {
-  border-color: #4776e6;
-  color: #2563eb;
+  border-color: var(--admin-blue);
+  color: var(--admin-blue);
 }
 
 .sfh-pagination button:disabled {

@@ -1,9 +1,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../../../../lib/axios";
+import { useAuth } from "../../../auth/hooks/useAuth";
+import { financeApi } from "../Services/financeApi";
 
 import type {
-  Category,
   ExpenseItem,
   Summary,
 } from "../types/financeTypes";
@@ -12,19 +13,14 @@ import { financeKeys } from "./financeKeys";
 
 const BASE = "/api/finance";
 
-export function useFinanceCategories(clinicId: string) {
+export function useFinanceCategories() {
+  const { activeOrganization } = useAuth();
+  const organizationId = activeOrganization?.id;
   return useQuery({
-    queryKey: financeKeys.categories(clinicId),
-
-    enabled: !!clinicId,
-
-    queryFn: async () => {
-      const { data } = await api.get<{ data: Category[] }>(
-        `${BASE}/categories`
-      );
-
-      return data.data;
-    },
+    queryKey: [...financeKeys.categories, organizationId],
+    enabled: organizationId !== undefined,
+    queryFn: ({ signal }) => financeApi.categories(organizationId!, signal),
+    staleTime: 5 * 60 * 1000,
   });
 }
 

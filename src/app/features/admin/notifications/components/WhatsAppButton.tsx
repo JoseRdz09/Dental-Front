@@ -42,7 +42,7 @@ export function WhatsAppButton({
       <button
         ref={triggerRef}
         type="button"
-        className="sg-btn sg-btn-whatsapp"
+        className="sg-btn nt-whatsapp-button"
         disabled={disabled}
         title={disabled ? disabledReason : undefined}
         aria-haspopup="dialog"
@@ -51,7 +51,7 @@ export function WhatsAppButton({
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.26-1.38A9.9 9.9 0 1 0 12.04 2Zm0 18.1c-1.5 0-2.9-.4-4.1-1.1l-.3-.18-3.1.82.83-3.03-.2-.31A8.1 8.1 0 1 1 12.04 20.1Z" />
         </svg>
-        {label}
+        <span>{label}</span>
       </button>
 
       {open && (

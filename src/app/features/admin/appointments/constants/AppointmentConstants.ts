@@ -1,4 +1,3 @@
-import type { AppointmentStatus } from "../types/appointment";
 import type {
   ApiAppointmentOptions,
   ApiAppointmentStats,
@@ -26,7 +25,3 @@ export const EMPTY_STATS: ApiAppointmentStats = {
   upcoming: 0,
   cancelled: 0,
 };
-
-/** Debe coincidir con AppointmentStatus::isClosed() del backend. */
-export const CLOSED_STATUSES: ReadonlySet<AppointmentStatus> =
-  new Set<AppointmentStatus>(["Completada", "Cancelada"]);

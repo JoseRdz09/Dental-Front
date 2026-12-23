@@ -35,7 +35,7 @@
 .settings-card__heading h2,
 .subscription-card__heading h2 {
   margin: 0 0 5px;
-  color: #172554;
+  color: var(--settings-text, #172554);
   font-size: 17px;
   font-weight: 700;
 }
@@ -43,7 +43,7 @@
 .settings-card__heading p,
 .subscription-card__heading p {
   margin: 0;
-  color: #64748b;
+  color: var(--settings-muted, #64748b);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -57,14 +57,14 @@
   height: 46px;
   min-width: 46px;
   border-radius: 12px;
-  background: #eff6ff;
+  background: var(--settings-icon-bg, #eff6ff);
 }
 
 .settings-card__icon svg,
 .subscription-card__icon svg {
   width: 23px;
   height: 23px;
-  stroke: #2563eb;
+  stroke: var(--settings-icon, #2563eb);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -81,89 +81,6 @@
   margin-top: 28px;
 }
 
-.organization-form__logo-section {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.organization-form__logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100px;
-  height: 100px;
-  min-width: 100px;
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background: #f8fafc;
-}
-
-.organization-form__logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.organization-form__logo > svg {
-  width: 38px;
-  height: 38px;
-  stroke: #64748b;
-  stroke-width: 1.5;
-}
-
-.organization-form__logo-info {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-}
-
-.organization-form__logo-info strong {
-  color: #1e293b;
-  font-size: 14px;
-}
-
-.organization-form__logo-info p {
-  margin: 0;
-  color: #64748b;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.organization-form__logo-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 5px;
-}
-
-.organization-form__upload {
-  color: #2563eb;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.organization-form__remove {
-  padding: 0;
-  border: none;
-  background: none;
-  color: #dc2626;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.organization-form__divider {
-  width: 100%;
-  height: 1px;
-  background: #e8edf2;
-}
-
 .organization-form__field {
   display: flex;
   flex-direction: column;
@@ -171,7 +88,7 @@
 }
 
 .organization-form__field label {
-  color: #334155;
+  color: var(--settings-text, #334155);
   font-size: 13px;
   font-weight: 600;
 }
@@ -181,22 +98,22 @@
   height: 44px;
   padding: 0 13px;
   box-sizing: border-box;
-  border: 1px solid #dbe2ea;
+  border: 1px solid var(--settings-input-border, #dbe2ea);
   border-radius: 9px;
   outline: none;
-  background: #ffffff;
-  color: #172033;
+  background: var(--settings-input-bg, #ffffff);
+  color: var(--settings-text, #172033);
   font-size: 14px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .organization-form__field input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  border-color: var(--settings-focus, var(--admin-blue, #2563eb));
+  box-shadow: 0 0 0 3px var(--settings-focus-ring, rgba(37, 99, 235, 0.1));
 }
 
 .organization-form__field small {
-  color: #64748b;
+  color: var(--settings-muted, #64748b);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -212,8 +129,8 @@
   padding: 11px 20px;
   border: none;
   border-radius: 9px;
-  background: #172554;
-  color: #ffffff;
+  background: var(--settings-button-bg, #172554);
+  color: var(--settings-surface, #ffffff);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -221,7 +138,7 @@
 }
 
 .organization-form__footer button:hover:not(:disabled) {
-  background: #2563eb;
+  background: var(--settings-button-hover, var(--admin-navy, #2563eb));
 }
 
 .organization-form__footer button:disabled {
@@ -237,7 +154,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+  background: linear-gradient(180deg, var(--settings-surface, #ffffff) 0%, var(--settings-input-bg, #f8faff) 100%);
 }
 
 .subscription-card__top {
@@ -280,15 +197,15 @@
 
 .subscription-card__plan {
   padding: 21px;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--settings-border, #dbeafe);
   border-radius: 13px;
-  background: #eff6ff;
+  background: var(--settings-input-bg, #eff6ff);
 }
 
 .subscription-card__plan > span {
   display: block;
   margin-bottom: 9px;
-  color: #64748b;
+  color: var(--settings-muted, #64748b);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -296,7 +213,7 @@
 
 .subscription-card__plan h3 {
   margin: 0;
-  color: #172554;
+  color: var(--settings-text, #172554);
   font-size: 23px;
   font-weight: 750;
   overflow-wrap: anywhere;
@@ -304,8 +221,25 @@
 
 .subscription-card__plan p {
   margin: 7px 0 0;
-  color: #64748b;
+  color: var(--settings-muted, #64748b);
   font-size: 12px;
+}
+
+.subscription-card__retry {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--settings-link, var(--admin-blue, #2563eb));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subscription-card__retry:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 /* DETALLES */
@@ -330,13 +264,13 @@
   height: 40px;
   min-width: 40px;
   border-radius: 10px;
-  background: #f1f5f9;
+  background: var(--settings-icon-bg, #f1f5f9);
 }
 
 .subscription-card__detail-icon svg {
   width: 19px;
   height: 19px;
-  stroke: #475569;
+  stroke: var(--settings-icon, #475569);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -350,12 +284,12 @@
 }
 
 .subscription-card__detail span {
-  color: #64748b;
+  color: var(--settings-muted, #64748b);
   font-size: 12px;
 }
 
 .subscription-card__detail strong {
-  color: #1e293b;
+  color: var(--settings-text, #1e293b);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -368,24 +302,24 @@
   gap: 15px;
   margin-top: auto;
   padding-top: 20px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--settings-border, #e2e8f0);
 }
 
 .subscription-card__footer > div strong {
   display: block;
   margin-bottom: 6px;
-  color: #1e293b;
+  color: var(--settings-text, #1e293b);
   font-size: 14px;
 }
 
 .subscription-card__footer p {
   margin: 0;
-  color: #64748b;
+  color: var(--settings-muted, #64748b);
   font-size: 12px;
   line-height: 1.6;
 }
 
-.subscription-card__footer button {
+.subscription-card__pay {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -395,31 +329,32 @@
   padding: 11px 18px;
   border: none;
   border-radius: 9px;
-  background: #172554;
-  color: #ffffff;
+  background: var(--settings-button-bg, #172554);
+  color: var(--settings-surface, #ffffff);
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
   transition: background 0.2s, transform 0.2s;
+  text-decoration: none;
 }
 
-.subscription-card__footer button:hover:not(:disabled) {
-  background: #2563eb;
+.subscription-card__pay:hover:not(:disabled) {
+  background: var(--settings-button-hover, var(--admin-navy, #2563eb));
   transform: translateY(-1px);
 }
 
-.subscription-card__footer button:disabled {
-  opacity: 0.5;
+.subscription-card__pay:disabled {
+  opacity: .55;
   cursor: not-allowed;
 }
 
-.subscription-card__footer button span {
+.subscription-card__pay span {
   font-size: 18px;
 }
 
 .subscription-card__notice {
   display: block;
-  color: #94a3b8;
+  color: var(--settings-muted, #94a3b8);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -432,16 +367,6 @@
   .organization-card,
   .subscription-card {
     padding: 20px;
-  }
-
-  .organization-form__logo-section {
-    align-items: flex-start;
-  }
-
-  .organization-form__logo {
-    width: 80px;
-    height: 80px;
-    min-width: 80px;
   }
 
   .organization-form__footer button {

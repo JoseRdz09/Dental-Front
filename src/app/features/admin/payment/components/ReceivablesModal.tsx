@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { useReceivables } from "../../payment/hooks/usePatientAccount";
+import { useReceivables } from "../hooks/usePatientAccount";
+import "../css/PaymentModal.css";
 
 interface Props {
   clinicId: number;
@@ -38,32 +39,23 @@ export default function ReceivablesModal({
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const { data, isLoading, isError, refetch } = useReceivables(clinicId);
-
+  const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState<SortBy>("oldest");
   const [search, setSearch] = useState("");
+
+  const { data, isLoading, isError, isPlaceholderData, refetch } =
+    useReceivables(clinicId, { page, search: search.trim(), sortBy });
+
+  const patients = data?.patients ?? [];
 
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
 
-  const patients = useMemo(() => {
-    const term = search.trim().toLowerCase();
-
-    const filtered = (data?.patients ?? []).filter(
-      (p) => !term || p.patientName.toLowerCase().includes(term),
-    );
-
-    // El backend ya los envía por antigüedad; solo se reordena si se pide.
-    return sortBy === "amount"
-      ? [...filtered].sort((a, b) => b.balance - a.balance)
-      : filtered;
-  }, [data, search, sortBy]);
-
   return (
     <dialog
       ref={dialogRef}
-      className="appt-modal"
+      className="appt-modal pay-modal"
       aria-labelledby="receivables-title"
       onClose={onClose}
       onClick={(e) => {
@@ -117,7 +109,10 @@ export default function ReceivablesModal({
                     <input
                       type="text"
                       value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        setPage(1);
+                      }}
                       placeholder="Nombre…"
                       autoComplete="off"
                     />
@@ -127,7 +122,10 @@ export default function ReceivablesModal({
                     <span>Ordenar por</span>
                     <select
                       value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as SortBy)}
+                      onChange={(e) => {
+                        setSortBy(e.target.value as SortBy);
+                        setPage(1);
+                      }}
                     >
                       <option value="oldest">Adeudo más antiguo</option>
                       <option value="amount">Mayor monto</option>
@@ -159,6 +157,7 @@ export default function ReceivablesModal({
                       <button
                         type="button"
                         className="appt-btn appt-btn--secondary"
+                        disabled={isPlaceholderData}
                         onClick={() =>
                           onCollect({ id: p.patientId, name: p.patientName })
                         }
@@ -168,6 +167,28 @@ export default function ReceivablesModal({
                     </div>
                   ))}
                 </div>
+
+                {data.meta.lastPage > 1 && (
+                  <nav className="appt-modal__actions" aria-label="Páginas de adeudos">
+                    <button
+                      type="button"
+                      className="appt-btn"
+                      disabled={isPlaceholderData || data.meta.currentPage <= 1}
+                      onClick={() => setPage(data.meta.currentPage - 1)}
+                    >
+                      Anterior
+                    </button>
+                    <span>Página {data.meta.currentPage} de {data.meta.lastPage}</span>
+                    <button
+                      type="button"
+                      className="appt-btn"
+                      disabled={isPlaceholderData || data.meta.currentPage >= data.meta.lastPage}
+                      onClick={() => setPage(data.meta.currentPage + 1)}
+                    >
+                      Siguiente
+                    </button>
+                  </nav>
+                )}
               </>
             )}
           </>

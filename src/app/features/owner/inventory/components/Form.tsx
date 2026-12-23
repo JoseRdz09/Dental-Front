@@ -14,15 +14,15 @@ type Props = {
 
 export function Form({
   fields,
-  initial = {},
+  initial,
   onSave,
   button = "Guardar",
 }: Props) {
-  const [f, set] = useState<Values>(initial);
+  const [f, set] = useState<Values>(() => initial ?? {});
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    set(initial);
+    set(initial ?? {});
   }, [initial]);
 
   const submit = async (e: FormEvent) => {
@@ -34,7 +34,7 @@ export function Form({
 
     try {
       await onSave(f);
-      set({});
+      set(initial ?? {});
     } catch (err) {
       alert(
         err instanceof Error
@@ -48,7 +48,6 @@ export function Form({
 
   return (
     <form className="catalog-form" onSubmit={submit}>
-
       <div className="catalog-form__fields">
         {fields.map(([k, label, type = "text", optional]) => {
           const p = {
@@ -59,28 +58,24 @@ export function Form({
             ) => {
               const value = e.target.value;
 
-              set({
-                ...f,
+              set((prev) => ({
+                ...prev,
                 [k]:
-                  !Array.isArray(type) && type === "number" && value !== ""
+                  !Array.isArray(type) &&
+                  type === "number" &&
+                  value !== ""
                     ? Number(value)
                     : value,
-              });
+              }));
             },
           };
 
           return (
-            <label
-              className="catalog-form__field"
-              key={k}
-            >
+            <label className="catalog-form__field" key={k}>
               {label}
 
               {Array.isArray(type) ? (
-                <select
-                  className="catalog-form__control"
-                  {...p}
-                >
+                <select className="catalog-form__control" {...p}>
                   <option value="">Elegir…</option>
 
                   {type.map(([v, t]) => (
@@ -93,7 +88,7 @@ export function Form({
                 <input
                   className="catalog-form__control"
                   type={type}
-                  step="0.01"
+                  step={type === "number" ? "0.01" : undefined}
                   {...p}
                 />
               )}
@@ -111,7 +106,6 @@ export function Form({
           {busy ? "Guardando…" : button}
         </button>
       </div>
-
     </form>
   );
 }

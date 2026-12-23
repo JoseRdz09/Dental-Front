@@ -38,7 +38,8 @@ async function prepareCsrf(): Promise<void> {
  */
 export async function getPatients(
   page = 1,
-  search = ""
+  search = "",
+  clinicId?: number
 ): Promise<PaginatedPatients> {
   try {
     const normalizedSearch = search.trim();
@@ -48,6 +49,7 @@ export async function getPatients(
       {
         params: {
           page,
+          clinic_id: clinicId,
           ...(normalizedSearch.length >= 2
             ? { search: normalizedSearch }
             : {}),
@@ -82,14 +84,15 @@ export async function getPatient(id: number): Promise<Patient> {
  * POST /api/patients
  */
 export async function createPatient(
-  payload: PatientPayload
+  payload: PatientPayload,
+  clinicId?: number
 ): Promise<Patient> {
   try {
     await prepareCsrf();
 
     const response = await api.post<{ patient: Patient }>(
       "/api/patients",
-      payload
+      { ...payload, clinic_id: clinicId }
     );
 
     return response.data.patient;
@@ -198,8 +201,10 @@ export function preparePatientPayload(
 
 
 // Directory busqueda de pacientes local
-export async function getPatientDirectory(): Promise<Patient[]> {
-  const response = await api.get("/api/patients/directory");
+export async function getPatientDirectory(clinicId?: number): Promise<Patient[]> {
+  const response = await api.get("/api/patients/directory", {
+    params: { clinic_id: clinicId },
+  });
 
   return response.data.data;
 }

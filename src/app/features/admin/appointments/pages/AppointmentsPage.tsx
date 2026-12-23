@@ -13,6 +13,7 @@ import type {
 } from "../types/appointmentForm";
 
 import { useAppointments } from "../hooks/useAppointments";
+import { useAuth } from "../../../auth/hooks/useAuth";
 import {
   appointmentToFormValues,
   slotToFormValues,
@@ -69,6 +70,11 @@ function ErrorMessage({
 ========================================== */
 
 export default function AppointmentsPage() {
+  const { activeClinic } = useAuth();
+  return <ClinicAppointmentsPage key={activeClinic?.id} />;
+}
+
+function ClinicAppointmentsPage() {
   const [monthRange, setMonthRange] = useState<MonthRange | null>(null);
   const [modal, setModal] = useState<ModalState | null>(null);
 

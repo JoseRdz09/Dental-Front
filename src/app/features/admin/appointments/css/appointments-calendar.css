@@ -5,12 +5,12 @@
 ========================================================= */
 
 .appointment-calendar {
-  --brand: #0b7a68;
-  --brand-light: #e9f5f2;
-  --line: #e9edf1;
-  --muted: #7b8794;
-  --ink: #18232f;
-  --surface: #ffffff;
+  --brand: var(--admin-blue, #0b7a68);
+  --brand-light: var(--admin-background, #e9f5f2);
+  --line: var(--admin-border, #e9edf1);
+  --muted: var(--admin-muted, #7b8794);
+  --ink: var(--admin-navy, #18232f);
+  --surface: var(--admin-surface, #ffffff);
 
   display: flex;
   flex-direction: column;
@@ -21,6 +21,10 @@
   box-sizing: border-box;
   color: var(--ink);
   font-family: inherit;
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .appointment-calendar {
+  --admin-calendar-today: color-mix(in srgb, var(--admin-sky) 10%, var(--admin-surface));
 }
 
 /* =========================================================
@@ -89,16 +93,16 @@
 }
 
 .appt-header__title-primary {
-  color: #172554;
+  color: var(--admin-navy, #172554);
 }
 
 .appt-header__title-accent {
-  color: #2563eb;
+  color: var(--admin-navy, #2563eb);
 }
 
 .appt-header__description {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--admin-muted, #64748b);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -126,8 +130,8 @@
   padding: 11px 18px;
   border: 0;
   border-radius: 10px;
-  background: #2563eb;
-  color: #fff;
+  background: var(--admin-blue, #2563eb);
+  color: var(--admin-surface, #fff);
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -139,8 +143,8 @@
 }
 
 .appt-new-btn:hover {
-  background: #1d4ed8;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  background: var(--admin-navy, #1d4ed8);
+  box-shadow: 0 4px 12px var(--admin-focus-ring, rgba(37, 99, 235, 0.2));
 }
 
 .appt-new-btn:active {
@@ -166,7 +170,7 @@
 }
 
 .appt-stat {
-  --stat-color: #64748b;
+  --stat-color: var(--admin-muted, #64748b);
 
   position: relative;
   display: flex;
@@ -197,7 +201,7 @@
 }
 
 .appt-stat--today {
-  --stat-color: #64748b;
+  --stat-color: var(--admin-sky, #64748b);
 }
 
 .appt-stat--pending {
@@ -278,7 +282,7 @@
   padding: 13px 20px;
 
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: var(--admin-surface, #fff);
 }
 
 /* Navegación */
@@ -299,10 +303,10 @@
   height: 36px;
   padding: 0;
 
-  border: 1px solid #e5e9f0;
+  border: 1px solid var(--admin-border, #e5e9f0);
   border-radius: 10px;
-  background: #fff;
-  color: #344054;
+  background: var(--admin-surface, #fff);
+  color: var(--admin-navy, #344054);
 
   font-family: inherit;
   font-size: 25px;
@@ -314,7 +318,7 @@
 
 .calendar-toolbar__arrow:hover {
   transform: translateY(-1px);
-  border-color: #b8dcd2;
+  border-color: var(--admin-sky, #b8dcd2);
   background: var(--brand-light);
   color: var(--brand);
 }
@@ -324,10 +328,10 @@
   margin-left: 4px;
   padding: 0 14px;
 
-  border: 1px solid #4776e6;
+  border: 1px solid var(--admin-blue, #4776e6);
   border-radius: 10px;
-  background: #f7f9fb;
-  color: #2563eb;
+  background: var(--admin-background, #f7f9fb);
+  color: var(--admin-blue, #2563eb);
 
   font-family: inherit;
   font-size: 13px;
@@ -338,8 +342,8 @@
 }
 
 .calendar-toolbar__today:hover {
-  border-color: #2563eb;
-  background: #e2f1ec;
+  border-color: var(--admin-blue, #2563eb);
+  background: var(--admin-background, #e2f1ec);
 }
 
 /* Título */
@@ -367,9 +371,9 @@
   min-width: 0;
   padding: 4px;
 
-  border: 1px solid #e8edf1;
+  border: 1px solid var(--admin-border, #e8edf1);
   border-radius: 11px;
-  background: #f7f9fb;
+  background: var(--admin-background, #f7f9fb);
 }
 
 .calendar-toolbar__view {
@@ -378,7 +382,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #697586;
+  color: var(--admin-muted, #697586);
 
   font-family: inherit;
   font-size: 12px;
@@ -390,21 +394,26 @@
 }
 
 .calendar-toolbar__view:hover {
-  background: #edf5f2;
-  color: #172554;
+  background: var(--admin-background, #edf5f2);
+  color: var(--admin-navy, #172554);
 }
 
 .calendar-toolbar__view.is-active {
-  background: #fff;
-  color: #2563eb;
+  background: var(--admin-surface, #fff);
+  color: var(--admin-blue, #2563eb);
   box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .calendar-toolbar__view.is-active {
+  background: var(--admin-blue);
+  color: var(--admin-surface);
 }
 
 /* Accesibilidad */
 
 .calendar-toolbar button:focus-visible,
 .appt-new-btn:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline: 2px solid var(--admin-blue, rgba(37, 99, 235, 0.25));
   outline-offset: 2px;
 }
 
@@ -444,11 +453,11 @@
 .gc-day-header {
   padding: 9px 4px;
   border-color: var(--line);
-  background: #fafbfc;
+  background: var(--admin-background, #fafbfc);
 }
 
 .appointment-calendar__card .fc .fc-col-header-cell-cushion {
-  color: #84909d;
+  color: var(--admin-muted, #84909d);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.55px;
@@ -484,14 +493,14 @@
 }
 
 .gc-dh--today .gc-dh__dow {
-  color: #2563eb;
+  color: var(--admin-blue, #2563eb);
   font-weight: 700;
 }
 
 .gc-dh--today .gc-dh__num {
-  background: #2563eb;
-  color: #fff;
-  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+  background: var(--admin-blue, #2563eb);
+  color: var(--admin-surface, #fff);
+  box-shadow: 0 3px 8px var(--admin-focus-ring, rgba(37, 99, 235, 0.2));
 }
 
 /* =========================================================
@@ -500,18 +509,18 @@
 
 .appointment-calendar__card .fc .fc-timegrid-slot {
   height: 38px;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--admin-border, #f0f2f5);
 }
 
 .gc-slot-lane {
   height: 38px;
   min-height: 38px;
-  border-color: #edf0f3;
+  border-color: var(--admin-border, #edf0f3);
 }
 
 .gc-slot-label {
   padding-right: 10px;
-  color: #929eaa;
+  color: var(--admin-muted, #929eaa);
   font-size: 10px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -519,20 +528,20 @@
 
 .appointment-calendar__card .fc .fc-timegrid-axis {
   width: 55px;
-  background: #fff;
+  background: var(--admin-surface, #fff);
 }
 
 .gc-day-cell {
-  border-color: #edf0f3;
+  border-color: var(--admin-border, #edf0f3);
 }
 
 .gc-day-cell--weekend {
-  background: #fafbfc;
+  background: var(--admin-background, #fafbfc);
 }
 
 .gc-day-cell--today,
 .appointment-calendar__card .fc .fc-day-today {
-  background: rgba(11, 122, 104, 0.035) !important;
+  background: var(--admin-calendar-today, rgba(11, 122, 104, 0.035)) !important;
 }
 
 /* =========================================================
@@ -689,7 +698,7 @@
 
 .appointment-calendar__card .fc .fc-daygrid-day-number {
   padding: 7px 9px;
-  color: #687585;
+  color: var(--admin-muted, #687585);
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
@@ -716,7 +725,7 @@
 }
 
 .gc-more-link {
-  color: #2563eb;
+  color: var(--admin-blue, #2563eb);
   font-size: 11px;
   font-weight: 700;
 }
@@ -742,12 +751,12 @@
 
 .appointment-calendar__card .fc .fc-list-day-cushion {
   padding: 10px 14px;
-  background: #f7f9fa;
+  background: var(--admin-background, #f7f9fa);
 }
 
 .appointment-calendar__card .fc .fc-list-day-text,
 .appointment-calendar__card .fc .fc-list-day-side-text {
-  color: #526171;
+  color: var(--admin-muted, #526171);
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
@@ -759,7 +768,7 @@
 }
 
 .appointment-calendar__card .fc .fc-list-event:hover td {
-  background: #f8fafb;
+  background: var(--admin-background, #f8fafb);
 }
 
 /* =========================================================

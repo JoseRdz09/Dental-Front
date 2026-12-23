@@ -10,14 +10,13 @@ import {
   X,
   Timer,
   DollarSign,
-  Stethoscope,
   Search,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { useTreatments } from "../hooks/useTreatments";
+import type { useTreatments } from "../hooks/useTreatments";
 import "../css/Treatments.css";
 
 import type {
@@ -27,7 +26,7 @@ import type {
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 
 interface TreatmentsPageProps {
-  clinicId: number;
+  treatmentList: ReturnType<typeof useTreatments>;
 }
 
 interface TreatmentForm {
@@ -47,7 +46,7 @@ const INITIAL_FORM: TreatmentForm = {
 };
 
 export default function TreatmentsPage({
-  clinicId,
+  treatmentList,
 }: TreatmentsPageProps) {
   const {
     treatments,
@@ -57,7 +56,7 @@ export default function TreatmentsPage({
     deleteTreatment,
     updating,
     deleting,
-  } = useTreatments(clinicId);
+  } = treatmentList;
 
   const [selectedTreatment, setSelectedTreatment] =
     useState<Treatment | null>(null);
@@ -292,61 +291,42 @@ export default function TreatmentsPage({
       </div>
 
       
-      {/* Table */}
-      <div className="treatments__table-container">
-        <div className="treatments__table-scroll">
-          <table className="treatments__table">
-            <thead>
-              <tr>
-                <th>Tratamiento</th>
-                <th>Duración</th>
-                <th>Precio</th>
-                <th>Status</th>
-                <th className="treatments__actions-header">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {treatments.length === 0 ? (
+      {filteredTreatments.length === 0 ? (
+        <section
+          className="treatments__empty"
+          aria-labelledby="treatments-search-empty-title"
+        >
+          <div className="treatments__empty-icon">
+            <Search size={28} strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <h2 id="treatments-search-empty-title">No se encontraron tratamientos</h2>
+          <p>Intenta buscar con otro nombre o descripción.</p>
+          <button
+            type="button"
+            className="treatments-page__add-button"
+            onClick={() => handleSearch("")}
+          >
+            Limpiar búsqueda
+          </button>
+        </section>
+      ) : (
+        <div className="treatments__table-container">
+          <div className="treatments__table-scroll">
+            <table className="treatments__table">
+              <thead>
                 <tr>
-                  <td colSpan={5}>
-                    <div className="treatments__empty">
-                      <div className="treatments__empty-icon">
-                        <Stethoscope size={26} />
-                      </div>
-
-                      <p className="treatments__empty-title">
-                        Sin tratamientos registrados
-                      </p>
-
-                      <p className="treatments__empty-description">
-                        Aquí aparecerán tus tratamientos de la clínica.
-                      </p>
-                    </div>
-                  </td>
+                  <th>Tratamiento</th>
+                  <th>Duración</th>
+                  <th>Precio</th>
+                  <th>Status</th>
+                  <th className="treatments__actions-header">
+                    Acciones
+                  </th>
                 </tr>
-              ) : filteredTreatments.length === 0 ? (
-                <tr>
-                  <td colSpan={5}>
-                    <div className="treatments__empty">
-                      <div className="treatments__empty-icon">
-                        <Search size={26} />
-                      </div>
+              </thead>
 
-                      <p className="treatments__empty-title">
-                        No se encontraron tratamientos
-                      </p>
-
-                      <p className="treatments__empty-description">
-                        Intenta buscar con otro nombre o descripción.
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                paginatedTreatments.map((treatment) => (
+              <tbody>
+                {paginatedTreatments.map((treatment) => (
                   <tr key={treatment.id}>
                     <td>
                       <div className="treatments__info">
@@ -416,14 +396,12 @@ export default function TreatmentsPage({
                       </div>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-        {/* Pagination Footer */}
-        {filteredTreatments.length > 0 && (
+          {/* Pagination Footer */}
           <div className="treatments__footer">
             <p>
               Mostrando{" "}
@@ -482,9 +460,8 @@ export default function TreatmentsPage({
               </div>
             )}
           </div>
-        )}
-      </div>
-
+        </div>
+      )}
 
       {/* Edit Modal */}
       {isModalOpen && selectedTreatment && (

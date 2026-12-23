@@ -3,11 +3,12 @@ export type OrganizationRole = "owner";
 
 export type ClinicRole =
   | "clinic_admin"
-  | "dentist"
+  | "doctor"
+  | "receptionist"
   | "assistant"
   | "cashier";
 
-export type UserRole = OrganizationRole | ClinicRole;
+export type PanelRole = OrganizationRole | Extract<ClinicRole, "clinic_admin" | "doctor">;
 
 export interface Organization {
   id: number;
@@ -21,7 +22,7 @@ export interface Clinic {
   organization_id: number;
   name: string;
   logo: string | null;
-  role: ClinicRole;
+  role: ClinicRole | null;
 }
 export interface User {
   id: number;

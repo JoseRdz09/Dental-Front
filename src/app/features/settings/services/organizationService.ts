@@ -11,16 +11,18 @@ import type {
  */
 export async function getOrganization(
   organizationId: number,
+  signal?: AbortSignal,
 ): Promise<OrganizationResponse> {
   const { data } = await api.get<OrganizationResponse>(
     `/api/organizations/${organizationId}`,
+    { signal },
   );
 
   return data;
 }
 
 /**
- * Actualizar nombre y logotipo de una organización.
+ * Actualizar el nombre de una organización.
  */
 export async function updateOrganization(
   organizationId: number,

@@ -10,7 +10,7 @@ interface Props {
   variant?: "screen" | "section";
 }
 
-export default function LoadingScreen({
+export default function LoadingScreenMin({
   variant = "screen",
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,17 +33,17 @@ export default function LoadingScreen({
 
   return (
     <div
-      className={`loading-screen ${
-        variant === "section" ? "loading-screen--section" : ""
+      className={`loading-screen-min ${
+        variant === "section" ? "loading-screen-min--section" : ""
       }`}
     >
       <div
         ref={containerRef}
-        className="loading-screen__animation"
+        className="loading-screen-min__animation"
         aria-hidden="true"
       />
 
-      <p className="loading-screen__text" role="status">
+      <p className="loading-screen-min__text" role="status">
         Cargando...
       </p>
     </div>

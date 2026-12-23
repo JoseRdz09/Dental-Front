@@ -7,15 +7,18 @@ export interface Organization {
 
 export interface OrganizationResponse {
   organization: Organization;
+  subscription: OrganizationSubscription | null;
+  checkout_url: string | null;
+}
+
+export interface OrganizationSubscription {
+  plan: { id: number; name: string } | null;
+  status: "scheduled" | "active" | "expired" | "cancelled";
+  starts_on: string;
+  ends_on: string;
 }
 
 export interface UpdateOrganizationResponse {
   message: string;
   organization: Organization;
-}
-
-export interface UpdateOrganizationPayload {
-  name: string;
-  logo?: File | null;
-  remove_logo?: boolean;
 }

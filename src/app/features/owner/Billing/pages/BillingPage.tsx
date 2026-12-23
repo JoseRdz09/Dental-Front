@@ -11,7 +11,7 @@ export default function BillingPage({
   description = "Estamos trabajando para ofrecerte una experiencia de facturación más sencilla y eficiente para tu clínica dental.",
 }: ComingSoonProps) {
   return (
-    <main className="coming-soon">
+    <main className="billing-coming-soon">
       <div className="coming-soon__container">
         <div className="coming-soon__icon">
           <svg

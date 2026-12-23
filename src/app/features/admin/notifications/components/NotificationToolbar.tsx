@@ -1,4 +1,5 @@
 import type { Filters, ReminderWindow, Summary, TabKey } from '../types/NotificationsTypes';
+import '../css/NotificationToolbar.css';
 
 const TABS: { key: TabKey; label: string; description: string }[] = [
   {

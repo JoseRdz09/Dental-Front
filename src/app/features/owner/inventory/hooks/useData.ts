@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
-import { api } from "../services/api";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api } from "../services/inventoryService";
 import { useAuth } from "../../../auth/hooks/useAuth";
 
 interface UseDataResult<T> {
@@ -14,69 +16,42 @@ export function useData<T>(
   enabled: boolean = true
 ): UseDataResult<T> {
   const { activeClinic, loading: authLoading } = useAuth();
+  const queryClient = useQueryClient();
 
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
+  const clinicId = activeClinic?.id
+    ? Number(activeClinic.id)
+    : null;
 
-  const clinicId = activeClinic?.id;
+  const separator = endpoint.includes("?") ? "&" : "?";
 
-  const reload = useCallback(() => {
-    setVersion(v => v + 1);
-  }, []);
+  const url = `${endpoint}${separator}clinic_id=${clinicId}`;
 
-  useEffect(() => {
-    if (authLoading) return;
+  const query = useQuery({
+    queryKey: ["inventory", clinicId, endpoint],
 
-    if (!enabled || !endpoint || !clinicId) {
-      setData(null);
-      setLoading(false);
-      return;
-    }
+    queryFn: () => api<T>(url),
 
-    let active = true;
+    enabled:
+      !authLoading &&
+      enabled &&
+      Boolean(endpoint) &&
+      clinicId !== null,
+  });
 
-    const fetchData = async () => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const separator = endpoint.includes("?") ? "&" : "?";
-        const url = `${endpoint}${separator}clinic_id=${clinicId}`;
-
-        const result = await api<T>(url);
-
-        if (active) {
-          setData(result);
-        }
-      } catch (err: unknown) {
-        if (active) {
-          const message =
-            err instanceof Error
-              ? err.message
-              : "Error al obtener los datos.";
-
-          setError(message);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchData();
-
-    return () => {
-      active = false;
-    };
-  }, [endpoint, enabled, clinicId, authLoading, version]);
+  const reload = () => {
+    queryClient.invalidateQueries({
+      queryKey: ["inventory", clinicId, endpoint],
+    });
+  };
 
   return {
-    data,
-    loading: loading || authLoading,
-    error,
+    data: query.data ?? null,
+    loading: authLoading || query.isLoading,
+    error: query.error
+      ? query.error instanceof Error
+        ? query.error.message
+        : "Error al obtener los datos."
+      : null,
     reload,
   };
 }

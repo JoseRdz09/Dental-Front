@@ -1,22 +1,38 @@
 
+import { useState } from "react";
+import type { ComponentProps } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type {
   Batch,
+  CatalogOption,
+  ConsumptionMovement,
   Movement,
-  Product,
   Purchase,
-  Supplier,
   Values,
 } from "../types/types";
 
-import { api } from "../services/api";
+import { api } from "../services/inventoryService";
 import { money, day, today, opts, lotName } from "../utils/utils";
 import { Form } from "../components/Form";
 import { Table } from "../components/Table";
+import { ModalForm } from "../components/ModalForm";
 import { useAuth } from "../../../auth/hooks/useAuth";
+import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
+import LoadingScreenMin from "../../../../../assets/shared/components/LoadingScreenMin";
 
-import "../css/OperationsPages.css"
+import "../css/OperationsPages.css";
+
+function OperationForm({
+  loading,
+  error,
+  ...props
+}: ComponentProps<typeof Form> & { loading: boolean; error: boolean }) {
+  if (error) return <p role="alert">No se pudieron cargar las opciones del formulario.</p>;
+  if (loading) return <LoadingScreenMin variant="section" />;
+
+  return <Form {...props} />;
+}
 
 // ========================================
 // COMPRAS
@@ -24,6 +40,8 @@ import "../css/OperationsPages.css"
 
 export function Purchases() {
   const queryClient = useQueryClient();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [purchaseInitial, setPurchaseInitial] = useState(() => ({ date: today() }));
 
   const {
     activeClinic,
@@ -40,18 +58,18 @@ export function Purchases() {
     enabled: !authLoading && !!clinicId,
   });
 
-  const { data: sup = [] } = useQuery<Supplier[]>({
-    queryKey: ["inventory", "suppliers", clinicId],
+  const suppliers = useQuery<CatalogOption[]>({
+    queryKey: ["inventory", "suppliers", clinicId, "options"],
     queryFn: () =>
-      api<Supplier[]>(`inventory/suppliers?clinic_id=${clinicId}`),
-    enabled: !authLoading && !!clinicId,
+      api<CatalogOption[]>(`inventory/suppliers?clinic_id=${clinicId}&view=options`),
+    enabled: !authLoading && !!clinicId && modalOpen,
   });
 
-  const { data: pro = [] } = useQuery<Product[]>({
-    queryKey: ["inventory", "products", clinicId],
+  const products = useQuery<CatalogOption[]>({
+    queryKey: ["inventory", "products", clinicId, "options"],
     queryFn: () =>
-      api<Product[]>(`inventory/products?clinic_id=${clinicId}`),
-    enabled: !authLoading && !!clinicId,
+      api<CatalogOption[]>(`inventory/products?clinic_id=${clinicId}&view=options`),
+    enabled: !authLoading && !!clinicId && modalOpen,
   });
 
   // Registrar compra
@@ -68,6 +86,9 @@ export function Purchases() {
           queryKey: ["inventory", "purchases", clinicId],
         }),
         queryClient.invalidateQueries({
+          queryKey: ["inventory", "movements", clinicId],
+        }),
+        queryClient.invalidateQueries({
           queryKey: ["inventory", "batches", clinicId],
         }),
         queryClient.invalidateQueries({
@@ -81,52 +102,44 @@ export function Purchases() {
   });
 
   const save = async (values: Values) => {
-    try {
-      await purchaseMutation.mutateAsync(values);
-    } catch (error) {
-      alert(
-        error instanceof Error
-          ? error.message
-          : "No se pudo registrar la compra."
-      );
-    }
+    await purchaseMutation.mutateAsync(values);
+    setModalOpen(false);
   };
 
-  if (authLoading) return <p>Cargando sesión...</p>;
+  const closeModal = () => {
+    if (purchaseMutation.isPending) return;
+    setModalOpen(false);
+  };
+
+  if (authLoading) return <LoadingScreen variant="section" />;
 
   if (!clinicId) {
     return <p>Debes seleccionar una clínica activa.</p>;
   }
 
-  if (isLoading) return <p>Cargando compras...</p>;
+  if (isLoading) return <LoadingScreen variant="section" />;
 
   return (
     <div className="operations-page">
       <section className="operations-section">
         <div className="operations-section__header">
           <div>
-            <h2>Registrar compra</h2>
-            <p>Ingresa los datos del proveedor y los productos adquiridos.</p>
+            <h2>Compras</h2>
+            <p>
+              Registra las compras de productos y consulta su historial.
+            </p>
           </div>
-        </div>
 
-        <div className="operations-card">
-          <Form
-            key={clinicId}
-            button="Registrar compra"
-            initial={{ date: today() }}
-            onSave={save}
-            fields={[
-              ["supplier_id", "Proveedor", opts(sup)],
-              ["date", "Fecha", "date"],
-              ["invoice", "Factura", "text", true],
-              ["product_id", "Producto", opts(pro)],
-              ["lot", "Lote"],
-              ["expires_at", "Caducidad", "date", true],
-              ["quantity", "Cantidad", "number"],
-              ["unit_cost", "Costo unitario", "number"],
-            ]}
-          />
+          <button
+            type="button"
+            className="operations-button"
+            onClick={() => {
+              setPurchaseInitial({ date: today() });
+              setModalOpen(true);
+            }}
+          >
+            Registrar compra
+          </button>
         </div>
       </section>
 
@@ -136,6 +149,7 @@ export function Purchases() {
             <h2>Historial de compras</h2>
             <p>Consulta las compras registradas en esta clínica.</p>
           </div>
+
           <span className="operations-section__count">
             {rows.length} registros
           </span>
@@ -151,15 +165,48 @@ export function Purchases() {
               [
                 "Producto",
                 (r) =>
-                  r.batches
-                    ?.map((b) => `${b.product.name} (lote ${b.lot})`)
-                    .join(", ") ?? "",
+                  r.items
+                    .map(({ product, product_id, batches }) => {
+                      const name = product?.name ?? `Producto #${product_id}`;
+                      const lots = batches.map((batch) => batch.lot);
+
+                      if (lots.length === 0) return name;
+
+                      return `${name} (${lots.length === 1 ? "lote" : "lotes"} ${lots.join(", ")})`;
+                    })
+                    .join(", "),
               ],
               ["Total", (r) => money(r.total)],
             ]}
           />
         </div>
       </section>
+
+      <ModalForm
+        open={modalOpen}
+        title="Registrar compra"
+        description="Ingresa los datos del proveedor y los productos adquiridos."
+        onClose={closeModal}
+      >
+        <OperationForm
+          key={clinicId}
+          loading={suppliers.isPending || products.isPending}
+          error={suppliers.isLoadingError || products.isLoadingError}
+          button="Registrar compra"
+          initial={purchaseInitial}
+          onSave={save}
+          fields={[
+            ["supplier_id", "Proveedor", opts(suppliers.data ?? [])],
+            ["date", "Fecha", "date"],
+            ["invoice", "Factura", "text", true],
+            ["product_id", "Producto", opts(products.data ?? [])],
+            ["lot", "Lote"],
+            ["expires_at", "Caducidad", "date", true],
+            ["quantity", "Cantidad", "number"],
+            ["unit_cost", "Costo unitario", "number"],
+          ]}
+        />
+      </ModalForm>
     </div>
   );
 }
@@ -170,6 +217,9 @@ export function Purchases() {
 
 export function Movements() {
   const queryClient = useQueryClient();
+
+  const [outputModalOpen, setOutputModalOpen] = useState(false);
+  const [adjustModalOpen, setAdjustModalOpen] = useState(false);
 
   const {
     activeClinic,
@@ -186,11 +236,11 @@ export function Movements() {
     enabled: !authLoading && !!clinicId,
   });
 
-  const { data: lots = [] } = useQuery<Batch[]>({
+  const { data: lots = [], isPending: lotsPending, isLoadingError: lotsError } = useQuery<Batch[]>({
     queryKey: ["inventory", "batches", clinicId],
     queryFn: () =>
       api<Batch[]>(`inventory/batches?clinic_id=${clinicId}`),
-    enabled: !authLoading && !!clinicId,
+    enabled: !authLoading && !!clinicId && (outputModalOpen || adjustModalOpen),
   });
 
   // Registrar salida o ajuste
@@ -234,31 +284,38 @@ export function Movements() {
   const send =
     (path: "output" | "adjust", extra?: Values) =>
     async (values: Values) => {
-      try {
-        await movementMutation.mutateAsync({
-          path,
-          values: { ...values, ...extra },
-        });
-      } catch (error) {
-        alert(
-          error instanceof Error
-            ? error.message
-            : "No se pudo registrar el movimiento."
-        );
+      await movementMutation.mutateAsync({
+        path,
+        values: { ...values, ...extra },
+      });
+
+      if (path === "output") {
+        setOutputModalOpen(false);
+      } else {
+        setAdjustModalOpen(false);
       }
     };
 
-  if (authLoading) return <p>Cargando sesión...</p>;
+  const closeOutputModal = () => {
+    if (movementMutation.isPending) return;
+    setOutputModalOpen(false);
+  };
+
+  const closeAdjustModal = () => {
+    if (movementMutation.isPending) return;
+    setAdjustModalOpen(false);
+  };
+
+  if (authLoading) return <LoadingScreen variant="section" />;
 
   if (!clinicId) {
     return <p>Debes seleccionar una clínica activa.</p>;
   }
 
-  if (isLoading) return <p>Cargando movimientos...</p>;
+  if (isLoading) return <LoadingScreen variant="section" />;
 
   return (
     <div className="operations-page">
-
       <section className="operations-section">
         <div className="operations-section__header">
           <div>
@@ -279,36 +336,32 @@ export function Movements() {
               </div>
             </div>
 
-            <Form
-              key={`${clinicId}-output`}
-              button="Registrar salida"
-              onSave={send("output", { type: "salida" })}
-              fields={[
-                ["batch_id", "Lote", opts(lots, lotName)],
-                ["quantity", "Cantidad", "number"],
-                ["note", "Motivo"],
-              ]}
-            />
+            <button
+              type="button"
+              className="operations-button"
+              onClick={() => setOutputModalOpen(true)}
+            >
+              Registrar salida
+            </button>
           </article>
 
           <article className="operations-card">
             <div className="operations-card__heading">
               <div>
                 <h3>Ajuste de inventario</h3>
-                <p>Actualiza las existencias según el conteo físico.</p>
+                <p>
+                  Actualiza las existencias según el conteo físico.
+                </p>
               </div>
             </div>
 
-            <Form
-              key={`${clinicId}-adjust`}
-              button="Aplicar ajuste"
-              onSave={send("adjust")}
-              fields={[
-                ["batch_id", "Lote", opts(lots, lotName)],
-                ["counted", "Cantidad contada", "number"],
-                ["note", "Motivo"],
-              ]}
-            />
+            <button
+              type="button"
+              className="operations-button operations-button--secondary"
+              onClick={() => setAdjustModalOpen(true)}
+            >
+              Aplicar ajuste
+            </button>
           </article>
         </div>
       </section>
@@ -317,8 +370,11 @@ export function Movements() {
         <div className="operations-section__header">
           <div>
             <h2>Historial de movimientos</h2>
-            <p>Consulta las entradas, salidas y ajustes registrados.</p>
+            <p>
+              Consulta las entradas, salidas y ajustes registrados.
+            </p>
           </div>
+
           <span className="operations-section__count">
             {rows.length} registros
           </span>
@@ -333,14 +389,56 @@ export function Movements() {
                 (r) => new Date(r.created_at).toLocaleString("es-MX"),
               ],
               ["Tipo", (r) => r.type],
-              ["Producto", (r) => r.product.name],
+              ["Producto", (r) => r.product?.name ?? `Producto #${r.product_id}`],
               ["Lote", (r) => r.batch?.lot ?? "Sin lote"],
               ["Cantidad", (r) => +r.quantity],
-              ["Nota", (r) => r.note || r.treatment],
+              ["Nota", (r) => r.notes || r.treatment],
             ]}
           />
         </div>
       </section>
+
+      {/* Modal de salida */}
+      <ModalForm
+        open={outputModalOpen}
+        title="Registrar salida de inventario"
+        description="Registra la cantidad que se retirará de un lote."
+        onClose={closeOutputModal}
+      >
+        <OperationForm
+          key={`${clinicId}-output`}
+          loading={lotsPending}
+          error={lotsError}
+          button="Registrar salida"
+          onSave={send("output", { type: "salida" })}
+          fields={[
+            ["batch_id", "Lote", opts(lots, lotName)],
+            ["quantity", "Cantidad", "number"],
+            ["note", "Motivo"],
+          ]}
+        />
+      </ModalForm>
+
+      {/* Modal de ajuste */}
+      <ModalForm
+        open={adjustModalOpen}
+        title="Ajustar inventario"
+        description="Indica la cantidad real después de realizar el conteo físico."
+        onClose={closeAdjustModal}
+      >
+        <OperationForm
+          key={`${clinicId}-adjust`}
+          loading={lotsPending}
+          error={lotsError}
+          button="Aplicar ajuste"
+          onSave={send("adjust")}
+          fields={[
+            ["batch_id", "Lote", opts(lots, lotName)],
+            ["counted", "Cantidad contada", "number"],
+            ["note", "Motivo"],
+          ]}
+        />
+      </ModalForm>
     </div>
   );
 }
@@ -351,6 +449,7 @@ export function Movements() {
 
 export function Consumption() {
   const queryClient = useQueryClient();
+  const [modalOpen, setModalOpen] = useState(false);
 
   const {
     activeClinic,
@@ -360,17 +459,17 @@ export function Consumption() {
   const clinicId = activeClinic?.id;
 
   // Consultas
-  const { data: pro = [] } = useQuery<Product[]>({
-    queryKey: ["inventory", "products", clinicId],
+  const products = useQuery<CatalogOption[]>({
+    queryKey: ["inventory", "products", clinicId, "options"],
     queryFn: () =>
-      api<Product[]>(`inventory/products?clinic_id=${clinicId}`),
-    enabled: !authLoading && !!clinicId,
+      api<CatalogOption[]>(`inventory/products?clinic_id=${clinicId}&view=options`),
+    enabled: !authLoading && !!clinicId && modalOpen,
   });
 
-  const { data: mov = [], isLoading } = useQuery<Movement[]>({
-    queryKey: ["inventory", "movements", clinicId],
+  const { data: consumptions = [], isLoading } = useQuery<ConsumptionMovement[]>({
+    queryKey: ["inventory", "movements", clinicId, "consumo"],
     queryFn: () =>
-      api<Movement[]>(`inventory/movements?clinic_id=${clinicId}`),
+      api<ConsumptionMovement[]>(`inventory/movements?clinic_id=${clinicId}&type=consumo`),
     enabled: !authLoading && !!clinicId,
   });
 
@@ -402,50 +501,41 @@ export function Consumption() {
   });
 
   const save = async (values: Values) => {
-    try {
-      await consumptionMutation.mutateAsync(values);
-    } catch (error) {
-      alert(
-        error instanceof Error
-          ? error.message
-          : "No se pudo registrar el consumo."
-      );
-    }
+    await consumptionMutation.mutateAsync(values);
+    setModalOpen(false);
   };
 
-  if (authLoading) return <p>Cargando sesión...</p>;
+  const closeModal = () => {
+    if (consumptionMutation.isPending) return;
+    setModalOpen(false);
+  };
+
+  if (authLoading) return <LoadingScreen variant="section" />;
 
   if (!clinicId) {
     return <p>Debes seleccionar una clínica activa.</p>;
   }
 
-  if (isLoading) return <p>Cargando consumos...</p>;
+  if (isLoading) return <LoadingScreen variant="section" />;
 
   return (
     <div className="operations-page">
       <section className="operations-section">
         <div className="operations-section__header">
           <div>
-            <h2>Registrar consumo</h2>
+            <h2>Consumos</h2>
             <p>
-              Relaciona el material utilizado con el tratamiento
-              y el paciente.
+              Registra los materiales utilizados en los tratamientos.
             </p>
           </div>
-        </div>
 
-        <div className="operations-card">
-          <Form
-            key={clinicId}
-            button="Registrar consumo"
-            onSave={save}
-            fields={[
-              ["treatment", "Tratamiento"],
-              ["patient", "Paciente", "text", true],
-              ["product_id", "Material", opts(pro)],
-              ["quantity", "Cantidad", "number"],
-            ]}
-          />
+          <button
+            type="button"
+            className="operations-button"
+            onClick={() => setModalOpen(true)}
+          >
+            Registrar consumo
+          </button>
         </div>
       </section>
 
@@ -455,14 +545,15 @@ export function Consumption() {
             <h2>Historial de consumos</h2>
             <p>Materiales utilizados en los tratamientos.</p>
           </div>
+
           <span className="operations-section__count">
-            {mov.filter((m) => m.type === "consumo").length} registros
+            {consumptions.length} registros
           </span>
         </div>
 
         <div className="operations-card">
           <Table
-            rows={mov.filter((m) => m.type === "consumo")}
+            rows={consumptions}
             cols={[
               [
                 "Fecha",
@@ -470,13 +561,34 @@ export function Consumption() {
               ],
               ["Tratamiento", (r) => r.treatment],
               ["Paciente", (r) => r.patient],
-              ["Material", (r) => r.product.name],
+              ["Material", (r) => r.product?.name ?? `Producto #${r.product_id}`],
               ["Lote", (r) => r.batch?.lot ?? "Sin lote"],
               ["Cantidad", (r) => -Number(r.quantity)],
             ]}
           />
         </div>
       </section>
-  </div>
-);
+
+      <ModalForm
+        open={modalOpen}
+        title="Registrar consumo"
+        description="Relaciona el material utilizado con el tratamiento y el paciente."
+        onClose={closeModal}
+      >
+        <OperationForm
+          key={clinicId}
+          loading={products.isPending}
+          error={products.isLoadingError}
+          button="Registrar consumo"
+          onSave={save}
+          fields={[
+            ["treatment", "Tratamiento"],
+            ["patient", "Paciente", "text", true],
+            ["product_id", "Material", opts(products.data ?? [])],
+            ["quantity", "Cantidad", "number"],
+          ]}
+        />
+      </ModalForm>
+    </div>
+  );
 }

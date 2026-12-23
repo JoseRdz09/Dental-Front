@@ -25,7 +25,7 @@
 
 .dashboard-filters__clinic label,
 .dashboard-filters__date-wrapper > label {
-  color: #64748b;
+  color: var(--owner-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.045em;
@@ -43,11 +43,11 @@
   width: 100%;
   height: 46px;
   padding: 0 42px 0 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--owner-border);
   border-radius: 11px;
   outline: none;
-  background: #fff;
-  color: #172554;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -55,14 +55,14 @@
 }
 
 .dashboard-filters__select select:focus {
-  border-color: #4776e6;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+  border-color: var(--owner-selection);
+  box-shadow: 0 0 0 3px var(--owner-focus-ring);
 }
 
 .dashboard-filters__select > svg {
   position: absolute;
   right: 14px;
-  color: #64748b;
+  color: var(--owner-muted);
   pointer-events: none;
 }
 
@@ -85,10 +85,10 @@
   width: 100%;
   min-height: 46px;
   padding: 7px 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--owner-border);
   border-radius: 11px;
-  background: #fff;
-  color: #172554;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
   text-align: left;
   cursor: pointer;
   transition: border-color .2s, box-shadow .2s;
@@ -96,8 +96,8 @@
 
 .dashboard-date-trigger:hover,
 .dashboard-date-trigger.is-open {
-  border-color: #4776e6;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .07);
+  border-color: var(--owner-selection);
+  box-shadow: 0 0 0 3px var(--owner-focus-ring);
 }
 
 .dashboard-date-trigger__icon {
@@ -107,8 +107,8 @@
   height: 35px;
   flex-shrink: 0;
   border-radius: 9px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--owner-accent);
+  color: var(--owner-primary);
 }
 
 .dashboard-date-trigger__content {
@@ -119,18 +119,18 @@
 }
 
 .dashboard-date-trigger__content strong {
-  color: #172554;
+  color: var(--owner-primary);
   font-size: 13px;
   font-weight: 700;
 }
 
 .dashboard-date-trigger__content small {
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 11px;
 }
 
 .dashboard-date-trigger__chevron {
-  color: #64748b;
+  color: var(--owner-muted);
   transition: transform .2s;
 }
 
@@ -161,12 +161,12 @@
   z-index: 41;
   width: 320px;
   padding: 19px;
-  border: 1px solid #e8edf5;
+  border: 1px solid var(--owner-border);
   border-radius: 16px;
-  background: #fff;
+  background: var(--owner-surface);
   box-shadow:
-    0 16px 45px rgba(15, 23, 42, .13),
-    0 3px 10px rgba(15, 23, 42, .04);
+    0 16px 45px color-mix(in srgb, var(--owner-primary) 13%, transparent),
+    0 3px 10px color-mix(in srgb, var(--owner-primary) 4%, transparent);
   animation: dashboard-calendar-in .18s ease-out;
 }
 
@@ -186,7 +186,7 @@
   justify-content: space-between;
   align-items: center;
   padding-bottom: 17px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--owner-surface-tinted);
 }
 
 .dashboard-calendar__header > div {
@@ -196,7 +196,7 @@
 }
 
 .dashboard-calendar__header span {
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
@@ -204,7 +204,7 @@
 
 .dashboard-calendar__header h3 {
   margin: 0;
-  color: #172554;
+  color: var(--owner-primary);
   font-size: 16px;
   font-weight: 750;
 }
@@ -216,8 +216,8 @@
   padding: 7px 10px;
   border: 0;
   border-radius: 8px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--owner-surface-tinted);
+  color: var(--owner-primary);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -225,7 +225,7 @@
 }
 
 .dashboard-calendar__today:hover {
-  background: #dbeafe;
+  background: var(--owner-accent);
 }
 
 /* Navigation */
@@ -244,13 +244,13 @@
 }
 
 .dashboard-calendar__navigation strong {
-  color: #172554;
+  color: var(--owner-primary);
   font-size: 16px;
   font-weight: 750;
 }
 
 .dashboard-calendar__navigation span {
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 13px;
 }
 
@@ -264,18 +264,18 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--owner-border);
   border-radius: 8px;
-  background: #fff;
-  color: #64748b;
+  background: var(--owner-surface);
+  color: var(--owner-muted);
   cursor: pointer;
   transition: all .2s;
 }
 
 .dashboard-calendar__arrows button:hover {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #2563eb;
+  border-color: var(--owner-selection);
+  background: var(--owner-accent);
+  color: var(--owner-primary);
 }
 
 /* Calendar grid */
@@ -290,7 +290,7 @@
   display: grid;
   place-items: center;
   height: 30px;
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 11px;
   font-weight: 750;
 }
@@ -307,7 +307,7 @@
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
-  color: #334155;
+  color: var(--owner-primary);
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
@@ -315,22 +315,26 @@
 }
 
 .dashboard-calendar__day:hover {
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--owner-accent);
+  color: var(--owner-primary);
 }
 
 .dashboard-calendar__day.today {
-  border-color: #bfdbfe;
-  color: #2563eb;
+  border-color: var(--owner-selection);
+  color: var(--owner-primary);
   font-weight: 750;
 }
 
 .dashboard-calendar__day.selected {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #fff;
+  border-color: var(--owner-selection);
+  background: var(--owner-primary);
+  color: var(--owner-surface);
   font-weight: 750;
-  box-shadow: 0 3px 8px rgba(37, 99, 235, .2);
+  box-shadow: 0 3px 8px var(--owner-focus-ring);
+}
+
+.dashboard-calendar__day.selected:hover {
+  background: var(--owner-primary-hover);
 }
 
 /* Footer */
@@ -341,16 +345,16 @@
   gap: 5px;
   margin-top: 16px;
   padding-top: 13px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--owner-surface-tinted);
 }
 
 .dashboard-calendar__footer span {
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 11px;
 }
 
 .dashboard-calendar__footer strong {
-  color: #172554;
+  color: var(--owner-primary);
   font-size: 13px;
   font-weight: 700;
 }

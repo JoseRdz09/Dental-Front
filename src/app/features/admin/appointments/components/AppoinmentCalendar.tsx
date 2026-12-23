@@ -50,15 +50,15 @@ type CalendarView =
 
 interface Props {
   appointments: Appointment[];
-  stats: ApiAppointmentStats;
+  stats?: ApiAppointmentStats;
   onMonthChange: (start: string, end: string) => void;
   onSelectAppointment: (appointment: Appointment) => void;
-  onSlotClick: (dateStr: string, allDay: boolean) => void;
-  onMoveAppointment: (
+  onSlotClick?: (dateStr: string, allDay: boolean) => void;
+  onMoveAppointment?: (
     appointment: Appointment,
     range: { start: string; end: string },
   ) => Promise<boolean> | boolean;
-  onNewAppointment: () => void;
+  onNewAppointment?: () => void;
 }
 
 /* ==========================================
@@ -192,9 +192,11 @@ export default function AppointmentCalendar({
 }: Props) {
   const isMobile = useIsMobile();
   const calendarRef = useRef<CalendarInstance>(null);
+  const movingAppointments = useRef(new Set<string>());
 
   const [calendarTitle, setCalendarTitle] = useState("");
   const [activeView, setActiveView] = useState<CalendarView>("timeGridWeek");
+  const canMove = Boolean(onMoveAppointment);
 
   const api = () => calendarRef.current?.getApi();
 
@@ -211,11 +213,11 @@ export default function AppointmentCalendar({
           end: appointment.end,
           backgroundColor: bg,
           textColor: fg,
-          editable: !LOCKED_STATUSES.includes(key),
+          editable: canMove && !LOCKED_STATUSES.includes(key),
           extendedProps: { appointment },
         };
       }),
-    [appointments],
+    [appointments, canMove],
   );
 
   /* ---------- Vista según tamaño de pantalla ---------- */
@@ -235,13 +237,13 @@ export default function AppointmentCalendar({
     onSelectAppointment(getAppointment(info.event.extendedProps));
 
   const handleDateClick = (info: DateClickInfo) =>
-    onSlotClick(info.dateStr, info.allDay);
+    onSlotClick?.(info.dateStr, info.allDay);
 
   const handleMove = async (info: EventMoveInfo) => {
     const appointment = getAppointment(info.event.extendedProps);
     const start = info.event.start;
 
-    if (!start) {
+    if (!start || !onMoveAppointment || movingAppointments.current.has(appointment.id)) {
       info.revert();
       return;
     }
@@ -252,6 +254,7 @@ export default function AppointmentCalendar({
 
     const end = info.event.end ?? new Date(start.getTime() + duration);
 
+    movingAppointments.current.add(appointment.id);
     try {
       const ok = await onMoveAppointment(appointment, {
         start: start.toISOString(),
@@ -262,6 +265,8 @@ export default function AppointmentCalendar({
     } catch (error) {
       console.error("Error al actualizar la cita:", error);
       info.revert();
+    } finally {
+      movingAppointments.current.delete(appointment.id);
     }
   };
 
@@ -289,28 +294,29 @@ export default function AppointmentCalendar({
           </h2>
 
           <p className="appt-header__description">
-            Arrastra una cita para moverla o haz clic en un espacio libre
-            para crear una nueva.
+            {onNewAppointment
+              ? "Arrastra una cita para moverla o haz clic en un espacio libre para crear una nueva."
+              : "Selecciona una de tus citas para consultar sus detalles."}
           </p>
         </div>
 
-        <button
-          type="button"
-          className="appt-new-btn"
-          onClick={onNewAppointment}
-        >
-          <span aria-hidden="true">+</span>
-          Nueva cita
-        </button>
+        {onNewAppointment && (
+          <button type="button" className="appt-new-btn" onClick={onNewAppointment}>
+            <span aria-hidden="true">+</span>
+            Nueva cita
+          </button>
+        )}
       </header>
-      <div className="appt-stats">
-        {STAT_CARDS.map(([field, modifier, label]) => (
-          <div key={field} className={`appt-stat appt-stat--${modifier}`}>
-            <span className="appt-stat__label">{label}</span>
-            <span className="appt-stat__value">{stats[field]}</span>
-          </div>
-        ))}
-      </div>
+      {stats && (
+        <div className="appt-stats">
+          {STAT_CARDS.map(([field, modifier, label]) => (
+            <div key={field} className={`appt-stat appt-stat--${modifier}`}>
+              <span className="appt-stat__label">{label}</span>
+              <span className="appt-stat__value">{stats[field]}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="appointment-calendar__card">
         <div className="calendar-toolbar">
@@ -383,16 +389,16 @@ export default function AppointmentCalendar({
           datesSet={handleDatesSet}
           eventContent={renderEventContent}
           eventClick={handleEventClick}
-          dateClick={handleDateClick}
-          editable
-          eventDrop={handleMove}
-          eventResize={handleMove}
+          dateClick={onSlotClick ? handleDateClick : undefined}
+          editable={canMove}
+          eventDrop={canMove ? handleMove : undefined}
+          eventResize={canMove ? handleMove : undefined}
           eventTimeFormat={TIME_FORMAT}
           slotHeaderFormat={TIME_FORMAT}
           nowIndicator
           allDaySlot={false}
-          slotMinTime="08:00:00"
-          slotMaxTime="20:00:00"
+          slotMinTime={canMove ? "08:00:00" : "00:00:00"}
+          slotMaxTime={canMove ? "20:00:00" : "24:00:00"}
           snapDuration="00:15:00"
           scrollTime="08:00:00"
           dayMaxEvents={isMobile ? 2 : 4}

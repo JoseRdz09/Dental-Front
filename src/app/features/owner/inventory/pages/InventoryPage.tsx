@@ -36,7 +36,18 @@ import { ClinicSelector } from "../components/ClinicSelector";
 
 import "../css/InventoryPage.css";
 
-const pages: Record<string, ComponentType> = {
+type InventoryPageName =
+  | "Productos"
+  | "Categorías"
+  | "Proveedores"
+  | "Compras"
+  | "Movimientos"
+  | "Consumo"
+  | "Existencias"
+  | "Caducidades"
+  | "Reportes";
+
+const pages: Record<InventoryPageName, ComponentType> = {
   Productos: Products,
   Categorías: Categories,
   Proveedores: Suppliers,
@@ -49,12 +60,12 @@ const pages: Record<string, ComponentType> = {
 };
 
 const sections = [
-  {
-    title: "Catálogo",
+   {
+    title: "Consultas",
     items: [
-      { label: "Productos", icon: Package },
-      { label: "Categorías", icon: Tags },
-      { label: "Proveedores", icon: Truck },
+      { label: "Existencias", icon: Boxes },
+      { label: "Caducidades", icon: CalendarClock },
+      { label: "Reportes", icon: ChartColumnIncreasing },
     ],
   },
   {
@@ -66,16 +77,22 @@ const sections = [
     ],
   },
   {
-    title: "Consultas",
+    title: "Catálogo",
     items: [
-      { label: "Existencias", icon: Boxes },
-      { label: "Caducidades", icon: CalendarClock },
-      { label: "Reportes", icon: ChartColumnIncreasing },
+      { label: "Productos", icon: Package },
+      { label: "Categorías", icon: Tags },
+      { label: "Proveedores", icon: Truck },
     ],
   },
-];
+] satisfies {
+  title: string;
+  items: {
+    label: InventoryPageName;
+    icon: typeof Package;
+  }[];
+}[];
 
-const descriptions: Record<string, string> = {
+const descriptions: Record<InventoryPageName, string> = {
   Productos: "Administra los materiales y productos de tu inventario.",
   Categorías: "Organiza los productos mediante categorías.",
   Proveedores: "Administra la información de tus proveedores.",
@@ -88,7 +105,7 @@ const descriptions: Record<string, string> = {
 };
 
 export default function InventoryPage() {
-  const [page, setPage] = useState("Productos");
+  const [page, setPage] = useState<InventoryPageName>("Existencias");
 
   const Page = pages[page];
 
@@ -118,7 +135,10 @@ export default function InventoryPage() {
       </header>
 
       {/* Navegación */}
-      <section className="inventory__navigation">
+      <nav
+        className="inventory__navigation"
+        aria-label="Secciones de inventario"
+      >
         <div className="inventory__navigation-groups">
           {sections.map((section) => (
             <div
@@ -150,7 +170,7 @@ export default function InventoryPage() {
             </div>
           ))}
         </div>
-      </section>
+      </nav>
 
       {/* Contenido */}
       <main className="inventory__main">
@@ -161,8 +181,8 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        <div className="inventory__page-content">
-          <Page key={page} />
+        <div className="inventory__page-content" key={page}>
+          <Page />
         </div>
       </main>
     </div>

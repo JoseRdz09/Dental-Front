@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import { toCents } from "../../payment/components/AppointmentPaymentFields";
@@ -37,8 +37,12 @@ export function useAppointmentForm({
   onSubmit,
 }: Params) {
   const [values, setValues] = useState(() => normalizeValues(initialValues));
+  const [originalItemIds] = useState(() => initialValues.items.flatMap(
+    (item) => item.id == null ? [] : [item.id],
+  ));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [confirmZero, setConfirmZero] = useState(false);
   // Una sola clave por apertura del modal: los reintentos no duplican el pago.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -102,30 +106,25 @@ export function useAppointmentForm({
     });
 
   const save = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+
     try {
       setSaving(true);
       setError(null);
-      await onSubmit(
-        buildSubmitValues(values, initialValues, isEdit, idempotencyKey),
-      );
+      const submitted = buildSubmitValues(values, initialValues, isEdit, idempotencyKey);
+      await onSubmit(isEdit ? { ...submitted, originalItemIds } : submitted);
     } catch (err: unknown) {
       console.error("Error al guardar la cita:", err);
       setError(getAppointmentError(err));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // TEMPORAL: quitar cuando el modal funcione.
-    console.log("SUBMIT", {
-      status: values.status,
-      total,
-      alreadyPaid,
-      monto: values.payment.amount,
-      locked,
-    });
     if (locked) return;
 
     const validationError = getValidationError(values, {
@@ -144,7 +143,6 @@ export function useAppointmentForm({
       alreadyPaid <= 0 && (amount === "" || toCents(amount) === 0);
 
     if (values.status === PAYABLE_STATUS && noCharge) {
-      console.log("ABRIR CONFIRMACIÓN"); // TEMPORAL
       setConfirmZero(true);
       return;
     }

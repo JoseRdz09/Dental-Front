@@ -1,12 +1,13 @@
 import { useNotificationsController } from '../hooks/useNotifications';
+import LoadingScreen from '../../../../../assets/shared/components/LoadingScreen';
+import LoadingScreenMin from '../../../../../assets/shared/components/LoadingScreenMin';
 import { NotificationList } from './NotificationList';
-import { NotificationError, NotificationSkeleton } from './NotificationStates';
+import { NotificationError } from './NotificationStates';
 import { NotificationToolbar } from './NotificationToolbar';
 import { Pagination } from './Pagination';
 
-// Estilos compartidos (muévelos a una carpeta común si los usa otra página):
-// import '../styles/pending-follow-ups.css';
-// import '../styles/patient-row.css';
+import '../../follow-up/css/PendingFollowUps.css';
+import '../../follow-up/css/PatientRow.css';
 import '../css/Notifications.css';
 
 export function NotificationsView() {
@@ -17,6 +18,7 @@ export function NotificationsView() {
     rows,
     meta,
     loading,
+    isPlaceholderData,
     error,
     changeTab,
     updateFilters,
@@ -52,7 +54,9 @@ export function NotificationsView() {
       {error ? (
         <NotificationError message={error} onRetry={refresh} />
       ) : loading && rows.length === 0 ? (
-        <NotificationSkeleton />
+        <LoadingScreen variant="section" />
+      ) : isPlaceholderData ? (
+        <LoadingScreenMin variant="section" />
       ) : (
         <>
           <NotificationList

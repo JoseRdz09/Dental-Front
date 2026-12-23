@@ -5,8 +5,10 @@ import {
   Check,
   ChevronDown,
   UserPlus,
+  Users,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 import { useClinicTeam } from "../hooks/useClinicTeam";
@@ -51,6 +53,8 @@ export default function ClinicTeam() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const selectedClinic = clinic;
+  const showEmptyTeam =
+    selectedClinic !== null && !teamLoading && !error && members.length === 0;
 
   // Seleccionar integrante para eliminar.
   const handleDelete = (member: ClinicTeamMember) => {
@@ -140,12 +144,32 @@ export default function ClinicTeam() {
     return <LoadingScreen />;
   }
 
-  // No hay clínicas disponibles.
   if (clinics.length === 0) {
+    if (error) {
+      return (
+        <div className="clinic-team__error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => void reload()}>
+            Reintentar
+          </button>
+        </div>
+      );
+    }
+
     return (
-      <div className="clinic-team__state">
-        No tienes clínicas disponibles.
-      </div>
+      <section
+        className="clinic-team__empty-card"
+        aria-labelledby="clinic-team-empty-title"
+      >
+        <div className="clinic-team__empty-icon">
+          <Building2 size={28} strokeWidth={1.75} aria-hidden="true" />
+        </div>
+        <h2 id="clinic-team-empty-title">Aún no tienes clínicas registradas</h2>
+        <p>Registra una clínica para empezar a agregar integrantes a tu equipo.</p>
+        <Link className="clinic-team__add-button" to="/clinics">
+          Ir a Clínicas
+        </Link>
+      </section>
     );
   }
 
@@ -251,32 +275,53 @@ export default function ClinicTeam() {
           )}
         </div>
 
-        {/* Acción independiente: agregar integrante */}
-        <div className="clinic-team__add-action">
+        {!showEmptyTeam && (
+          <div className="clinic-team__add-action">
+            <button
+              type="button"
+              className="clinic-team__add-button"
+              onClick={() => setIsCreateModalOpen(true)}
+              disabled={clinicId === null}
+            >
+              <UserPlus size={18} aria-hidden="true" />
+              <span>Agregar integrante</span>
+            </button>
+          </div>
+        )}
+
+      </div>
+
+      {showEmptyTeam ? (
+        <section
+          className="clinic-team__empty-card"
+          aria-labelledby="clinic-team-empty-title"
+        >
+          <div className="clinic-team__empty-icon">
+            <Users size={28} strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <h2 id="clinic-team-empty-title">Esta clínica aún no tiene integrantes</h2>
+          <p>Agrega a la primera persona y asígnale un rol en el equipo clínico.</p>
           <button
             type="button"
             className="clinic-team__add-button"
             onClick={() => setIsCreateModalOpen(true)}
-            disabled={clinicId === null}
           >
-            <UserPlus size={18} />
-            <span>Agregar integrante</span>
+            <UserPlus size={18} aria-hidden="true" />
+            Agregar primer integrante
           </button>
-        </div>
-
-      </div>
-
-      {/* Tabla del equipo clínico */}
-      <ClinicTeamTable
-        members={members}
-        total={total}
-        loading={teamLoading}
-        error={error}
-        clinicId={clinicId}
-        onReload={() => void reload()}
-        onEdit={setEditingMember}
-        onDelete={handleDelete}
-      />
+        </section>
+      ) : (
+        <ClinicTeamTable
+          members={members}
+          total={total}
+          loading={teamLoading}
+          error={error}
+          clinicId={clinicId}
+          onReload={() => void reload()}
+          onEdit={setEditingMember}
+          onDelete={handleDelete}
+        />
+      )}
 
       {/* Modal para editar un integrante */}
       {editingMember && clinicId !== null && (
@@ -286,7 +331,6 @@ export default function ClinicTeam() {
           onClose={() => setEditingMember(null)}
           onSaved={() => {
             setEditingMember(null);
-            void reload();
           }}
         />
       )}
@@ -314,7 +358,6 @@ export default function ClinicTeam() {
           }
           onCreated={() => {
             setIsCreateModalOpen(false);
-            void reload();
           }}
         />
       )}

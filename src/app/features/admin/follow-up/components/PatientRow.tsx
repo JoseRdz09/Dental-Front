@@ -21,6 +21,8 @@ interface PatientRowProps {
   onFollowUp: (patient: PendingPatient) => void;
   onWhatsApp: (patient: PendingPatient, templateId?: number) => void;
   templates: WhatsAppTemplate[];
+  templatesLoading: boolean;
+  whatsappEnabled: boolean;
   whatsappLoading?: boolean;
   clinicName: string;
 }
@@ -38,6 +40,8 @@ export default function PatientRow({
   onFollowUp,
   onWhatsApp,
   templates,
+  templatesLoading,
+  whatsappEnabled,
   whatsappLoading = false,
   clinicName,
 }: PatientRowProps) {
@@ -142,14 +146,14 @@ export default function PatientRow({
       
       {/* ACCIONES */}
       <div className="sg-actions">
-        <button
+        {whatsappEnabled && <button
           type="button"
           className="sg-btn sg-btn-whatsapp"
-          disabled={!canWhatsApp || whatsappLoading || templates.length === 0}
+          disabled={!canWhatsApp || whatsappLoading || (!templatesLoading && templates.length === 0)}
           onClick={() => setShowWhatsAppModal(true)}
           title={
             whatsappTitle ||
-            (templates.length === 0
+            (!templatesLoading && templates.length === 0
               ? 'No hay plantillas disponibles'
               : 'Seleccionar mensaje de WhatsApp')
           }
@@ -163,7 +167,7 @@ export default function PatientRow({
           </svg>
 
           <span>WhatsApp</span>
-        </button>
+        </button>}
 
         <button
           type="button"
@@ -190,10 +194,11 @@ export default function PatientRow({
       </div>
 
       {/* WHATSAPP MODAL */}
-      {showWhatsAppModal && (
+      {whatsappEnabled && showWhatsAppModal && (
         <WhatsAppTemplateModal
           patient={p}
           templates={templates}
+          templatesLoading={templatesLoading}
           clinicName={clinicName}
           loading={whatsappLoading}
           onClose={() => setShowWhatsAppModal(false)}

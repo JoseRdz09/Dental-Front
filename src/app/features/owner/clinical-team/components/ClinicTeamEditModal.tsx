@@ -12,6 +12,7 @@ import {
   Check,
 } from "lucide-react";
 
+import { useReloadClinicTeam } from "../hooks/useClinicTeam";
 import { updateClinicTeamMember } from "../services/clinicTeamServices";
 
 import { CLINIC_TEAM_ROLES } from "../types/clinicTeam";
@@ -36,6 +37,7 @@ export default function ClinicTeamEditModal({
   onClose,
   onSaved,
 }: ClinicTeamEditModalProps) {
+  const reloadClinicTeam = useReloadClinicTeam();
   const [name, setName] = useState(member.name);
   const [email, setEmail] = useState(member.email);
   const [role, setRole] = useState<ClinicTeamRole>(member.role);
@@ -58,9 +60,8 @@ export default function ClinicTeamEditModal({
 
   const showingTemporaryPassword = Boolean(temporaryPassword);
 
-  // Solo se permite generar contraseña para una recepcionista
-  // que ya tiene ese rol.
-  const canGeneratePassword = role === "clinic_admin";
+  const canGeneratePassword =
+    role === member.role && (role === "clinic_admin" || role === "dentist");
 
   const isDentist = role === "dentist";
 
@@ -129,6 +130,7 @@ export default function ClinicTeamEditModal({
         },
       );
 
+      void reloadClinicTeam();
       setSuccessMessage(
         data.message || "Integrante actualizado correctamente.",
       );
@@ -179,10 +181,7 @@ export default function ClinicTeamEditModal({
 
     setRole(selectedRole);
 
-    if (
-      selectedRole !== "clinic_admin" ||
-      member.role !== "clinic_admin"
-    ) {
+    if (selectedRole !== member.role) {
       setGeneratePassword(false);
     }
   }
@@ -401,8 +400,7 @@ export default function ClinicTeamEditModal({
                   Generar contraseña temporal
 
                   <small>
-                    La recepcionista deberá cambiarla en su siguiente
-                    inicio de sesión.
+                    El integrante puede cambiarla desde la configuración de su cuenta.
                   </small>
                 </span>
               </label>

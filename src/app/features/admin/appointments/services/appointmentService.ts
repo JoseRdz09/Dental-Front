@@ -4,6 +4,7 @@ import type {
   Appointment,
   AppointmentItem,
   AppointmentItemType,
+  AppointmentRange,
   AppointmentStatus,
 } from "../types/appointment";
 
@@ -293,6 +294,20 @@ export async function getAppointments(
   return response.data.data.map(mapAppointmentDetail);
 }
 
+export async function getDoctorAppointments(
+  clinicId: number,
+  start: string,
+  end: string,
+  { signal }: RequestOptions = {},
+): Promise<CalendarAppointment[]> {
+  const { data } = await api.get<ApiEnvelope<ApiAppointment[]>>(
+    "/api/doctor/appointments",
+    { params: { clinic_id: clinicId, start, end }, signal, timeout: 10_000 },
+  );
+
+  return data.data.map(mapAppointment);
+}
+
 export async function getAppointmentDetail(
   appointmentId: string,
   { signal }: RequestOptions = {},
@@ -326,7 +341,11 @@ export async function createAppointment(
  */
 export async function updateAppointment(
   id: string,
-  payload: AppointmentPayload,
+  payload: AppointmentPayload & {
+    items?: AppointmentItemPayload[];
+    remove_item_ids?: number[];
+    expected_item_ids?: number[];
+  },
 ): Promise<AppointmentDetail> {
   const response = await api.put<ApiEnvelope<ApiAppointment>>(
     `/api/appointments/${id}`,
@@ -334,6 +353,19 @@ export async function updateAppointment(
   );
 
   return mapAppointmentDetail(response.data.data);
+}
+
+export async function rescheduleAppointment(
+  id: string,
+  clinicId: number,
+  range: AppointmentRange,
+): Promise<AppointmentDetail> {
+  const { data } = await api.patch<ApiEnvelope<ApiAppointment>>(
+    `/api/appointments/${id}`,
+    { clinic_id: clinicId, start_at: range.start, end_at: range.end },
+  );
+
+  return mapAppointmentDetail(data.data);
 }
 
 /* ==========================================
@@ -424,7 +456,7 @@ function toIsoDateTime(date: string, time: string): string {
   return new Date(`${date}T${time}`).toISOString();
 }
 
-function mapFormItemToPayload(
+export function mapFormItemToPayload(
   item: AppointmentFormItem,
 ): AppointmentItemPayload {
   if (item.type === "treatment") {

@@ -16,7 +16,7 @@ export default function PatientRecord({
 
   return createPortal(
     <div
-      className="exp-overlay"
+      className="exp-overlay admin-theme"
       role="dialog"
       aria-modal="true"
       aria-label="Expediente clínico"

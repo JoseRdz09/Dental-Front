@@ -4,16 +4,9 @@
 ========================================= */
 
 .sg {
-  --sg-primary: #2563eb;
-  --sg-primary-dark: #1d4ed8;
-  --sg-muted: #64748b;
-  --sg-border: #e8edf4;
-  --sg-surface: #ffffff;
-  --sg-text: #172033;
-
   width: 100%;
   min-width: 0;
-  color: var(--sg-text);
+  color: var(--admin-navy);
   font-family: inherit;
 }
 
@@ -36,7 +29,7 @@
 .sg-eyebrow {
   display: inline-block;
   margin-bottom: 9px;
-  color: var(--sg-primary);
+  color: var(--admin-blue);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.3px;
@@ -44,7 +37,7 @@
 
 .sg-head h1 {
   margin: 0;
-  color: #172554;
+  color: var(--admin-navy);
   font-size: clamp(23px, 3vw, 30px);
   font-weight: 750;
   letter-spacing: -0.9px;
@@ -54,7 +47,7 @@
 .sg-head p {
   max-width: 600px;
   margin: 9px 0 0;
-  color: var(--sg-muted);
+  color: var(--admin-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -66,6 +59,71 @@
 .sg-content {
   width: 100%;
   min-width: 0;
+  container: follow-up / inline-size;
+}
+
+.sg .sg-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.sg .sg-actions .sg-btn {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sg .sg-followup-status {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+@container follow-up (max-width: 1020px) {
+  .sg .sg-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sg .sg-actions {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+    border-top: 1px solid var(--admin-border);
+  }
+}
+
+@container follow-up (max-width: 640px) {
+  .sg .sg-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    padding: 16px;
+  }
+
+  .sg .sg-patient,
+  .sg .sg-followup {
+    grid-column: 1 / -1;
+  }
+
+  .sg .sg-treatment {
+    grid-column: auto;
+  }
+
+  .sg .sg-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+    justify-content: stretch;
+  }
+
+  .sg .sg-actions .sg-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+}
+
+@container follow-up (max-width: 300px) {
+  .sg .sg-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* =========================================

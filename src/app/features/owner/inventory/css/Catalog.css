@@ -6,45 +6,44 @@
 .catalog {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+
   width: 100%;
   min-width: 0;
-  color: #172554;
+
+  color: var(--owner-primary);
   font-family: inherit;
 }
 
 /* ========================================
-   FORMULARIO
+   TOOLBAR
 ======================================== */
 
-.catalog__form {
-  background: #ffffff;
-  border: 1px solid #e5edf5;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 3px 12px rgba(18, 54, 83, 0.045);
-}
-
-.catalog__form-header {
+.catalog__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 22px;
+
+  width: 100%;
+  min-width: 0;
 }
 
-.catalog__form-title {
+.catalog__toolbar-title {
   margin: 0;
-  color: #123653;
+
+  color: var(--owner-primary);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: -0.4px;
 }
 
-.catalog__form-description {
+.catalog__toolbar-description {
   margin: 5px 0 0;
-  color: #718096;
+
+  color: var(--owner-muted);
   font-size: 13px;
+  line-height: 1.5;
 }
 
 /* ========================================
@@ -54,6 +53,7 @@
 .catalog button {
   font-family: inherit;
   cursor: pointer;
+
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -62,58 +62,105 @@
     transform 0.2s ease;
 }
 
-.catalog__cancel {
+/* Agregar */
+
+.catalog__add {
+  min-height: 41px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 9px 14px;
-  border: 1px solid #dce7f0;
+  gap: 8px;
+
+  padding: 0 16px;
+
+  border: 1px solid var(--owner-primary);
   border-radius: 9px;
-  background: #ffffff;
-  color: #52677c;
+
+  background: var(--owner-primary);
+  color: var(--owner-surface);
+
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
+
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--owner-primary) 12%, transparent);
 }
 
-.catalog__cancel:hover {
-  background: #f1f6fa;
-  border-color: #b9cddd;
-  color: #123653;
+.catalog__add:hover {
+  background: var(--owner-primary-hover);
+  border-color: var(--owner-primary-hover);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--owner-primary) 15%, transparent);
 }
+
+.catalog__add:active {
+  transform: scale(0.97);
+}
+
+/* ========================================
+   TABLA
+======================================== */
+
+.catalog__table {
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  background: var(--owner-surface);
+
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--owner-primary) 4%, transparent);
+}
+
+/* ========================================
+   ACCIONES
+======================================== */
 
 .catalog__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .catalog__action {
+  width: 34px;
+  height: 34px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 7px 11px;
+
+  padding: 0;
+
   border: 1px solid transparent;
   border-radius: 8px;
+
   background: transparent;
+
   font-size: 12px;
   font-weight: 650;
 }
 
 .catalog__action--edit {
-  color: #1769AA;
-  background: #edf6fc;
+  color: var(--owner-primary);
+  background: var(--owner-surface-tinted);
+  border-color: var(--owner-border);
 }
 
 .catalog__action--edit:hover {
-  background: #dceefa;
-  border-color: #c4e1f4;
+  background: var(--owner-accent);
+  border-color: var(--owner-selection);
 }
 
 .catalog__action--delete {
-  color: #d34b55;
+  color: #b91c1c;
   background: #fff1f1;
+  border-color: #f9dddd;
 }
 
 .catalog__action--delete:hover {
@@ -127,36 +174,6 @@
 }
 
 /* ========================================
-   TABLA
-======================================== */
-
-.catalog__table {
-  background: #ffffff;
-  border: 1px solid #e5edf5;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 3px 12px rgba(18, 54, 83, 0.045);
-}
-
-.catalog__table-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid #eaf0f5;
-}
-
-.catalog__table-title {
-  margin: 0;
-  color: #123653;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.catalog__table-description {
-  margin: 5px 0 0;
-  color: #8593a3;
-  font-size: 12px;
-}
-
-/* ========================================
    ESTADOS
 ======================================== */
 
@@ -164,12 +181,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
   min-height: 180px;
   padding: 24px;
-  border: 1px solid #e5edf5;
+
+  border: 1px solid var(--owner-border);
   border-radius: 14px;
-  background: #ffffff;
-  color: #718096;
+
+  background: var(--owner-surface);
+  color: var(--owner-muted);
+
   font-size: 14px;
   text-align: center;
 }
@@ -181,9 +202,19 @@
 }
 
 .catalog__status--info {
-  color: #1769AA;
-  background: #f2f8fd;
-  border-color: #d8eaf7;
+  color: var(--owner-primary);
+  background: var(--owner-surface-tinted);
+  border-color: var(--owner-border);
+}
+
+/* ========================================
+   FOCUS ACCESSIBILITY
+======================================== */
+
+.catalog__add:focus-visible,
+.catalog__action:focus-visible {
+  outline: 2px solid var(--owner-metric-text);
+  outline-offset: 3px;
 }
 
 /* ========================================
@@ -195,35 +226,24 @@
     gap: 16px;
   }
 
-  .catalog__form {
-    padding: 18px;
-    border-radius: 13px;
-  }
-
-  .catalog__form-header {
-    align-items: flex-start;
-  }
-
   .catalog__table {
-    border-radius: 13px;
-  }
-
-  .catalog__table-header {
-    padding: 17px 18px;
-  }
-
-  .catalog__actions {
-    flex-wrap: wrap;
+    border-radius: 12px;
   }
 }
 
 @media (max-width: 480px) {
-  .catalog__form {
-    padding: 15px;
+  .catalog__toolbar-title {
+    font-size: 17px;
   }
 
-  .catalog__form-title {
-    font-size: 17px;
+  .catalog__toolbar-description {
+    font-size: 12px;
+  }
+
+  .catalog__add {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 12px;
   }
 
   .catalog__actions {
@@ -231,7 +251,17 @@
   }
 
   .catalog__action {
-    padding: 7px 8px;
-    font-size: 11px;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog button {
+    transition: none;
   }
 }

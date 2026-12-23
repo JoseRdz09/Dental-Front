@@ -4,8 +4,8 @@
   padding: 0;
   border: none;
   border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  background: var(--owner-surface);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--owner-primary) 22%, transparent);
   font-family: "Manrope", sans-serif;
 }
 
@@ -14,7 +14,7 @@
 }
 
 .fin-modal::backdrop {
-  background: rgba(15, 23, 42, 0.45);
+  background: color-mix(in srgb, var(--owner-primary) 45%, transparent);
   backdrop-filter: blur(3px);
 }
 
@@ -36,14 +36,14 @@
 
 .fin-modal__title {
   margin: 0;
-  color: #172554;
+  color: var(--owner-primary);
   font-size: 17px;
   font-weight: 800;
 }
 
 .fin-modal__text {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--owner-muted);
   font-size: 13px;
 }
 
@@ -53,17 +53,17 @@
   gap: 16px;
   margin-top: 18px;
   padding: 13px 14px;
-  border: 1px solid #e8edf4;
+  border: 1px solid var(--owner-border);
   border-radius: 10px;
-  background: #f8fafc;
-  color: #334155;
+  background: var(--owner-surface-tinted);
+  color: var(--owner-primary);
   font-size: 13px;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 .fin-modal__detail strong {
-  color: #172554;
+  color: var(--owner-primary);
   white-space: nowrap;
 }
 
@@ -83,10 +83,10 @@
 .fin-modal__btn {
   flex: 1;
   height: 42px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--owner-border);
   border-radius: 9px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -94,11 +94,11 @@
 }
 
 .fin-modal__btn:hover {
-  background: #f8fafc;
+  background: var(--owner-surface-tinted);
 }
 
 .fin-modal__btn:focus-visible {
-  outline: 3px solid rgba(59, 130, 246, 0.45);
+  outline: 2px solid var(--owner-metric-text);
   outline-offset: 2px;
 }
 
@@ -106,7 +106,7 @@
 .fin-modal__btn--danger:hover {
   border-color: #dc2626;
   background: #dc2626;
-  color: #ffffff;
+  color: var(--owner-surface);
 }
 
 .fin-modal__btn--danger:hover {

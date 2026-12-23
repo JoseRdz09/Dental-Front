@@ -167,10 +167,7 @@ export default function PaymentsPage() {
 
       <header className="pay-page__header">
         <div className="pay-page__heading">
-          <h1 className="pay-page__title">
-            <span className="pay-page__title-primary">Pagos</span>{" "}
-            <span className="pay-page__title-accent">y adeudos</span>
-          </h1>
+          <h1 className="pay-page__title">Pagos y adeudos</h1>
 
           <p className="pay-page__description">
             Pacientes con adeudo en citas completadas.
@@ -178,7 +175,7 @@ export default function PaymentsPage() {
         </div>
 
         {clinics.length > 1 && (
-          <label className="pay-page__clinic-field">
+          <label className="pay-field">
             <span>Clínica</span>
 
             <select
@@ -371,7 +368,7 @@ export default function PaymentsPage() {
                             })
                           }
                         >
-                          <CircleDollarSign />
+                          <CircleDollarSign aria-hidden="true" />
                           Cobrar
                         </button>
                       </div>

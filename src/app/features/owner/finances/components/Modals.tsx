@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
-import { financeApi } from "../Services/financeApi";
-import type { Category, Clinic, ExpenseItem, FormValues } from "../types/financeTypes";
+import { Power, PowerOff } from "lucide-react";
+import type { Clinic } from "../../../../../types/auth";
+import { useFinanceCategoryMutations } from "../hooks/useFinanceMutations";
+import { useFinanceCategories } from "../hooks/useFinanceQueries";
+import type { Category, ExpenseItem, FormValues } from "../types/financeTypes";
 import { emptyForm, errorMessage, fromExpense, METHODS } from "../utils/financeUtils";
 import "../css/Modals.css";
 
@@ -14,7 +17,7 @@ function Modal({
 }: {
   title: string;
   onClose: () => void;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "categories";
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -37,20 +40,40 @@ function Modal({
   );
 }
 
+function CategoryLoadStatus({ query }: { query: ReturnType<typeof useFinanceCategories> }) {
+  if (query.isPending) return <p role="status">Cargando categorías…</p>;
+  if (!query.isError) return null;
+
+  return (
+    <div className="fin-alert" role="alert">
+      <p>No se pudieron cargar las categorías.</p>
+      <button
+        type="button"
+        className="fin-btn fin-btn--ghost"
+        disabled={query.isFetching}
+        onClick={() => void query.refetch()}
+      >
+        Reintentar
+      </button>
+    </div>
+  );
+}
+
 /* ------------------------- Formulario de gasto ------------------------- */
 type ExpenseModalProps = {
-  categories: Category[];
   clinics: Clinic[];
   initial: ExpenseItem | null;
+  saveExpense: (input: { id: number | null; body: Record<string, unknown> }) => Promise<unknown>;
+  saving: boolean;
   onClose: () => void;
-  onSaved: () => void;
 };
 
 type Field = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
 
-export function ExpenseFormModal({ categories, clinics, initial, onClose, onSaved }: ExpenseModalProps) {
+export function ExpenseFormModal({ clinics, initial, saveExpense, saving, onClose }: ExpenseModalProps) {
+  const categoriesQuery = useFinanceCategories();
+  const categories = categoriesQuery.data?.filter((category) => category.is_active) ?? [];
   const [f, setF] = useState<FormValues>(initial ? fromExpense(initial) : emptyForm());
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -70,19 +93,20 @@ export function ExpenseFormModal({ categories, clinics, initial, onClose, onSave
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setSaving(true);
+    if (saving || categories.length === 0) return;
     setError(null);
     try {
-      await financeApi.saveExpense(initial?.id ?? null, {
-        ...f,
-        clinic_id: f.clinic_id || null,
-        due_date: f.due_date || null,
+      await saveExpense({
+        id: initial?.id ?? null,
+        body: {
+          ...f,
+          clinic_id: f.clinic_id || null,
+          due_date: f.due_date || null,
+        },
       });
-      onSaved();
+      onClose();
     } catch (err: unknown) {
       setError(errorMessage(err, "No se pudo guardar el gasto."));
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -99,9 +123,9 @@ export function ExpenseFormModal({ categories, clinics, initial, onClose, onSave
         </label>
         <label className="fin-label">
           <span>Categoría</span>
-          <select required className="fin-input" {...bind("expense_category_id")}>
+          <select required disabled={categories.length === 0} className="fin-input" {...bind("expense_category_id")}>
             <option value="">Selecciona</option>
-            {categories.filter((c) => c.is_active).map((c) => (
+            {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
@@ -159,11 +183,17 @@ export function ExpenseFormModal({ categories, clinics, initial, onClose, onSave
           <textarea rows={2} className="fin-input" {...bind("notes")} />
         </label>
 
+        {(categoriesQuery.isPending || categoriesQuery.isError || categories.length === 0) && (
+          <div className="fin-form__full">
+            <CategoryLoadStatus query={categoriesQuery} />
+            {categoriesQuery.isSuccess && <p>No hay categorías activas.</p>}
+          </div>
+        )}
         {error && <p className="fin-alert fin-form__full">{error}</p>}
 
         <div className="fin-modal__footer fin-form__full">
           <button type="button" className="fin-btn fin-btn--ghost" onClick={onClose}>Cancelar</button>
-          <button className="fin-btn fin-btn--primary" disabled={saving}>
+          <button className="fin-btn fin-btn--primary" disabled={saving || categories.length === 0}>
             {saving ? "Guardando…" : "Guardar gasto"}
           </button>
         </div>
@@ -173,13 +203,9 @@ export function ExpenseFormModal({ categories, clinics, initial, onClose, onSave
 }
 
 /* ------------------------- Gestor de categorías ------------------------- */
-type CategoryModalProps = {
-  categories: Category[];
-  onClose: () => void;
-  onChanged: () => void | Promise<void>;
-};
-
-export function CategoryManagerModal({ categories, onClose, onChanged }: CategoryModalProps) {
+export function CategoryManagerModal({ onClose }: { onClose: () => void }) {
+  const categoriesQuery = useFinanceCategories();
+  const { createCategory, toggleCategory } = useFinanceCategoryMutations();
   const [name, setName] = useState("");
   const [type, setType] = useState<"fixed" | "variable">("variable");
   const [color, setColor] = useState("#0d9488");
@@ -189,39 +215,64 @@ export function CategoryManagerModal({ categories, onClose, onChanged }: Categor
     e.preventDefault();
     setError(null);
     try {
-      await financeApi.createCategory({ name, type, color });
+      await createCategory.mutateAsync({ name, type, color });
       setName("");
-      await onChanged();
     } catch (err: unknown) {
       setError(errorMessage(err, "No se pudo crear la categoría."));
     }
   };
 
   const toggle = async (c: Category) => {
-    await financeApi.toggleCategory(c);
-    await onChanged();
+    setError(null);
+    try {
+      await toggleCategory.mutateAsync(c);
+    } catch (err: unknown) {
+      setError(errorMessage(err, "No se pudo actualizar la categoría."));
+    }
   };
 
   return (
-    <Modal title="Categorías de gasto" onClose={onClose}>
-      <ul className="fin-catlist">
-        {categories.map((c) => (
-          <li key={c.id} className="fin-catlist__row">
-            <span className="fin-cats__name">
-              <i className="fin-dot" style={{ background: c.color }} />
-              <span className={c.is_active ? "" : "is-off"}>{c.name}</span>
-              <small className="fin-catlist__type">{c.type === "fixed" ? "fijo" : "variable"}</small>
-            </span>
-            <button type="button" className="fin-link fin-link--accent" onClick={() => toggle(c)}>
-              {c.is_active ? "Desactivar" : "Activar"}
-            </button>
-          </li>
-        ))}
-      </ul>
+    <Modal title="Categorías de gasto" onClose={onClose} size="categories">
+      <CategoryLoadStatus query={categoriesQuery} />
+      {categoriesQuery.isSuccess && categoriesQuery.data.length === 0 && (
+        <p className="fin-empty">Aún no hay categorías registradas.</p>
+      )}
+      {!!categoriesQuery.data?.length && (
+        <ul className="fin-catlist">
+          {categoriesQuery.data.map((category) => {
+            const action = category.is_active ? "Desactivar" : "Activar";
+            const ActionIcon = category.is_active ? PowerOff : Power;
+            const isUpdating = toggleCategory.isPending && toggleCategory.variables.id === category.id;
+
+            return (
+              <li key={category.id} className="fin-catlist__row">
+                <span className="fin-cats__name">
+                  <i className="fin-dot" style={{ background: category.color }} aria-hidden="true" />
+                  <span className={category.is_active ? "" : "is-off"}>{category.name}</span>
+                  <small className="fin-catlist__type">{category.type === "fixed" ? "fijo" : "variable"}</small>
+                </span>
+                <button
+                  type="button"
+                  className="fin-btn fin-catlist__action"
+                  data-deactivate={category.is_active}
+                  aria-label={`${action} ${category.name}`}
+                  aria-busy={isUpdating}
+                  disabled={toggleCategory.isPending}
+                  onClick={() => toggle(category)}
+                >
+                  <ActionIcon size={14} aria-hidden="true" />
+                  {isUpdating ? "Guardando…" : action}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <form onSubmit={add} className="fin-catadd">
         <input
           required
+          aria-label="Nombre"
           className="fin-input fin-catadd__name"
           placeholder="Nueva categoría"
           value={name}
@@ -243,10 +294,16 @@ export function CategoryManagerModal({ categories, onClose, onChanged }: Categor
           onChange={(e) => setColor(e.target.value)}
           aria-label="Color"
         />
-        <button className="fin-btn fin-btn--primary">Agregar</button>
+        <button
+          type="submit"
+          className="fin-btn fin-btn--primary"
+          disabled={!categoriesQuery.data || createCategory.isPending}
+        >
+          {createCategory.isPending ? "Agregando…" : "Agregar"}
+        </button>
       </form>
 
-      {error && <p className="fin-alert">{error}</p>}
+      {error && <p className="fin-alert" role="alert">{error}</p>}
 
       <div className="fin-modal__footer">
         <button type="button" className="fin-btn fin-btn--ghost" onClick={onClose}>Cerrar</button>

@@ -1,10 +1,12 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Building2, ChevronDown, Check } from "lucide-react";
+import { Plus, Building2, ChevronDown, Check, Stethoscope } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import Treatments from "../components/Treatment";
 import CreateTreatmentModal from "../components/CreateTreatmentModal";
 import { useClinicTeam } from "../../clinical-team/hooks/useClinicTeam";
+import { useTreatments } from "../hooks/useTreatments";
 
 import "../css/TreatmentsPage.css";
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
@@ -15,7 +17,15 @@ export default function TreatmentsPage() {
     clinicId,
     setClinicId,
     clinicsLoading,
+    error: clinicsError,
+    reload: reloadClinics,
   } = useClinicTeam();
+  const treatmentList = useTreatments(clinicId ?? 0);
+  const showEmptyCatalog =
+    clinicId !== null &&
+    !treatmentList.loading &&
+    !treatmentList.error &&
+    treatmentList.treatments.length === 0;
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isClinicMenuOpen, setIsClinicMenuOpen] = useState(false);
@@ -60,40 +70,62 @@ export default function TreatmentsPage() {
     setIsClinicMenuOpen(false);
   };
 
-  if (clinicsLoading) {
-    return (
-      <div className="treatments-page">
-        <div className="treatments-page__state">
-          < LoadingScreen />
-        </div>
-      </div>
-    );
-  }
+  const header = (
+    <div className="treatments__header">
+      <div className="treatments__heading">
+        <h1 className="treatments__title">
+          <span className="treatments__title-primary">Trata</span>
+          <span className="treatments__title-accent">mientos</span>
+        </h1>
 
-  if (!clinics.length) {
+        <p className="treatments__description">
+          Gestiona los tratamientos y precios de tu clínica.
+        </p>
+      </div>
+    </div>
+  );
+
+  if (clinicsLoading || clinics.length === 0) {
     return (
       <div className="treatments-page">
-        <div className="treatments-page__state treatments-page__state--empty">
-          <p>No hay clínicas disponibles.</p>
-        </div>
+        {header}
+        {clinicsLoading ? (
+          <div className="treatments-page__state">
+            <LoadingScreen variant="section" />
+          </div>
+        ) : clinicsError ? (
+          <div className="treatments-error" role="alert">
+            <p>{clinicsError}</p>
+            <button
+              type="button"
+              className="treatments-page__add-button"
+              onClick={() => void reloadClinics()}
+            >
+              Reintentar
+            </button>
+          </div>
+        ) : (
+          <section
+            className="treatments__empty"
+            aria-labelledby="treatments-empty-title"
+          >
+            <div className="treatments__empty-icon">
+              <Building2 size={28} strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <h2 id="treatments-empty-title">Aún no tienes clínicas registradas</h2>
+            <p>Registra una clínica para empezar a configurar sus tratamientos y precios.</p>
+            <Link className="treatments-page__add-button" to="/clinics">
+              Ir a Clínicas
+            </Link>
+          </section>
+        )}
       </div>
     );
   }
 
   return (
     <div className="treatments-page">
-      <div className="treatments__header">
-        <div className="treatments__heading">
-          <h1 className="treatments__title">
-            <span className="treatments__title-primary">Trata</span>
-            <span className="treatments__title-accent">mientos</span>
-          </h1>
-
-          <p className="treatments__description">
-            Gestiona los tratamientos y precios de tu clínica.
-          </p>
-        </div>
-      </div>
+      {header}
       
       <div className="treatments-page__toolbar">
 
@@ -198,7 +230,7 @@ export default function TreatmentsPage() {
           </div>
         </div>
 
-        {clinicId && (
+        {clinicId && !showEmptyCatalog && (
           <button
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
@@ -210,9 +242,28 @@ export default function TreatmentsPage() {
         )}
       </div>
 
-      {clinicId && (
+      {showEmptyCatalog ? (
+        <section
+          className="treatments__empty"
+          aria-labelledby="treatments-empty-title"
+        >
+          <div className="treatments__empty-icon">
+            <Stethoscope size={28} strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <h2 id="treatments-empty-title">Esta clínica aún no tiene tratamientos</h2>
+          <p>Agrega el primer tratamiento y define su duración y precio.</p>
+          <button
+            type="button"
+            className="treatments-page__add-button"
+            onClick={() => setIsCreateModalOpen(true)}
+          >
+            <Plus size={18} aria-hidden="true" />
+            Agregar primer tratamiento
+          </button>
+        </section>
+      ) : clinicId && (
         <div className="treatments-page__content">
-          <Treatments clinicId={clinicId} />
+          <Treatments treatmentList={treatmentList} />
         </div>
       )}
 

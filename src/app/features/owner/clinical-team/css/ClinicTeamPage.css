@@ -1,3 +1,21 @@
+.clinic-team-page {
+  color: var(--owner-primary);
+  accent-color: var(--owner-primary);
+}
+
+.clinic-team-page :where(a, button, input, select):focus-visible {
+  outline: 2px solid var(--owner-metric-text);
+  outline-offset: 2px;
+}
+
+.clinic-team-page .loading-screen {
+  background: var(--owner-surface);
+}
+
+.clinic-team-page .loading-screen__text {
+  color: var(--owner-muted);
+}
+
 /* =========================================
    CLINIC TEAM HEADER
 ========================================= */
@@ -23,16 +41,16 @@
 }
 
 .clinic-team__title-primary {
-  color: #172554;
+  color: var(--owner-primary);
 }
 
 .clinic-team__title-accent {
-  color: #2563eb;
+  color: var(--owner-metric-text);
 }
 
 .clinic-team__description {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--owner-muted);
   font-size: 14px;
   line-height: 1.5;
 }

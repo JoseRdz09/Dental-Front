@@ -19,7 +19,7 @@ export function useFollowUps(
 ) {
   const [page, setPage] = useState(1);
 
-  const { activeClinic } = useAuth();
+  const { activeClinic, loading: authLoading } = useAuth();
   const clinicId = activeClinic?.id;
 
   // Al cambiar de clínica se vuelve a la primera página.
@@ -54,8 +54,9 @@ export function useFollowUps(
     items: pendingQuery.data?.items ?? [],
     total,
 
-    loading: pendingQuery.isPending,
+    loading: authLoading || pendingQuery.isLoading,
     fetching: pendingQuery.isFetching,
+    isPlaceholderData: pendingQuery.isPlaceholderData,
 
     error: pendingQuery.error
       ? getErrorMessage(pendingQuery.error)

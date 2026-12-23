@@ -33,7 +33,7 @@ export default function PatientSection({
   onChange,
   onCollectDebt,
 }: Props) {
-  const picker = usePatientPicker(clinicId, initialPatientName, patientLocked);
+  const picker = usePatientPicker(initialPatientName, patientLocked);
 
   return (
     <section className="appt-section">

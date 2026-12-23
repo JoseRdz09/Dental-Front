@@ -1,0 +1,487 @@
+/* =====================================================
+   FORMULARIO DE RECETA
+===================================================== */
+
+.rx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  padding: 26px;
+  color: var(--admin-navy);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--admin-navy) 5%, transparent);
+  font-family: "Inter", sans-serif;
+}
+
+.rx-form,
+.rx-form *,
+.rx-form *::before,
+.rx-form *::after {
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   TÍTULOS Y SECCIONES
+===================================================== */
+
+.rx-form > h1 {
+  position: relative;
+  margin: 0 0 5px;
+  padding-bottom: 17px;
+  color: var(--admin-navy);
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+}
+
+.rx-form > h1::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 48px;
+  height: 3px;
+  background: var(--admin-sky);
+  border-radius: 3px;
+}
+
+.rx-form h2 {
+  margin: 8px 0 0;
+  padding-bottom: 10px;
+  color: var(--admin-navy);
+  border-bottom: 1px solid var(--admin-border);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.15px;
+}
+
+.rx-form h2:first-child {
+  margin-top: 0;
+}
+
+.rx-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.rx-form fieldset:disabled {
+  opacity: 0.65;
+}
+
+/* =====================================================
+   CAMPOS
+===================================================== */
+
+.rx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.rx-field > span {
+  color: var(--admin-navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rx-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border: 1px solid var(--admin-border);
+  border-radius: 7px;
+  outline: 2px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.rx-field textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.rx-field :is(input, textarea)::placeholder {
+  color: var(--admin-muted);
+}
+
+.rx-field :is(input, select, textarea):focus {
+  border-color: var(--admin-blue);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
+}
+
+.rx-field :is(input, select, textarea):disabled {
+  color: var(--admin-muted);
+  background: var(--admin-border);
+  cursor: not-allowed;
+}
+
+.rx-field input[readonly] {
+  color: var(--admin-muted);
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+  cursor: default;
+}
+
+/* =====================================================
+   MEDICAMENTOS
+===================================================== */
+
+.rx-medications-section,
+.rx-form .rx-medications-list,
+.rx-medication-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.rx-medications-section {
+  gap: 14px;
+}
+
+.rx-medications-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.rx-medications-heading h2 {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.rx-medications-heading p {
+  margin: 5px 0 0;
+  color: var(--admin-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.rx-medications-count {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  color: var(--admin-navy);
+  background: var(--admin-sky);
+  border: 1px solid var(--admin-border);
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Acotado a .rx-form: la vista previa usa la misma clase */
+.rx-form .rx-medications-list {
+  gap: 12px;
+}
+
+.rx-medication-card {
+  gap: 12px;
+  padding: 16px;
+  background: var(--admin-background);
+  border: 1px solid var(--admin-border);
+  border-radius: 9px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.rx-medication-card:focus-within {
+  background: var(--admin-surface);
+  border-color: var(--admin-sky);
+}
+
+.rx-medication-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.rx-medication-card-header > span {
+  color: var(--admin-navy);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rx-medication-card .rx-field textarea {
+  min-height: 105px;
+  line-height: 1.7;
+}
+
+.rx-medication-help {
+  margin: -5px 0 0;
+  color: var(--admin-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   BOTONES
+===================================================== */
+
+.rx-medication-remove,
+.rx-add-medication,
+.rx-btn,
+.rx-history {
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s,
+    box-shadow 0.2s, transform 0.2s;
+}
+
+:is(.rx-medication-remove, .rx-add-medication, .rx-btn, .rx-history):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:is(.rx-medication-remove, .rx-add-medication, .rx-btn, .rx-history):focus-visible {
+  outline: 2px solid var(--admin-blue);
+  outline-offset: 2px;
+}
+
+.rx-medication-remove {
+  padding: 5px 9px;
+  color: #b54747;
+  background: #fff5f5;
+  border: 1px solid #f0d4d4;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rx-medication-remove:hover:not(:disabled) {
+  color: var(--admin-surface);
+  background: #c44545;
+  border-color: #c44545;
+}
+
+.rx-add-medication,
+.rx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.rx-add-medication {
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 15px;
+  color: var(--admin-blue);
+  background: var(--admin-surface);
+  border: 1px dashed var(--admin-border);
+}
+
+.rx-add-medication > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  color: var(--admin-navy);
+  background: var(--admin-sky);
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.rx-add-medication:hover:not(:disabled) {
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border-color: var(--admin-blue);
+}
+
+.rx-btn {
+  gap: 8px;
+  min-height: 43px;
+  padding: 10px 19px;
+  color: var(--admin-surface);
+  background: var(--admin-blue);
+  border: 1px solid var(--admin-blue);
+}
+
+.rx-btn:hover:not(:disabled) {
+  background: var(--admin-navy);
+  border-color: var(--admin-navy);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--admin-navy) 15%, transparent);
+}
+
+.rx-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.rx-btn.ghost {
+  color: var(--admin-blue);
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+}
+
+.rx-btn.ghost:hover:not(:disabled) {
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border-color: var(--admin-blue);
+}
+
+/* =====================================================
+   ERROR, ACCIONES E HISTORIAL
+===================================================== */
+
+.rx-error {
+  margin: 0;
+  padding: 12px 14px;
+  color: #b42335;
+  background: #fff3f3;
+  border: 1px solid #f2cccc;
+  border-left: 3px solid #d64545;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.rx-actions .rx-btn {
+  flex: 1;
+}
+
+.rx-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rx-history {
+  padding: 12px 13px;
+  color: var(--admin-muted);
+  background: var(--admin-background);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.rx-history:hover:not(:disabled) {
+  color: var(--admin-blue);
+  background: var(--admin-background);
+  border-color: var(--admin-border);
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+  .rx-form {
+    gap: 16px;
+    padding: 21px;
+  }
+
+  .rx-grid {
+    gap: 12px;
+  }
+
+  .rx-medication-card {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rx-form {
+    gap: 15px;
+    padding: 17px;
+    border-radius: 9px;
+  }
+
+  .rx-form > h1 {
+    font-size: 20px;
+  }
+
+  .rx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rx-medications-heading {
+    align-items: flex-start;
+  }
+
+  .rx-medications-heading h2 {
+    font-size: 13px;
+  }
+
+  .rx-medications-count {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+
+  .rx-medication-card {
+    gap: 11px;
+    padding: 12px;
+  }
+
+  .rx-medication-card .rx-field textarea {
+    min-height: 100px;
+  }
+
+  .rx-add-medication {
+    min-height: 43px;
+    font-size: 11px;
+  }
+
+  .rx-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rx-actions .rx-btn {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rx-form *,
+  .rx-form *::before,
+  .rx-form *::after {
+    transition: none !important;
+  }
+}
+
+/* receta que estás viendo */
+.rx-history[aria-current="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+}

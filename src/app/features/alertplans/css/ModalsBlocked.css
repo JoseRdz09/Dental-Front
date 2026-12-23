@@ -1,0 +1,39 @@
+.subscription-blocked-dialog {
+  --owner-primary: #18382d;
+  --owner-muted: #516a5d;
+  --owner-accent: #dbefad;
+  --owner-border: #dce5de;
+  --owner-surface: #fff;
+  --owner-selection: #79a15a;
+}
+
+.plan-upgrade-dialog.subscription-blocked-dialog::backdrop {
+  background: rgb(14 32 26 / 44%);
+}
+
+.subscription-blocked-dialog__context {
+  display: grid;
+  gap: .4rem;
+  margin-top: 1rem;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.subscription-blocked-dialog__context select {
+  padding: .6rem .75rem;
+  border: 1px solid var(--owner-border);
+  border-radius: .6rem;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
+  font: inherit;
+}
+
+.subscription-blocked-dialog .subscription-blocked-dialog__verify {
+  background: var(--owner-primary);
+  color: var(--owner-surface);
+}
+
+.subscription-blocked-dialog button:disabled {
+  cursor: default;
+  opacity: .7;
+}

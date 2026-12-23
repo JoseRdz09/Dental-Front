@@ -1,6 +1,9 @@
 import { useFollowUps } from '../hooks/useFollowUps';
 import { useFollowupWhatsApp } from '../hooks/useFollowupWhatsApp';
+import { usePlanAccess } from '../../../plan-access/hooks/usePlanAccess';
 import { useWhatsAppTemplates } from '../hooks/useWhatsAppTemplates';
+import LoadingScreen from '../../../../../assets/shared/components/LoadingScreen';
+import LoadingScreenMin from '../../../../../assets/shared/components/LoadingScreenMin';
 import PatientRow from './PatientRow';
 
 import type {
@@ -76,6 +79,7 @@ export default function PendingFollowUps({
     total,
     loading,
     fetching,
+    isPlaceholderData,
     error,
     page,
     setPage,
@@ -84,7 +88,13 @@ export default function PendingFollowUps({
   } = useFollowUps(contactPeriod);
 
   // Plantillas de WhatsApp de la clínica activa (cacheadas con TanStack Query)
-  const { templates, clinicName } = useWhatsAppTemplates('follow_up');
+  const { data: planAccess } = usePlanAccess();
+  const whatsappEnabled = planAccess?.modules.whatsapp === true;
+  const {
+    templates,
+    clinicName,
+    loading: templatesLoading,
+  } = useWhatsAppTemplates('follow_up', whatsappEnabled);
 
   // Al abrir WhatsApp se abre el formulario de seguimiento del paciente
   const {
@@ -153,7 +163,7 @@ export default function PendingFollowUps({
           <span>Pacientes que necesitan seguimiento</span>
         </div>
 
-        {!loading && !error && (
+        {!loading && !isPlaceholderData && !error && (
           <div className="sg-total">
             <span className="sg-total-number">{total}</span>
             <span className="sg-total-label">Pacientes</span>
@@ -220,23 +230,14 @@ export default function PendingFollowUps({
             Reintentar
           </button>
         </div>
+      ) : loading ? (
+        <LoadingScreen variant="section" />
+      ) : isPlaceholderData ? (
+        <LoadingScreenMin variant="section" />
       ) : (
         <>
           <ul className={`sg-list ${fetching ? 'loading' : ''}`}>
-            {loading ? (
-              Array.from({ length: PAGE_SIZE }).map((_, index) => (
-                <li className="sg-skeleton" key={index}>
-                  <div className="sg-skeleton-avatar" />
-
-                  <div className="sg-skeleton-lines">
-                    <span />
-                    <span />
-                  </div>
-
-                  <div className="sg-skeleton-action" />
-                </li>
-              ))
-            ) : items.length === 0 ? (
+            {items.length === 0 ? (
               <li className="sg-empty">
                 <div className="sg-empty-icon">
                   <svg
@@ -264,7 +265,9 @@ export default function PendingFollowUps({
                   key={patient.patient_id}
                   patient={patient}
                   templates={templates}
+                  templatesLoading={templatesLoading}
                   clinicName={clinicName}
+                  whatsappEnabled={whatsappEnabled}
                   whatsappLoading={loadingId === patient.patient_id}
                   onWhatsApp={openWhatsApp}
                   onFollowUp={onFollowUp}
@@ -273,7 +276,7 @@ export default function PendingFollowUps({
             )}
           </ul>
 
-          {!loading && items.length > 0 && (
+          {items.length > 0 && (
             <footer className="sg-footer">
               <span className="sg-results">
                 Mostrando <strong>{startItem}-{endItem}</strong> de{' '}

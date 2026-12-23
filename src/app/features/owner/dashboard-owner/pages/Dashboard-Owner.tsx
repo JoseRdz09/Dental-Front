@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import DashboardHeader from "../components/DashboardHeader";
 import DashboardFilters from "../components/DashboardFilters";
 import DashboardStats from "../components/DashboardStats";
@@ -13,6 +14,7 @@ import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen
 const DashboardPage = () => {
   const {
     clinics,
+    organizationName,
     clinicId,
     setClinicId,
     date,
@@ -22,28 +24,47 @@ const DashboardPage = () => {
     loading,
     error,
   } = useDashboard();
+  const hasClinics = clinics.length > 0;
 
   return (
     <main className="dashboard-page">
-      <DashboardHeader organizationName="Clínica Dental Norte" />
+      <DashboardHeader
+        organizationName={organizationName ?? "Panel del propietario"}
+      />
 
       <div className="dashboard-page__body">
-        <DashboardFilters
-          clinics={clinics}
-          clinicId={clinicId}
-          date={date}
-          onClinicChange={setClinicId}
-          onDateChange={setDate}
-        />
+        {hasClinics && (
+          <DashboardFilters
+            clinics={clinics}
+            clinicId={clinicId}
+            date={date}
+            onClinicChange={setClinicId}
+            onDateChange={setDate}
+          />
+        )}
 
         {error && <p className="dashboard-page__error">{error}</p>}
 
-        {loading && !stats && (
-          // <p className="dashboard-page__loading">Cargando…</p>
-          < LoadingScreen />
+        {loading && (!hasClinics || !stats) && (
+          <LoadingScreen variant="section" />
         )}
 
-        {stats && (
+        {!loading && !error && !hasClinics && (
+          <section
+            className="dashboard-page__empty"
+            aria-labelledby="dashboard-empty-title"
+          >
+            <h2 id="dashboard-empty-title">
+              Aún no tienes clínicas en esta organización
+            </h2>
+            <p>Agrega tu primera clínica para ver las estadísticas del dashboard.</p>
+            <Link className="dashboard-page__empty-link" to="/clinics">
+              Ir a Clínicas
+            </Link>
+          </section>
+        )}
+
+        {hasClinics && stats && (
           <>
             <DashboardStats stats={stats} date={date} />
 

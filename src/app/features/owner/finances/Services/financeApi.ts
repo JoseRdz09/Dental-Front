@@ -5,11 +5,15 @@ import type { Category } from "../types/financeTypes";
 const BASE = "/api/finance";
 
 export const financeApi = {
-  categories: () =>
-    api.get<{ data: Category[] }>(`${BASE}/categories`)
+  categories: (organizationId: number, signal: AbortSignal) =>
+    api.get<{ data: Category[] }>(`${BASE}/categories`, {
+      params: { organization_id: organizationId },
+      signal,
+    })
       .then((r) => r.data.data),
 
   createCategory: (body: {
+    organization_id: number;
     name: string;
     type: string;
     color: string;

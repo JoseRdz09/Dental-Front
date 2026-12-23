@@ -7,7 +7,6 @@ import type { Filters, ExpenseItem } from "../types/financeTypes";
 import { currentMonth } from "../utils/financeUtils";
 
 import {
-  useFinanceCategories,
   useFinanceExpenses,
   useFinanceSummary,
 } from "./useFinanceQueries";
@@ -16,7 +15,7 @@ import { useFinanceMutations } from "./useFinanceMutations";
 
 export function useFinance() {
   const {
-    clinics,
+    availableClinics: clinics,
     activeClinic,
     setActiveClinic,
     loading: authLoading,
@@ -42,8 +41,6 @@ export function useFinance() {
     []
   );
 
-  const categoriesQuery = useFinanceCategories(clinicId);
-
   const summaryQuery = useFinanceSummary(
     filters.month,
     clinicId
@@ -57,21 +54,6 @@ export function useFinance() {
   });
 
   const mutations = useFinanceMutations();
-
-  const load = useCallback(async () => {
-    if (!clinicId) return;
-
-    await Promise.all([
-      summaryQuery.refetch(),
-      expensesQuery.refetch(),
-    ]);
-  }, [clinicId, summaryQuery.refetch, expensesQuery.refetch]);
-
-  const loadCategories = useCallback(async () => {
-    if (!clinicId) return;
-
-    await categoriesQuery.refetch();
-  }, [clinicId, categoriesQuery.refetch]);
 
   const payExpense = async (x: ExpenseItem) => {
     await mutations.payExpense.mutateAsync(x.id);
@@ -89,14 +71,12 @@ export function useFinance() {
     activeClinic,
     setActiveClinic,
 
-    categories: categoriesQuery.data ?? [],
     summary: summaryQuery.data ?? null,
     expenses: expensesQuery.data ?? [],
 
     loading:
       authLoading ||
       (!!clinicId && (
-        categoriesQuery.isLoading ||
         summaryQuery.isLoading ||
         expensesQuery.isLoading
       )),
@@ -109,15 +89,11 @@ export function useFinance() {
     filters,
     setFilter,
 
-    load,
-    loadCategories,
 
     payExpense,
     removeExpense,
 
     saveExpense: mutations.saveExpense.mutateAsync,
-    createCategory: mutations.createCategory.mutateAsync,
-    toggleCategory: mutations.toggleCategory.mutateAsync,
 
     isSaving: mutations.saveExpense.isPending,
     isPaying: mutations.payExpense.isPending,

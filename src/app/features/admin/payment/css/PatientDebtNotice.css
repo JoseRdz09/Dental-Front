@@ -44,6 +44,23 @@
   cursor: not-allowed;
 }
 
+.sidebar-layout--admin .appt-debt-area .appt-btn--secondary {
+  color: var(--admin-surface);
+  background: var(--admin-blue);
+  border-color: var(--admin-blue);
+}
+
+.sidebar-layout--admin .appt-debt-area .appt-btn--secondary:hover:not(:disabled) {
+  color: var(--admin-surface);
+  background: var(--admin-navy);
+  border-color: var(--admin-navy);
+}
+
+.sidebar-layout--admin .appt-debt-area .appt-btn:focus-visible {
+  outline: 2px solid var(--admin-blue);
+  outline-offset: 2px;
+}
+
 /* Responsive */
 
 @media (max-width: 600px) {

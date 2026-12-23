@@ -234,21 +234,16 @@ export default function FinanceModule() {
 
         {form && (
           <ExpenseFormModal
-            categories={f.categories}
             clinics={f.clinics}
             initial={form.expense}
+            saveExpense={f.saveExpense}
+            saving={f.isSaving}
             onClose={() => setForm(null)}
-            onSaved={() => {
-              setForm(null);
-              f.load();
-            }}
           />
         )}
         {showCats && (
           <CategoryManagerModal
-            categories={f.categories}
             onClose={() => setShowCats(false)}
-            onChanged={f.loadCategories}
           />
         )}
       </div>

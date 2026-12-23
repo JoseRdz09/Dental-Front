@@ -1,23 +1,55 @@
 /* =========================================
-   WHATSAPP MODAL - VARIABLES
-   (el modal se monta en <body>, fuera de .sg-pending,
-   por eso define sus propias variables)
+   COLORES DE WHATSAPP
 ========================================= */
 
-.wa-modal-overlay {
+.nt-wa-modal-overlay,
+.nt-whatsapp-button {
   --wa-green: #16a34a;
   --wa-green-dark: #15803d;
   --wa-green-soft: #f0fdf4;
   --wa-green-border: #bbf7d0;
-  --wa-muted: #64748b;
-  --wa-border: #e8edf4;
+}
+
+.sg-btn.nt-whatsapp-button {
+  color: var(--wa-green-dark);
+  background: var(--wa-green-soft);
+  border-color: var(--wa-green-border);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--admin-navy) 4%, transparent);
+}
+
+.nt-whatsapp-button:hover:not(:disabled) {
+  color: var(--admin-surface);
+  background: var(--wa-green);
+  border-color: var(--wa-green);
+  box-shadow: 0 3px 10px rgb(22 163 74 / 15%);
+  transform: translateY(-1px);
+}
+
+.nt-whatsapp-button:active:not(:disabled) {
+  background: var(--wa-green-dark);
+  border-color: var(--wa-green-dark);
+  transform: scale(0.97);
+}
+
+.nt-whatsapp-button:disabled {
+  color: var(--admin-muted);
+  background: var(--admin-background);
+  border-color: var(--admin-border);
+  cursor: not-allowed;
+  opacity: 0.7;
+  box-shadow: none;
+}
+
+.nt-whatsapp-button:focus-visible {
+  outline: 2px solid var(--wa-green-dark);
+  outline-offset: 2px;
 }
 
 /* =========================================
    OVERLAY
 ========================================= */
 
-.wa-modal-overlay {
+.nt-wa-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -25,30 +57,30 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgb(15 23 42 / 48%);
+  background: var(--admin-overlay);
   backdrop-filter: blur(3px);
-  animation: wa-fade 0.18s ease;
+  animation: nt-wa-fade 0.18s ease;
 }
 
 /* =========================================
    MODAL
 ========================================= */
 
-.wa-modal {
+.nt-wa-modal {
   display: flex;
   flex-direction: column;
   width: 100%;
   max-width: 760px;
   max-height: min(640px, 92vh);
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--wa-border);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 16px;
-  box-shadow: 0 24px 60px rgb(15 23 42 / 22%);
-  animation: wa-pop 0.2s ease;
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--admin-navy) 22%, transparent);
+  animation: nt-wa-pop 0.2s ease;
 }
 
-.wa-modal:focus {
+.nt-wa-modal:focus {
   outline: none;
 }
 
@@ -56,15 +88,15 @@
    HEADER
 ========================================= */
 
-.wa-modal-header {
+.nt-wa-modal-header {
   display: flex;
   align-items: center;
   gap: 13px;
   padding: 18px 20px;
-  border-bottom: 1px solid var(--wa-border);
+  border-bottom: 1px solid var(--admin-border);
 }
 
-.wa-modal-icon {
+.nt-wa-modal-icon {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -77,35 +109,35 @@
   border-radius: 12px;
 }
 
-.wa-modal-icon svg {
+.nt-wa-modal-icon svg {
   width: 22px;
   height: 22px;
 }
 
-.wa-modal-heading {
+.nt-wa-modal-heading {
   flex: 1;
   min-width: 0;
 }
 
-.wa-modal-heading h3 {
+.nt-wa-modal-heading h3 {
   margin: 0;
-  color: #172554;
+  color: var(--admin-navy);
   font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.3px;
   line-height: 1.3;
 }
 
-.wa-modal-heading p {
+.nt-wa-modal-heading p {
   margin: 3px 0 0;
   overflow: hidden;
-  color: var(--wa-muted);
+  color: var(--admin-muted);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.wa-modal-close {
+.nt-wa-modal-close {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -113,9 +145,9 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  color: var(--wa-muted);
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  color: var(--admin-muted);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
   cursor: pointer;
   transition:
@@ -124,19 +156,19 @@
     border-color 0.2s ease;
 }
 
-.wa-modal-close svg {
+.nt-wa-modal-close svg {
   width: 16px;
   height: 16px;
 }
 
-.wa-modal-close:hover {
-  color: #1e293b;
-  background: #f8fafc;
-  border-color: #cbd5e1;
+.nt-wa-modal-close:hover {
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border-color: var(--admin-border);
 }
 
-.wa-modal-close:focus-visible {
-  outline: 3px solid rgb(34 197 94 / 22%);
+.nt-wa-modal-close:focus-visible {
+  outline: 2px solid var(--admin-blue);
   outline-offset: 2px;
 }
 
@@ -144,15 +176,15 @@
    BODY
 ========================================= */
 
-.wa-modal-body {
+.nt-wa-modal-body {
   display: grid;
   flex: 1;
   grid-template-columns: 270px minmax(0, 1fr);
   min-height: 0;
 }
 
-.wa-templates,
-.wa-preview {
+.nt-wa-templates,
+.nt-wa-preview {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -160,12 +192,12 @@
   padding: 18px 20px;
 }
 
-.wa-templates {
-  border-right: 1px solid var(--wa-border);
+.nt-wa-templates {
+  border-right: 1px solid var(--admin-border);
 }
 
-.wa-section-label {
-  color: #94a3b8;
+.nt-wa-section-label {
+  color: var(--admin-muted);
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.055em;
@@ -173,11 +205,18 @@
   text-transform: uppercase;
 }
 
+.nt-wa-note {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* =========================================
    TEMPLATE LIST
 ========================================= */
 
-.wa-template-list {
+.nt-wa-template-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -187,7 +226,7 @@
   list-style: none;
 }
 
-.wa-template {
+.nt-wa-template {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -196,8 +235,8 @@
   padding: 12px 14px;
   font-family: inherit;
   text-align: left;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 10px;
   cursor: pointer;
   transition:
@@ -206,58 +245,58 @@
     box-shadow 0.2s ease;
 }
 
-.wa-template:hover:not(:disabled) {
-  background: #f8fffb;
-  border-color: #86efac;
+.nt-wa-template:hover:not(:disabled, .active) {
+  background: var(--admin-background);
+  border-color: var(--admin-sky);
 }
 
-.wa-template.active {
-  background: var(--wa-green-soft);
-  border-color: var(--wa-green);
-  box-shadow: 0 0 0 2px rgb(22 163 74 / 8%);
+.nt-wa-template.active {
+  background: var(--admin-background);
+  border-color: var(--admin-blue);
+  box-shadow: 0 0 0 2px var(--admin-focus-ring);
 }
 
-.wa-template:disabled {
+.nt-wa-template:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.wa-template:focus-visible {
-  outline: 3px solid rgb(34 197 94 / 22%);
+.nt-wa-template:focus-visible {
+  outline: 2px solid var(--admin-blue);
   outline-offset: 2px;
 }
 
-.wa-template-name {
-  color: #1e293b;
+.nt-wa-template-name {
+  color: var(--admin-navy);
   font-size: 13px;
   font-weight: 750;
   line-height: 1.4;
 }
 
-.wa-template.active .wa-template-name {
-  color: var(--wa-green-dark);
+.nt-wa-template.active .nt-wa-template-name {
+  color: var(--admin-blue);
 }
 
-.wa-template-category {
+.nt-wa-template-category {
   display: inline-flex;
   padding: 3px 8px;
-  color: #475569;
+  color: var(--admin-muted);
   font-size: 10px;
   font-weight: 700;
-  background: #f1f5f9;
+  background: var(--admin-background);
   border-radius: 20px;
 }
 
-.wa-template.active .wa-template-category {
-  color: var(--wa-green-dark);
-  background: #dcfce7;
+.nt-wa-template.active .nt-wa-template-category {
+  color: var(--admin-surface);
+  background: var(--admin-blue);
 }
 
 /* =========================================
    PREVIEW (CHAT)
 ========================================= */
 
-.wa-chat {
+.nt-wa-chat {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -270,7 +309,7 @@
   border-radius: 12px;
 }
 
-.wa-bubble {
+.nt-wa-bubble {
   position: relative;
   align-self: flex-end;
   width: fit-content;
@@ -281,7 +320,7 @@
   box-shadow: 0 1px 1px rgb(15 23 42 / 12%);
 }
 
-.wa-bubble::after {
+.nt-wa-bubble::after {
   position: absolute;
   top: 0;
   right: -7px;
@@ -292,7 +331,7 @@
   border-right: 8px solid transparent;
 }
 
-.wa-bubble-text {
+.nt-wa-bubble-text {
   margin: 0;
   color: #111b21;
   font-size: 13px;
@@ -301,7 +340,7 @@
   overflow-wrap: anywhere;
 }
 
-.wa-bubble-time {
+.nt-wa-bubble-time {
   display: block;
   margin-top: 4px;
   color: #667781;
@@ -314,31 +353,31 @@
    STATES
 ========================================= */
 
-.wa-state {
+.nt-wa-state {
   padding: 16px;
-  color: var(--wa-muted);
+  color: var(--admin-muted);
   font-size: 12px;
   line-height: 1.6;
   text-align: center;
-  background: #ffffff;
-  border: 1px dashed #cbd5e1;
+  background: var(--admin-surface);
+  border: 1px dashed var(--admin-border);
   border-radius: 12px;
 }
 
-.wa-state p {
+.nt-wa-state p {
   margin: 0;
 }
 
-.wa-state--error {
+.nt-wa-state--error {
   color: #b91c1c;
   background: #fef2f2;
   border: 1px solid #fecaca;
 }
 
-.wa-link {
+.nt-wa-link {
   margin-top: 8px;
   padding: 0;
-  color: #dc2626;
+  color: var(--admin-blue);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -349,47 +388,19 @@
 }
 
 /* =========================================
-   SKELETON
-========================================= */
-
-.wa-skeleton {
-  display: block;
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-  background-size: 200% 100%;
-  border-radius: 8px;
-  animation: wa-shimmer 1.5s infinite;
-}
-
-.wa-skeleton--template {
-  height: 62px;
-  border-radius: 10px;
-}
-
-.wa-skeleton--line {
-  width: 230px;
-  max-width: 100%;
-  height: 11px;
-  margin: 7px 0;
-}
-
-.wa-skeleton--line.short {
-  width: 130px;
-}
-
-/* =========================================
    FOOTER
 ========================================= */
 
-.wa-modal-footer {
+.nt-wa-modal-footer {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 15px 20px;
-  background: #fafbfd;
-  border-top: 1px solid var(--wa-border);
+  background: var(--admin-background);
+  border-top: 1px solid var(--admin-border);
 }
 
-.wa-modal-error {
+.nt-wa-modal-error {
   margin: 0;
   padding: 9px 12px;
   color: #b91c1c;
@@ -399,14 +410,14 @@
   border-radius: 9px;
 }
 
-.wa-modal-actions {
+.nt-wa-modal-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
 }
 
-.wa-btn {
+.nt-wa-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -428,49 +439,53 @@
     transform 0.2s ease;
 }
 
-.wa-btn svg {
+.nt-wa-btn svg {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
 }
 
-.wa-btn:active:not(:disabled) {
+.nt-wa-btn:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-.wa-btn:focus-visible {
-  outline: 3px solid rgb(34 197 94 / 25%);
+.nt-wa-btn:focus-visible {
+  outline: 2px solid var(--admin-blue);
   outline-offset: 2px;
 }
 
-.wa-btn-secondary {
-  color: #475569;
-  background: #ffffff;
-  border-color: #e2e8f0;
+.nt-wa-btn-primary:focus-visible {
+  outline-color: var(--wa-green-dark);
 }
 
-.wa-btn-secondary:hover {
-  color: #1e293b;
-  background: #f8fafc;
-  border-color: #cbd5e1;
+.nt-wa-btn-secondary {
+  color: var(--admin-muted);
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
 }
 
-.wa-btn-primary {
-  color: #ffffff;
+.nt-wa-btn-secondary:hover {
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border-color: var(--admin-border);
+}
+
+.nt-wa-btn-primary {
+  color: var(--admin-surface);
   background: var(--wa-green);
   border-color: var(--wa-green);
   box-shadow: 0 2px 6px rgb(22 163 74 / 20%);
 }
 
-.wa-btn-primary:hover:not(:disabled) {
+.nt-wa-btn-primary:hover:not(:disabled) {
   background: var(--wa-green-dark);
   border-color: var(--wa-green-dark);
 }
 
-.wa-btn-primary:disabled {
-  color: #94a3b8;
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+.nt-wa-btn-primary:disabled {
+  color: var(--admin-muted);
+  background: var(--admin-background);
+  border-color: var(--admin-border);
   box-shadow: none;
   cursor: not-allowed;
 }
@@ -479,22 +494,16 @@
    ANIMATIONS
 ========================================= */
 
-@keyframes wa-fade {
+@keyframes nt-wa-fade {
   from {
     opacity: 0;
   }
 }
 
-@keyframes wa-pop {
+@keyframes nt-wa-pop {
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.98);
-  }
-}
-
-@keyframes wa-shimmer {
-  to {
-    background-position: -200% 0;
   }
 }
 
@@ -503,61 +512,61 @@
 ========================================= */
 
 @media (max-width: 640px) {
-  .wa-modal-overlay {
+  .nt-wa-modal-overlay {
     align-items: flex-end;
     padding: 0;
   }
 
-  .wa-modal {
+  .nt-wa-modal {
     max-width: none;
     max-height: 92vh;
     border-radius: 16px 16px 0 0;
-    animation: wa-sheet 0.22s ease;
+    animation: nt-wa-sheet 0.22s ease;
   }
 
-  .wa-modal-header {
+  .nt-wa-modal-header {
     padding: 15px 16px;
   }
 
-  .wa-modal-body {
+  .nt-wa-modal-body {
     grid-template-columns: 1fr;
     overflow-y: auto;
   }
 
-  .wa-templates,
-  .wa-preview {
+  .nt-wa-templates,
+  .nt-wa-preview {
     padding: 14px 16px;
   }
 
-  .wa-templates {
+  .nt-wa-templates {
     border-right: 0;
-    border-bottom: 1px solid var(--wa-border);
+    border-bottom: 1px solid var(--admin-border);
   }
 
-  .wa-template-list {
+  .nt-wa-template-list {
     max-height: 190px;
   }
 
-  .wa-chat {
+  .nt-wa-chat {
     min-height: 150px;
     padding: 14px;
   }
 
-  .wa-modal-footer {
+  .nt-wa-modal-footer {
     padding: 13px 16px;
   }
 
-  .wa-modal-actions {
+  .nt-wa-modal-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
 
-  .wa-btn {
+  .nt-wa-btn {
     min-height: 42px;
   }
 }
 
-@keyframes wa-sheet {
+@keyframes nt-wa-sheet {
   from {
     transform: translateY(24px);
     opacity: 0;
@@ -569,19 +578,21 @@
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .wa-modal-overlay,
-  .wa-modal,
-  .wa-skeleton {
+  .nt-wa-modal-overlay,
+  .nt-wa-modal {
     animation: none;
   }
 
-  .wa-btn,
-  .wa-template,
-  .wa-modal-close {
+  .nt-wa-btn,
+  .nt-wa-template,
+  .nt-wa-modal-close,
+  .nt-whatsapp-button {
     transition: none;
   }
 
-  .wa-btn:active {
+  .nt-wa-btn:active,
+  .nt-whatsapp-button:hover:not(:disabled),
+  .nt-whatsapp-button:active:not(:disabled) {
     transform: none;
   }
 }

@@ -58,8 +58,9 @@ export function useNotificationList(
     rows,
     meta: query.data?.meta ?? null,
 
-    loading: authLoading || query.isPending,
+    loading: authLoading || query.isLoading,
     fetching: query.isFetching,
+    isPlaceholderData: query.isPlaceholderData,
 
     error: query.isError
       ? getErrorMessage(query.error, 'No se pudo cargar la lista.')

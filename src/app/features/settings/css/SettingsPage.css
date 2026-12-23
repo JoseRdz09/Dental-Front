@@ -8,6 +8,54 @@
   color: var(--settings-text, #202938);
 }
 
+.sidebar-layout--owner .settings-page {
+  --settings-text: var(--owner-primary);
+  --settings-title-accent: var(--owner-metric-text);
+  --settings-muted: var(--owner-muted);
+  --settings-border: var(--owner-border);
+  --settings-surface: var(--owner-surface);
+  --settings-hover: var(--owner-surface-tinted);
+  --settings-active: var(--owner-accent);
+  --settings-active-border: var(--owner-selection);
+  --settings-icon-bg: var(--owner-menu-logout);
+  --settings-icon: var(--owner-primary);
+  --settings-avatar-bg: var(--owner-avatar-background);
+  --settings-avatar-text: var(--owner-avatar-text);
+  --settings-input-bg: var(--owner-surface-tinted);
+  --settings-input-border: var(--owner-border);
+  --settings-focus: var(--owner-selection);
+  --settings-focus-ring: var(--owner-focus-ring);
+  --settings-button-border: var(--owner-primary);
+  --settings-button-bg: var(--owner-primary);
+  --settings-button-hover: var(--owner-primary-hover);
+  --settings-button-text: var(--owner-surface);
+  --settings-link: var(--owner-metric-text);
+  --settings-placeholder-bg: var(--owner-surface-tinted);
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .settings-page {
+  --settings-text: var(--admin-navy);
+  --settings-muted: var(--admin-muted);
+  --settings-border: var(--admin-border);
+  --settings-surface: var(--admin-surface);
+  --settings-hover: var(--admin-background);
+  --settings-active: var(--admin-blue);
+  --settings-icon-bg: var(--admin-sky);
+  --settings-icon: var(--admin-navy);
+  --settings-avatar-bg: var(--admin-sky);
+  --settings-avatar-text: var(--admin-navy);
+  --settings-input-bg: var(--admin-background);
+  --settings-input-border: var(--admin-border);
+  --settings-focus: var(--admin-blue);
+  --settings-focus-ring: var(--admin-focus-ring);
+  --settings-button-border: var(--admin-blue);
+  --settings-button-bg: var(--admin-blue);
+  --settings-button-text: var(--admin-surface);
+  --settings-placeholder-bg: var(--admin-background);
+
+  box-sizing: border-box;
+}
+
 .settings-page__header {
   margin-bottom: 28px;
 }
@@ -27,7 +75,8 @@
 }
 
 .settings-page__header p,
-.settings-card__heading p {
+.settings-card__heading p,
+:is(.sidebar-layout--admin, .admin-theme) #tab-account.is-active small {
   margin: 0;
   color: var(--settings-muted, #6b7280);
   font-size: 14px;
@@ -65,8 +114,34 @@
 }
 
 .settings-tabs__item.is-active {
-  border-color: var(--settings-border, #e5e7eb);
+  border-color: var(--settings-active-border, var(--settings-border, #e5e7eb));
   background: var(--settings-active, #f8fafc);
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .settings-tabs__item.is-active {
+  border-color: var(--admin-blue);
+  color: var(--admin-surface);
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .settings-tabs__item.is-active small {
+  color: var(--admin-background);
+}
+
+:is(.sidebar-layout--admin, .admin-theme) #tab-account.is-active {
+  border-color: var(--admin-surface);
+  background: var(--admin-surface);
+  color: var(--settings-text);
+  font: inherit;
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .settings-page button:focus-visible {
+  outline: 2px solid var(--admin-blue);
+  outline-offset: 2px;
+}
+
+.sidebar-layout--owner .settings-page :is(button, a, input):focus-visible {
+  outline: 2px solid var(--owner-metric-text);
+  outline-offset: 2px;
 }
 
 .settings-tabs__item strong,
@@ -93,7 +168,7 @@
   height: 42px;
   border-radius: 11px;
   background: var(--settings-icon-bg, #f1f5f9);
-  color: var(--settings-icon, #2563eb );
+  color: var(--settings-icon, #2563eb);
 }
 
 .settings-tabs__icon svg,
@@ -127,7 +202,8 @@
   margin-bottom: 26px;
 }
 
-.settings-card__heading h2 {
+.settings-card__heading h2,
+:is(.sidebar-layout--admin, .admin-theme) #tab-account.is-active strong {
   margin: 0 0 5px;
   font-size: 17px;
   font-weight: 650;
@@ -170,11 +246,16 @@
   border: 1px solid var(--settings-input-border, #d1d5db);
   border-radius: 9px;
   outline: none;
-  background: var(--settings-surface, #ffffff);
+  background: var(--settings-input-bg, var(--settings-surface, #ffffff));
   color: inherit;
   font: inherit;
   font-size: 14px;
   transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .settings-field input {
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .settings-field input:focus {
@@ -214,6 +295,18 @@
 
 .settings-button:hover:not(:disabled) {
   opacity: 0.88;
+}
+
+.sidebar-layout--owner .settings-button:hover:not(:disabled) {
+  border-color: var(--settings-button-hover);
+  background: var(--settings-button-hover);
+  opacity: 1;
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .settings-button:hover:not(:disabled) {
+  border-color: var(--admin-navy);
+  background: var(--admin-navy);
+  opacity: 1;
 }
 
 .settings-button:active:not(:disabled) {
@@ -374,16 +467,16 @@
 }
 
 .settings-page__title-primary {
-  color: #172554;
+  color: var(--settings-text, #172554);
 }
 
 .settings-page__title-accent {
-  color: #2563eb;
+  color: var(--settings-title-accent, var(--settings-text, #2563eb));
 }
 
 .settings-page__description {
   margin: 8px 0 0;
-  color: #64748b;
+  color: var(--settings-muted, #64748b);
   font-size: 14px;
   line-height: 1.5;
 }

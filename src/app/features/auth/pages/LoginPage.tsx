@@ -6,51 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 
 import { useAuth } from "../hooks/useAuth";
-import type {
-  ApiErrorResponse,
-  Organization,
-  Clinic,
-} from "../../../../types/auth";
+import { getPanelRole, panelHome } from "../panelAccess";
+import type { ApiErrorResponse } from "../../../../types/auth";
 
 import "../css/LoginPage.css";
-
-/* -------------------------------------------------------------------------- */
-/* Rutas autorizadas                                                          */
-/* -------------------------------------------------------------------------- */
-
-const ROLE_ROUTES = {
-  owner: "/owner-dashboard",
-  clinic_admin: "/dashboard",
-} as const;
-
-/* -------------------------------------------------------------------------- */
-/* Obtener ruta según la relación del usuario                                 */
-/* -------------------------------------------------------------------------- */
-
-function getHomeRoute(
-  organizations?: Organization[],
-  clinics?: Clinic[]
-): string | undefined {
-  // El propietario se identifica mediante organization_user.
-  const isOwner = organizations?.some(
-    (organization) => organization.role === "owner"
-  );
-
-  if (isOwner) {
-    return ROLE_ROUTES.owner;
-  }
-
-  // El administrador clínico se identifica mediante clinic_user.
-  const isClinicAdmin = clinics?.some(
-    (clinic) => clinic.role === "clinic_admin"
-  );
-
-  if (isClinicAdmin) {
-    return ROLE_ROUTES.clinic_admin;
-  }
-
-  return undefined;
-}
 
 /* -------------------------------------------------------------------------- */
 /* Manejo de errores                                                          */
@@ -108,7 +67,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 /* -------------------------------------------------------------------------- */
 
 export default function LoginPage() {
-  const { user, loading, signIn } = useAuth();
+  const { role, loading, signIn } = useAuth();
   const navigate = useNavigate();
 
   const [serverError, setServerError] = useState("");
@@ -132,19 +91,19 @@ export default function LoginPage() {
     try {
       const response = await signIn(values);
 
-      const homeRoute = getHomeRoute(
+      const signedInRole = getPanelRole(
         response.organizations,
         response.clinics
       );
 
-      if (!homeRoute) {
+      if (!signedInRole) {
         setServerError(
           "Tu cuenta no tiene un rol autorizado para acceder a estos paneles. Contacta al administrador."
         );
         return;
       }
 
-      navigate(homeRoute, { replace: true });
+      navigate(panelHome[signedInRole], { replace: true });
     } catch (error: unknown) {
       console.error("Error durante el inicio de sesión:", error);
       setServerError(getErrorMessage(error));
@@ -160,15 +119,8 @@ export default function LoginPage() {
   }
 
   // Si ya existe una sesión, dirigir al usuario a su panel autorizado.
-  if (user) {
-    const existingHomeRoute = getHomeRoute(
-      user.organizations,
-      user.clinics
-    );
-
-    if (existingHomeRoute) {
-      return <Navigate to={existingHomeRoute} replace />;
-    }
+  if (role) {
+    return <Navigate to={panelHome[role]} replace />;
   }
 
   return (

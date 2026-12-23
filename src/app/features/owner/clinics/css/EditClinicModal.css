@@ -1,137 +1,3 @@
-
-/* =========================================
-   LOGOTIPO
-========================================= */
-
-.clinic-logo-section {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-
-.clinic-logo-info {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 15px 16px;
-  background: #f9fafb;
-  border: 1px solid #e8ebf0;
-  border-radius: 10px;
-}
-
-.clinic-logo-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.clinic-logo-title {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.clinic-logo-title strong {
-  color: #253044;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.clinic-logo-title span {
-  color: #8993a3;
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.clinic-logo-format {
-  flex-shrink: 0;
-  padding: 5px 9px;
-  border-radius: 6px;
-  background: #eef1f6;
-  color: #647084;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-}
-
-.clinic-logo-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.clinic-logo-upload {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid #dce2eb;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #344054;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.clinic-logo-upload:hover:not(:disabled) {
-  background: #f0f4ff;
-  border-color: #aabaff;
-  color: #435bd5;
-}
-
-.clinic-logo-upload:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.clinic-logo-remove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid #f0dada;
-  border-radius: 7px;
-  background: #fff;
-  color: #dc5555;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.clinic-logo-remove:hover:not(:disabled) {
-  background: #fff1f1;
-  border-color: #e9b5b5;
-}
-
-.clinic-logo-upload:disabled,
-.clinic-logo-remove:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.clinic-logo-hint {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #8993a3;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.clinic-logo-hint-dot {
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #22a06b;
-}
-
 /* =========================================
    MODAL
 ========================================= */
@@ -144,7 +10,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgb(15 23 42 / 55%);
+  background: color-mix(in srgb, var(--owner-primary) 55%, transparent);
   backdrop-filter: blur(3px);
 }
 
@@ -155,13 +21,13 @@
   max-height: 90vh;
   overflow-y: auto;
   padding: 26px;
-  background: #fff;
-  border: 1px solid #edf0f4;
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
   border-radius: 14px;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 18%);
-  color: #1e293b;
+  box-shadow: 0 20px 60px color-mix(in srgb, var(--owner-primary) 18%, transparent);
+  color: var(--owner-primary);
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--owner-menu-secondary) transparent;
 }
 
 .clinic-modal-header {
@@ -174,7 +40,7 @@
 
 .clinic-modal-header h2 {
   margin: 0 0 6px;
-  color: #1e293b;
+  color: var(--owner-primary);
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.4px;
@@ -182,7 +48,7 @@
 
 .clinic-modal-header p {
   margin: 0;
-  color: #8490a0;
+  color: var(--owner-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -197,7 +63,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
-  color: #8490a0;
+  color: var(--owner-muted);
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
@@ -205,8 +71,8 @@
 }
 
 .clinic-modal-close:hover:not(:disabled) {
-  background: #f3f5f8;
-  color: #344054;
+  background: var(--owner-surface-tinted);
+  color: var(--owner-primary);
 }
 
 .clinic-modal-close:disabled {
@@ -229,7 +95,7 @@
   flex-direction: column;
   gap: 7px;
   min-width: 0;
-  color: #344054;
+  color: var(--owner-primary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -241,10 +107,10 @@
   min-width: 0;
   height: 41px;
   padding: 0 12px;
-  border: 1px solid #dce2e9;
+  border: 1px solid var(--owner-border);
   border-radius: 8px;
-  background: #fff;
-  color: #253044;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 400;
@@ -252,24 +118,24 @@
 }
 
 .clinic-modal-fields input::placeholder {
-  color: #a0a9b6;
+  color: var(--owner-muted);
 }
 
 .clinic-modal-fields input:hover:not(:disabled),
 .clinic-modal-fields select:hover:not(:disabled) {
-  border-color: #b9c3d1;
+  border-color: var(--owner-selection);
 }
 
 .clinic-modal-fields input:focus,
 .clinic-modal-fields select:focus {
-  outline: none;
-  border-color: #647ce8;
-  box-shadow: 0 0 0 3px rgb(100 124 232 / 12%);
+  outline: 2px solid var(--owner-metric-text);
+  border-color: var(--owner-selection);
+  box-shadow: 0 0 0 3px var(--owner-focus-ring);
 }
 
 .clinic-modal-fields input:disabled,
 .clinic-modal-fields select:disabled {
-  background: #f5f6f8;
+  background: var(--owner-surface-tinted);
   cursor: not-allowed;
 }
 
@@ -285,7 +151,7 @@
   gap: 9px;
   margin-top: 26px;
   padding-top: 19px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid var(--owner-border);
 }
 
 .clinic-modal-actions button {
@@ -302,7 +168,7 @@
 .clinic-btn-delete {
   margin-right: auto;
   border: 1px solid #f0dada;
-  background: #fff;
+  background: var(--owner-surface);
   color: #d94b4b;
 }
 
@@ -312,27 +178,27 @@
 }
 
 .clinic-btn-cancel {
-  border: 1px solid #dce2e9;
-  background: #fff;
-  color: #475467;
+  border: 1px solid var(--owner-border);
+  background: var(--owner-surface);
+  color: var(--owner-muted);
 }
 
 .clinic-btn-cancel:hover:not(:disabled) {
-  background: #f5f6f8;
-  border-color: #c5ccd6;
+  background: var(--owner-surface-tinted);
+  border-color: var(--owner-selection);
 }
 
 .clinic-btn-save {
-  border: 1px solid #435bd5;
-  background: #435bd5;
-  color: #fff;
-  box-shadow: 0 2px 5px rgb(67 91 213 / 15%);
+  border: 1px solid var(--owner-primary);
+  background: var(--owner-primary);
+  color: var(--owner-surface);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--owner-primary) 15%, transparent);
 }
 
 .clinic-btn-save:hover:not(:disabled) {
-  background: #354bc0;
-  border-color: #354bc0;
-  box-shadow: 0 3px 8px rgb(67 91 213 / 20%);
+  background: var(--owner-primary-hover);
+  border-color: var(--owner-primary-hover);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--owner-primary) 20%, transparent);
 }
 
 .clinic-modal-actions button:active:not(:disabled) {
@@ -389,10 +255,6 @@
     gap: 15px;
   }
 
-  .clinic-logo-info {
-    padding: 13px;
-  }
-
   .clinic-modal-actions {
     gap: 7px;
     margin-top: 21px;
@@ -405,12 +267,6 @@
 }
 
 @media (max-width: 380px) {
-  .clinic-logo-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
-  }
-
   .clinic-modal-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;

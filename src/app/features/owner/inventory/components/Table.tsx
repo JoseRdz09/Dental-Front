@@ -1,6 +1,7 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
+import LoadingScreenMin from "../../../../../assets/shared/components/LoadingScreenMin";
 
 import "../css/Table.css";
 
@@ -27,11 +28,7 @@ export function Table<T extends { id?: number }>({
   }, [rows]);
 
   if (!rows) {
-    return (
-      <div className="catalog-table__empty">
-        Cargando registros...
-      </div>
-    );
+    return <LoadingScreenMin variant="section" />;
   }
 
   const shown = rows.filter((r) =>

@@ -1,9 +1,6 @@
-import type { AppointmentFormValues } from "../types/appointmentForm";
 import type {
   AppointmentDetail,
-  AppointmentItemPayload,
   AppointmentPayload,
-  PaymentStatus,
 } from "../services/appointmentService";
 
 export function required<T>(value: T | null | undefined, message: string): T {
@@ -15,32 +12,11 @@ export function required<T>(value: T | null | undefined, message: string): T {
 
 export const toTime = (value: string): number => new Date(value).getTime();
 
-export const round2 = (n: number): number => Math.round(n * 100) / 100;
-
 export const sortByStart = (list: AppointmentDetail[]): AppointmentDetail[] =>
   [...list].sort((a, b) => toTime(a.start) - toTime(b.start));
 
 export const hasId = (item: { id?: number | string | null }): boolean =>
   item.id !== undefined && item.id !== null;
-
-export function getNewItemPayload(
-  item: AppointmentFormValues["items"][number],
-): AppointmentItemPayload {
-  if (item.type === "treatment") {
-    return {
-      type: "treatment",
-      treatment_id: Number(item.treatmentId),
-      quantity: Number(item.quantity),
-    };
-  }
-
-  return {
-    type: item.type,
-    description: item.description.trim(),
-    quantity: Number(item.quantity),
-    unit_price: Number(item.unitPrice),
-  };
-}
 
 /**
  * ¿Hay algo que enviar en el PUT? Un pago nuevo cuenta como cambio.
@@ -58,19 +34,4 @@ export function hasGeneralChanges(
     original.details !== payload.notes ||
     payload.payment !== undefined
   );
-}
-
-/** Recalcula total / saldo / estado de pago a partir de los conceptos finales. */
-export function withPaymentSummary(
-  appointment: AppointmentDetail,
-): AppointmentDetail {
-  const total = round2(
-    appointment.items.reduce((sum, item) => sum + Number(item.total), 0),
-  );
-  const balance = round2(Math.max(total - appointment.paidTotal, 0));
-
-  const paymentStatus: PaymentStatus =
-    appointment.paidTotal <= 0 ? "unpaid" : balance > 0 ? "partial" : "paid";
-
-  return { ...appointment, total, balance, paymentStatus };
 }

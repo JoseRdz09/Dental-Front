@@ -12,6 +12,7 @@ import {
   PackagePlus,
   UserRoundSearch,
   LogOut,
+  LockKeyhole,
   Menu,
   ChevronLeft,
   HandCoins,
@@ -23,12 +24,17 @@ import {
   NotepadText,
 } from "lucide-react";
 
+import FinanceUpgradeDialog from "../app/features/alertplans/components/FinanceUpgradeDialog";
+import InventoryUpgradeDialog from "../app/features/alertplans/components/InventoryUpgradeDialog";
+import PlanUpgradeDialog from "../app/features/alertplans/components/PlanUpgradeDialog";
 import { useAuth } from "../app/features/auth/hooks/useAuth";
-
-type UserRole = "owner" | "admin";
+import { usePlanAccess } from "../app/features/plan-access/hooks/usePlanAccess";
+import type { PlanModule, PlanUpgrade } from "../app/features/plan-access/types/planAccess";
+import { doctorChartPath, doctorPatientsPath, ownerSettingsPath, ownerSubscriptionPath } from "../app/features/auth/panelAccess";
+import type { PanelRole } from "../types/auth";
 
 interface SidebarProps {
-  role: UserRole;
+  role: PanelRole;
   name?: string;
   logo?: string | null;
 }
@@ -37,6 +43,7 @@ interface MenuItem {
   label: string;
   path: string;
   icon: React.ElementType;
+  module?: PlanModule;
 }
 
 interface MenuGroup {
@@ -57,13 +64,13 @@ const ownerMenuGroups: MenuGroup[] = [
     title: "GESTIÓN",
     items: [
       { label: "Tratamientos", path: "/treatments", icon: Pill },
-      { label: "Inventario", path: "/inventory", icon: PackagePlus },
+      { label: "Inventario", path: "/inventory", icon: PackagePlus, module: "inventory" },
     ],
   },
   {
     title: "FINANZAS",
     items: [
-      { label: "Gastos y finanzas", path: "/finances", icon: HandCoins },
+      { label: "Gastos y finanzas", path: "/finances", icon: HandCoins, module: "finance" },
       { label: "Facturación", path: "/billing", icon: CreditCard },
     ],
   },
@@ -74,13 +81,14 @@ const ownerMenuGroups: MenuGroup[] = [
         label: "Plantillas de WhatsApp",
         path: "/whatsapptamplates",
         icon: MessagesCircle,
+        module: "whatsapp",
       },
     ],
   },
   {
     title: "SISTEMA",
     items: [
-      { label: "Configuración", path: "/owner-settings", icon: Settings },
+      { label: "Configuración", path: ownerSettingsPath, icon: Settings },
     ],
   },
 ];
@@ -96,18 +104,18 @@ const adminMenuGroups: MenuGroup[] = [
   {
     title: "ADMINISTRACIÓN",
     items: [
-      { label: "Recetas", path: "/prescription", icon: NotepadText },
       { label: "Pagos y adeudos", path: "/payments", icon: Banknote },
     ],
   },
   {
     title: "COMUNICACIÓN",
     items: [
-      { label: "Seguimiento", path: "/FollowUp", icon: UserRoundSearch },
+      { label: "Seguimiento", path: "/FollowUp", icon: UserRoundSearch, module: "followups" },
       {
         label: "Mensajes y notificaciones",
         path: "/msjnotifications",
         icon: MessageCircle,
+        module: "notifications",
       },
     ],
   },
@@ -119,7 +127,39 @@ const adminMenuGroups: MenuGroup[] = [
   },
 ];
 
+const menuByRole = {
+  owner: ownerMenuGroups,
+  clinic_admin: adminMenuGroups,
+  doctor: [
+    {
+      title: "ATENCIÓN CLÍNICA",
+      items: [
+        { label: "Mis citas", path: "/doctor/appointments", icon: CalendarDays },
+        { label: "Pacientes", path: doctorPatientsPath, icon: Users },
+        { label: "Odontograma", path: doctorChartPath, icon: Users, module: "odontogram" },
+        { label: "Recetas", path: "/prescription", icon: NotepadText, module: "prescriptions" },
+      ],
+    },
+    {
+      title: "SISTEMA",
+      items: [
+        { label: "Mi cuenta", path: "/doctor-settings", icon: Settings },
+      ],
+    },
+  ],
+} satisfies Record<PanelRole, MenuGroup[]>;
+
+const subtitleByRole: Record<PanelRole, string> = {
+  owner: "Panel de organización",
+  clinic_admin: "Panel de clínica",
+  doctor: "Panel del doctor",
+};
+
 const MOBILE_BREAKPOINT = 768;
+const upgradeDialogs: Partial<Record<PlanModule, React.ComponentType<{ upgrade?: PlanUpgrade; onClose: () => void }>>> = {
+  finance: FinanceUpgradeDialog,
+  inventory: InventoryUpgradeDialog,
+};
 
 export default function Sidebar({
   role,
@@ -127,9 +167,12 @@ export default function Sidebar({
   logo,
 }: SidebarProps) {
   const { signOut } = useAuth();
+  const { data, isError: planAccessError } = usePlanAccess();
+  const planAccess = planAccessError ? undefined : data;
   const navigate = useNavigate();
 
   const [collapsed, setCollapsed] = useState(false);
+  const [selectedModule, setSelectedModule] = useState<{ module: PlanModule; label: string } | null>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(
@@ -152,17 +195,22 @@ export default function Sidebar({
   }, []);
 
   const isOwner = role === "owner";
+  const suspended = data?.subscription_active === false;
 
-  const menuGroups = isOwner
-    ? ownerMenuGroups
-    : adminMenuGroups;
+  const menuGroups: MenuGroup[] = menuByRole[role];
+  const visibleGroups = menuGroups.map(({ title, items }) => ({
+    title,
+    items: items.filter(({ module }) => isOwner || !module || planAccess?.modules[module]),
+  })).filter(({ items }) => items.length > 0);
 
   const displayName =
     name || (isOwner ? "Mi organización" : "Mi clínica");
 
-  const subtitle = isOwner
-    ? "Panel de organización"
-    : "Panel de clínica";
+  const subtitle = subtitleByRole[role];
+  const closeUpgradeDialog = () => setSelectedModule(null);
+  const UpgradeDialog = selectedModule && upgradeDialogs[selectedModule.module];
+  const upgrade = selectedModule ? planAccess?.upgrades?.[selectedModule.module] : undefined;
+  const planName = planAccess?.plan?.name;
 
   const handleLogout = async () => {
     try {
@@ -215,27 +263,63 @@ export default function Sidebar({
 
       {/* Navegación */}
       <nav className="sidebar-nav">
-        {menuGroups.map((group) => (
+        {visibleGroups.map((group) => (
           <div className="sidebar-group" key={group.title}>
 
             <p className="sidebar-section-title">
               {group.title}
             </p>
 
-            {group.items.map(({ label, path, icon: Icon }) => (
-              <NavLink
-                key={path}
-                to={path}
-                end
-                title={collapsed ? label : undefined}
-                className={({ isActive }) =>
-                  `sidebar-link ${isActive ? "active" : ""}`
-                }
-              >
-                <Icon size={20} />
-                <span>{label}</span>
-              </NavLink>
-            ))}
+            {group.items.map(({ label, path, icon: Icon, module }) => {
+              if (suspended && !(isOwner && path === ownerSettingsPath)) {
+                return (
+                  <button key={path} type="button" disabled className="sidebar-link sidebar-link--locked" title="Suscripción sin vigencia">
+                    <Icon size={20} aria-hidden="true" />
+                    <span>{label}</span>
+                    <LockKeyhole className="sidebar-link-lock" size={14} aria-hidden="true" />
+                  </button>
+                );
+              }
+
+              if (module && !planAccess?.modules[module]) {
+                const reason = planAccess
+                  ? "Tu plan no incluye este módulo"
+                  : planAccessError ? "No se pudo consultar el plan" : "Consultando acceso del plan";
+                const description = `${label}. ${reason}`;
+
+                return (
+                  <button
+                    key={path}
+                    type="button"
+                    disabled={!planAccess}
+                    onClick={() => setSelectedModule({ module, label })}
+                    className="sidebar-link sidebar-link--locked"
+                    aria-haspopup={planAccess ? "dialog" : undefined}
+                    aria-label={description}
+                    title={description}
+                  >
+                    <Icon size={20} aria-hidden="true" />
+                    <span>{label}</span>
+                    <LockKeyhole className="sidebar-link-lock" size={14} aria-hidden="true" />
+                  </button>
+                );
+              }
+
+              return (
+                <NavLink
+                  key={path}
+                  to={suspended && path === ownerSettingsPath ? ownerSubscriptionPath : path}
+                  end={path !== doctorChartPath}
+                  title={collapsed ? label : undefined}
+                  className={({ isActive }) =>
+                    `sidebar-link ${isActive ? "active" : ""}`
+                  }
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{label}</span>
+                </NavLink>
+              );
+            })}
 
           </div>
         ))}
@@ -254,6 +338,14 @@ export default function Sidebar({
         </button>
       </div>
 
+      {!suspended && (UpgradeDialog ? <UpgradeDialog upgrade={upgrade} onClose={closeUpgradeDialog} /> : selectedModule && (
+        <PlanUpgradeDialog
+          title={selectedModule.label}
+          upgrade={upgrade}
+          description={planName ? `El plan ${planName} no incluye este módulo.` : "El plan actual no incluye este módulo."}
+          onClose={closeUpgradeDialog}
+        />
+      ))}
     </aside>
   );
 }

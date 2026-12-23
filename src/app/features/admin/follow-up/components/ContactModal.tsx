@@ -1,5 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
+import LoadingScreenMin from '../../../../../assets/shared/components/LoadingScreenMin';
 
 import { useFollowUpHistory } from '../hooks/useFollowUpHistory';
 import { useRegisterFollowUp } from '../hooks/useRegisterFollowUp';
@@ -399,7 +400,7 @@ export default function ContactModal({
           </div>
 
           {historyQuery.isPending ? (
-            <p className="hint">Cargando historial...</p>
+            <LoadingScreenMin variant="section" />
           ) : historyQuery.isError ? (
             <p className="hint">
               No se pudo consultar el historial.

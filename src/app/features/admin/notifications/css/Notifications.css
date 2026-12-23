@@ -14,7 +14,7 @@
   gap: 4px;
   margin-bottom: 20px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--sg-border);
+  border-bottom: 1px solid var(--admin-border);
   scrollbar-width: none;
 }
 
@@ -29,7 +29,7 @@
   min-height: 42px;
   margin-bottom: -1px;
   padding: 0 16px;
-  color: var(--sg-muted);
+  color: var(--admin-muted);
   font-family: inherit;
   font-size: 13px;
   font-weight: 650;
@@ -44,17 +44,17 @@
 }
 
 .sg-tab:hover {
-  color: var(--sg-primary);
+  color: var(--admin-blue);
 }
 
 .sg-tab.active {
-  color: var(--sg-primary-dark);
+  color: var(--admin-blue);
   font-weight: 700;
-  border-bottom-color: var(--sg-primary);
+  border-bottom-color: var(--admin-blue);
 }
 
 .sg-tab:focus-visible {
-  outline: 3px solid rgb(37 99 235 / 20%);
+  outline: 2px solid var(--admin-blue);
   outline-offset: -3px;
   border-radius: 8px 8px 0 0;
 }
@@ -62,14 +62,14 @@
 .sg-tab-badge {
   min-width: 20px;
   padding: 2px 7px;
-  color: var(--sg-primary-dark);
+  color: var(--admin-navy);
   font-size: 11px;
   font-weight: 750;
   line-height: 1.4;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
+  background: var(--admin-sky);
+  border: 1px solid var(--admin-border);
   border-radius: 20px;
   transition:
     color 0.2s ease,
@@ -78,9 +78,9 @@
 }
 
 .sg-tab.active .sg-tab-badge {
-  color: #ffffff;
-  background: var(--sg-primary);
-  border-color: var(--sg-primary);
+  color: var(--admin-surface);
+  background: var(--admin-blue);
+  border-color: var(--admin-blue);
 }
 
 /* =========================================
@@ -92,7 +92,7 @@
   align-items: center;
   align-self: flex-start;
   gap: 9px;
-  color: #475569;
+  color: var(--admin-muted);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -102,12 +102,12 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--sg-primary);
+  accent-color: var(--admin-blue);
   cursor: pointer;
 }
 
 .sg-check input:focus-visible {
-  outline: 3px solid rgb(37 99 235 / 20%);
+  outline: 2px solid var(--admin-blue);
   outline-offset: 2px;
 }
 
@@ -115,12 +115,12 @@
   align-self: flex-start;
   min-height: 37px;
   padding: 0 13px;
-  color: #334155;
+  color: var(--admin-navy);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--admin-background);
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
   cursor: pointer;
   transition:
@@ -129,11 +129,11 @@
 }
 
 .sg-select:hover {
-  border-color: #93c5fd;
+  border-color: var(--admin-sky);
 }
 
 .sg-select:focus-visible {
-  outline: 3px solid rgb(37 99 235 / 20%);
+  outline: 2px solid var(--admin-blue);
   outline-offset: 2px;
 }
 

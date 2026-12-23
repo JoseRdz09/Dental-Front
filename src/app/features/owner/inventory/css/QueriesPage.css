@@ -1,0 +1,299 @@
+
+/* ========================================
+   INVENTORY QUERIES
+   Consultas de inventario
+======================================== */
+
+.queries-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--owner-primary);
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.queries-page__section-header h3 {
+  margin: 0;
+
+  color: var(--owner-primary);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.queries-page__section-header p {
+  margin: 5px 0 0;
+
+  color: var(--owner-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   FILTERS
+======================================== */
+
+.queries-page__filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  width: 100%;
+  padding: 18px;
+
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 12px;
+
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--owner-primary) 3%, transparent);
+}
+
+.queries-page__filters--dates {
+  align-items: flex-end;
+}
+
+.queries-page__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  width: 100%;
+  max-width: 230px;
+  min-width: 0;
+}
+
+.queries-page__field label {
+  color: var(--owner-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.queries-page__field input,
+.queries-page__field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+
+  color: var(--owner-primary);
+  background: var(--owner-surface-tinted);
+
+  border: 1px solid var(--owner-border);
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 0.84rem;
+
+  outline: none;
+  cursor: pointer;
+
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.queries-page__field input:hover,
+.queries-page__field select:hover {
+  border-color: var(--owner-selection);
+  background: var(--owner-surface);
+}
+
+.queries-page__field input:focus,
+.queries-page__field select:focus {
+  border-color: var(--owner-selection);
+  background: var(--owner-surface);
+  outline: 2px solid var(--owner-metric-text);
+  box-shadow: 0 0 0 3px var(--owner-focus-ring);
+}
+
+/* Conteo de resultados */
+
+.queries-page__count {
+  margin-left: auto;
+  padding-bottom: 11px;
+
+  color: var(--owner-muted);
+  font-size: 0.77rem;
+  font-weight: 600;
+}
+
+/* ========================================
+   METRICS
+======================================== */
+
+.queries-page__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.queries-page__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  min-width: 0;
+  padding: 20px;
+
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 12px;
+
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--owner-primary) 3%, transparent);
+}
+
+.queries-page__metric-label {
+  color: var(--owner-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.queries-page__metric strong {
+  color: var(--owner-metric-text);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.queries-page__metric-description {
+  color: var(--owner-muted);
+  font-size: 0.73rem;
+}
+
+/* ========================================
+   SECTION
+======================================== */
+
+.queries-page__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  min-width: 0;
+  padding: 20px;
+
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 12px;
+
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--owner-primary) 3%, transparent);
+}
+
+.queries-page__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ========================================
+   TABLE
+======================================== */
+
+.queries-page__table {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ========================================
+   STATES
+======================================== */
+
+.queries-state {
+  margin: 0;
+  padding: 24px;
+
+  color: var(--owner-muted);
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 10px;
+
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.queries-state--error {
+  color: #b42318;
+  background: #fff7f6;
+  border-color: #f4d2cf;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 768px) {
+  .queries-page__metrics {
+    gap: 12px;
+  }
+
+  .queries-page__metric {
+    padding: 16px;
+  }
+
+  .queries-page__metric strong {
+    font-size: 1.3rem;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+  .queries-page {
+    gap: 16px;
+  }
+
+  .queries-page__filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .queries-page__field {
+    max-width: none;
+  }
+
+  .queries-page__count {
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .queries-page__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .queries-page__metric {
+    padding: 17px;
+  }
+
+  .queries-page__section {
+    padding: 15px;
+  }
+
+  .queries-page__section-header h3 {
+    font-size: 0.94rem;
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .queries-page__field input,
+  .queries-page__field select {
+    transition: none;
+  }
+}

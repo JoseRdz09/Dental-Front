@@ -5,7 +5,51 @@
 .sidebar-layout {
   display: flex;
   min-height: 100vh;
-  background: #f8fafc;
+  background: var(--admin-background, #f8fafc);
+}
+
+.sidebar-layout--admin,
+.admin-theme {
+  --admin-navy: #123653;
+  --admin-blue: #1769AA;
+  --admin-sky: #54B4DF;
+  --admin-background: #F7FAFD;
+  --admin-surface: #FFFFFF;
+  --admin-muted: #64748B;
+  --admin-border: #DCE5ED;
+  --admin-focus-ring: color-mix(in srgb, var(--admin-sky) 25%, transparent);
+  --admin-overlay: color-mix(in srgb, var(--admin-navy) 48%, transparent);
+}
+
+.panel-context-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 24px;
+}
+
+.panel-context-picker select {
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--admin-border, #cbd5e1);
+  border-radius: 6px;
+  background: var(--admin-surface, #fff);
+  color: var(--admin-navy, #172554);
+  font: inherit;
+}
+
+.plan-module-state {
+  margin: 24px;
+  padding: 24px;
+  border: 1px solid var(--owner-border, var(--admin-border, #dce5ed));
+  border-radius: 12px;
+  background: var(--owner-surface, var(--admin-surface, #fff));
+}
+
+.plan-module-state :is(a, button) {
+  color: var(--owner-primary, var(--admin-blue, #1769aa));
+  font: inherit;
 }
 
 /* ==============================
@@ -18,8 +62,8 @@
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
-  background: #172554;
-  color: #f8fafc;
+  background: var(--admin-navy, #172554);
+  color: var(--admin-background, #f8fafc);
   overflow-x: hidden;
   transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease;
 }
@@ -45,7 +89,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--admin-surface, #ffffff);
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
@@ -69,7 +113,7 @@
 .sidebar-brand h2 {
   margin: 0;
   overflow: hidden;
-  color: #ffffff;
+  color: var(--admin-surface, #ffffff);
   font-size: 15px;
   font-weight: 700;
   line-height: 1.35;
@@ -79,7 +123,7 @@
 .sidebar-brand span {
   display: block;
   margin-top: 4px;
-  color: #bfdbfe;
+  color: var(--admin-border, #bfdbfe);
   font-size: 11px;
   font-weight: 500;
 }
@@ -98,7 +142,7 @@
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
-  color: #cbd5e1;
+  color: var(--admin-border, #cbd5e1);
   font: inherit;
   font-size: 13px;
   white-space: nowrap;
@@ -107,8 +151,8 @@
 }
 
 .sidebar-toggle:hover {
-  background: #1e3a8a;
-  color: #ffffff;
+  background: var(--admin-blue, #1e3a8a);
+  color: var(--admin-surface, #ffffff);
 }
 
 .sidebar-toggle svg {
@@ -120,7 +164,7 @@
 ================================ */
 .sidebar-section-title {
   margin: 0 10px 12px;
-  color: #93c5fd;
+  color: var(--admin-sky, #93c5fd);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -144,7 +188,7 @@
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
-  color: #cbd5e1;
+  color: var(--admin-border, #cbd5e1);
   text-decoration: none;
   text-align: left;
   font: inherit;
@@ -158,16 +202,28 @@
   flex-shrink: 0;
 }
 
+:is(.sidebar-layout--admin, .admin-theme) :is(.sidebar-link, .sidebar-toggle) svg {
+  color: var(--admin-sky);
+}
+
+:is(.sidebar-layout--admin, .admin-theme) :is(.sidebar-link.active, .sidebar-toggle:hover, .logout-button:hover) svg {
+  color: inherit;
+}
+
+:is(.sidebar-layout--admin, .admin-theme) .sidebar-logo svg {
+  color: var(--admin-blue);
+}
+
 .sidebar-link:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
 }
 
 .sidebar-link.active {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--admin-blue, #2563eb);
+  color: var(--admin-surface, #ffffff);
   border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 3px 10px var(--admin-focus-ring, rgba(37, 99, 235, 0.2));
 }
 
 /* ==============================
@@ -199,6 +255,19 @@
   flex: 1;
   min-width: 0;
   transition: padding 0.25s ease;
+}
+
+.plan-module-state {
+  margin: 24px;
+  padding: 24px;
+  border: 1px solid var(--owner-border, var(--admin-border, #dce5ed));
+  border-radius: 12px;
+  background: var(--owner-surface, var(--admin-surface, #fff));
+}
+
+.plan-module-state :is(a, button) {
+  color: var(--owner-primary, var(--admin-blue, #1769aa));
+  font: inherit;
 }
 
 /* ==============================

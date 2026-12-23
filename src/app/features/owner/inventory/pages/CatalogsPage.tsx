@@ -3,47 +3,21 @@ import { useQuery } from "@tanstack/react-query";
 
 import type {
   Category,
+  CatalogOption,
   Option,
   Product,
   Supplier,
 } from "../types/types";
 
 import { opts } from "../utils/utils";
-import { api } from "../services/api";
+import { api } from "../services/inventoryService";
 import { Catalog } from "../components/Catalog";
+import type { CatalogEditorProps } from "../components/Catalog";
+import { Form } from "../components/Form";
 import { useAuth } from "../../../auth/hooks/useAuth";
+import LoadingScreenMin from "../../../../../assets/shared/components/LoadingScreenMin";
 
 import "../css/CatalogsPage.css";
-
-// ========================================
-// ESTADOS REUTILIZABLES
-// ========================================
-
-function CatalogStatus({
-  children,
-  type = "info",
-}: {
-  children: React.ReactNode;
-  type?: "info" | "error";
-}) {
-  return (
-    <div
-      className={`catalog-pages__status catalog-pages__status--${type}`}
-      role={type === "error" ? "alert" : "status"}
-    >
-      {children}
-    </div>
-  );
-}
-
-function CatalogLoading({ children }: { children: React.ReactNode }) {
-  return (
-    <CatalogStatus>
-      <span className="catalog-pages__loader" />
-      {children}
-    </CatalogStatus>
-  );
-}
 
 // ========================================
 // CATEGORÍAS
@@ -95,97 +69,69 @@ export const Suppliers = () => (
 // PRODUCTOS
 // ========================================
 
-export function Products() {
-  const {
-    activeClinic,
-    loading: authLoading,
-  } = useAuth();
-
+function ProductEditor(props: CatalogEditorProps) {
+  const { activeClinic, loading: authLoading } = useAuth();
   const clinicId = activeClinic?.id;
 
   const {
     data: cats = [],
-    isLoading,
-    isError,
+    isPending,
+    isLoadingError,
     error,
-  } = useQuery<Category[]>({
-    queryKey: ["inventory", "categories", clinicId],
+  } = useQuery<CatalogOption[]>({
+    queryKey: ["inventory", "categories", clinicId, "options"],
     queryFn: () =>
-      api<Category[]>(
-        `inventory/categories?clinic_id=${clinicId}`
+      api<CatalogOption[]>(
+        `inventory/categories?clinic_id=${clinicId}&view=options`
       ),
     enabled: !authLoading && !!clinicId,
   });
 
-  if (authLoading) {
+  if (isPending) {
+    return <LoadingScreenMin variant="section" />;
+  }
+
+  if (isLoadingError) {
     return (
-      <div className="catalog-pages">
-        <CatalogLoading>
-          Cargando sesión...
-        </CatalogLoading>
+      <div className="catalog-pages__status catalog-pages__status--error" role="alert">
+        {error instanceof Error ? error.message : "Error al cargar las categorías."}
       </div>
     );
   }
 
-  if (!clinicId) {
-    return (
-      <div className="catalog-pages">
-        <CatalogStatus>
-          Debes seleccionar una clínica activa.
-        </CatalogStatus>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <div className="catalog-pages">
-        <CatalogLoading>
-          Cargando categorías...
-        </CatalogLoading>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="catalog-pages">
-        <CatalogStatus type="error">
-          {error instanceof Error
-            ? error.message
-            : "Error al cargar las categorías."}
-        </CatalogStatus>
-      </div>
-    );
-  }
+  const productTypes: Option[] = [
+    ["material", "Material"],
+    ["medicamento", "Medicamento"],
+    ["insumo", "Insumo"],
+  ];
 
   return (
+    <Form
+      {...props}
+      fields={[
+        ["code", "Código"],
+        ["name", "Nombre"],
+        ["category_id", "Categoría", opts(cats)],
+        ["type", "Tipo", productTypes],
+        ["unit", "Unidad (pieza, caja, ml)"],
+        ["min_stock", "Existencia mínima", "number"],
+      ]}
+    />
+  );
+}
+
+type CatalogProduct = Product & { category: CatalogOption | null };
+
+export function Products() {
+  return (
     <div className="catalog-pages">
-      <Catalog<Product>
+      <Catalog<CatalogProduct>
         path="products"
-        fields={[
-          ["code", "Código"],
-          ["name", "Nombre"],
-          ["category_id", "Categoría", opts(cats)],
-          [
-            "type",
-            "Tipo",
-            ["material", "medicamento", "insumo"].map(
-              (x): Option => [x, x]
-            ),
-          ],
-          ["unit", "Unidad (pieza, caja, ml)"],
-          ["min_stock", "Existencia mínima", "number"],
-        ]}
+        editor={ProductEditor}
         cols={[
           ["Código", (r) => r.code],
           ["Nombre", (r) => r.name],
-          [
-            "Categoría",
-            (r) =>
-              cats.find((c) => c.id === r.category_id)?.name ??
-              "Sin categoría",
-          ],
+          ["Categoría", (r) => r.category?.name ?? "Sin categoría"],
           ["Tipo", (r) => r.type],
           ["Unidad", (r) => r.unit],
         ]}

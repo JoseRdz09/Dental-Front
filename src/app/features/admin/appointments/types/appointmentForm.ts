@@ -9,6 +9,7 @@ export type AppointmentFormItem =
       type: "treatment";
       treatmentId: number;
       quantity: number;
+      savedPrice?: { description: string; unitPrice: number; total: number };
     }
   | {
       id?: number;
@@ -62,4 +63,5 @@ export interface PaymentFormValues {
 export type AppointmentSubmitValues = Omit<AppointmentFormValues, "payment"> & {
   payment: { amount: number; method: PaymentMethod; reference: string | null } | null;
   idempotencyKey: string;
+  originalItemIds?: number[];
 };

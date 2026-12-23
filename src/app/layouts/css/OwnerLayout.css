@@ -1,0 +1,101 @@
+.sidebar-layout--owner {
+  --owner-primary: #18382D;
+  --owner-avatar-text: #19372C;
+  --owner-primary-hover: #163927;
+  --owner-accent: #DBEFAD;
+  --owner-avatar-background: #D1E6AC;
+  --owner-selection: #79A15A;
+  --owner-metric-text: #345642;
+  --owner-muted: #516A5D;
+  --owner-menu-secondary: #C6D8CC;
+  --owner-menu-logout: #E9F3E5;
+  --owner-surface: #fff;
+  --owner-border: color-mix(in srgb, var(--owner-menu-secondary) 65%, var(--owner-surface));
+  --owner-surface-tinted: color-mix(in srgb, var(--owner-menu-logout) 55%, var(--owner-surface));
+  --owner-focus-ring: color-mix(in srgb, var(--owner-selection) 24%, transparent);
+}
+
+.sidebar-layout--owner:has(> .sidebar-content > :is(
+  .dashboard-page,
+  .clinics-organizations,
+  .clinic-team-page,
+  .treatments-page,
+  .inventory,
+  .fin,
+  .settings-page,
+  .payroll-coming-soon,
+  .billing-coming-soon
+)) {
+  background: var(--owner-surface-tinted);
+}
+
+.sidebar-layout--owner .sidebar {
+  background: var(--owner-primary);
+  color: var(--owner-menu-logout);
+}
+
+.sidebar-layout--owner .sidebar-logo {
+  background: var(--owner-avatar-background);
+  border-color: var(--owner-selection);
+  color: var(--owner-avatar-text);
+}
+
+.sidebar-layout--owner .sidebar-brand h2 {
+  color: var(--owner-menu-logout);
+}
+
+.sidebar-layout--owner :is(.sidebar-brand span, .sidebar-toggle, .sidebar-link) {
+  color: var(--owner-menu-secondary);
+}
+
+.sidebar-layout--owner .sidebar-section-title {
+  color: var(--owner-accent);
+}
+
+.sidebar-layout--owner .logout-button {
+  color: var(--owner-menu-logout);
+}
+
+.sidebar-layout--owner :is(.sidebar-link:not(:disabled), .sidebar-toggle):hover {
+  background: var(--owner-metric-text);
+  color: var(--owner-menu-logout);
+}
+
+.sidebar-layout--owner .sidebar-link--locked {
+  position: relative;
+  background: transparent;
+  color: var(--owner-menu-secondary);
+  opacity: 0.8;
+}
+
+.sidebar-layout--owner .sidebar-link--locked:disabled {
+  cursor: not-allowed;
+}
+
+.sidebar-link-lock {
+  margin-inline-start: auto;
+}
+
+.sidebar.collapsed .sidebar-link-lock {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: 5px;
+  width: 11px;
+  height: 11px;
+}
+
+.sidebar-layout--owner .sidebar-link.active {
+  background: var(--owner-accent);
+  border-color: var(--owner-selection);
+  color: var(--owner-primary);
+  box-shadow: 0 3px 10px var(--owner-focus-ring);
+}
+
+.sidebar-layout--owner :is(.sidebar-link, .sidebar-toggle):focus-visible {
+  outline: 2px solid var(--owner-selection);
+  outline-offset: 2px;
+}
+
+.sidebar-layout--owner .sidebar-bottom {
+  border-top-color: color-mix(in srgb, var(--owner-menu-secondary) 24%, transparent);
+}

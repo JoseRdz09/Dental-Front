@@ -69,6 +69,11 @@ export function appointmentItemsToFormItems(
         type: "treatment",
         treatmentId: Number(item.treatmentId),
         quantity: Number(item.quantity),
+        savedPrice: {
+          description: item.description,
+          unitPrice: item.unitPrice,
+          total: item.total,
+        },
       };
     }
 

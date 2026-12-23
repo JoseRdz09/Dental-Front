@@ -8,6 +8,7 @@ import {
   usePatientPaymentActions,
 } from "../hooks/usePatientAccount";
 import { toCents } from "./AppointmentPaymentFields";
+import "../css/PaymentModal.css";
 
 interface Props {
   clinicId: number;
@@ -132,7 +133,7 @@ export default function PatientPaymentModal({
   return (
     <dialog
       ref={dialogRef}
-      className="appt-modal"
+      className="appt-modal pay-modal"
       aria-labelledby="debt-modal-title"
       onClose={onClose}
       onCancel={(e) => saving && e.preventDefault()}

@@ -24,27 +24,27 @@ export const patientKeys = {
 
   lists: () => [...patientKeys.all, "list"] as const,
 
-  list: (page: number, search: string) =>
-    [...patientKeys.lists(), { page, search }] as const,
+  list: (page: number, search: string, clinicId?: number) =>
+    [...patientKeys.lists(), { page, search, clinicId }] as const,
 
   details: () => [...patientKeys.all, "detail"] as const,
 
   detail: (id: number) =>
     [...patientKeys.details(), id] as const,
 
-  directory: () => [...patientKeys.all, "directory"] as const,
+  directory: (clinicId?: number) => [...patientKeys.all, "directory", clinicId] as const,
 };
 
 /**
  * Obtener pacientes con paginación y búsqueda.
  */
-export function usePatients(page = 1, search = "") {
+export function usePatients(page = 1, search = "", clinicId?: number) {
   const normalizedSearch = search.trim();
 
   return useQuery({
-    queryKey: patientKeys.list(page, normalizedSearch),
+    queryKey: patientKeys.list(page, normalizedSearch, clinicId),
 
-    queryFn: () => getPatients(page, normalizedSearch),
+    queryFn: () => getPatients(page, normalizedSearch, clinicId),
 
     staleTime: 1000 * 60 * 2,
 
@@ -70,11 +70,11 @@ export function usePatient(id: number | null) {
 /**
  * Obtener directorio de pacientes.
  */
-export function usePatientDirectory() {
+export function usePatientDirectory(clinicId?: number) {
   return useQuery({
-    queryKey: patientKeys.directory(),
+    queryKey: patientKeys.directory(clinicId),
 
-    queryFn: getPatientDirectory,
+    queryFn: () => getPatientDirectory(clinicId),
 
     staleTime: 1000 * 60 * 5,
 
@@ -85,12 +85,12 @@ export function usePatientDirectory() {
 /**
  * Registrar paciente.
  */
-export function useCreatePatient() {
+export function useCreatePatient(clinicId?: number) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: PatientPayload) =>
-      createPatient(payload),
+      createPatient(payload, clinicId),
 
     onSuccess: () => {
       queryClient.invalidateQueries({

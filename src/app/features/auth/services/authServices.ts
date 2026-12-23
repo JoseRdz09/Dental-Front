@@ -29,7 +29,7 @@ export async function login(
 export function getCurrentUser(): Promise<MeResponse> {
   if (!currentUserRequest) {
     const request = api
-      .get<MeResponse>("/api/user")
+      .post<MeResponse>("/api/session/window")
       .then(({ data }) => data);
 
     currentUserRequest = request;

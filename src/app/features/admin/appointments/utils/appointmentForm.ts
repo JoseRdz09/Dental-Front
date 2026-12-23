@@ -38,6 +38,8 @@ const FIELD_LABELS: Record<string, string> = {
   status: "Estado",
   notes: "Detalles",
   items: "Conceptos",
+  expected_item_ids: "Conceptos",
+  remove_item_ids: "Conceptos",
   payment: "Pago",
   "payment.amount": "Monto del pago",
   "payment.method": "Método de pago",
@@ -133,8 +135,7 @@ export const normalizeValues = (
 
     return item.type === "treatment"
       ? {
-          id: item.id,
-          type: "treatment",
+          ...item,
           treatmentId: Number(item.treatmentId),
           quantity,
         }
@@ -154,13 +155,19 @@ export const buildItemRows = (
 ) =>
   items.map((item) => {
     if (item.type === "treatment") {
+      if (item.savedPrice) {
+        return { item, ...item.savedPrice, inactive: false };
+      }
+
       const treatment = treatments.find(
         (t) => Number(t.id) === Number(item.treatmentId),
       );
+      const unitPrice = treatment ? Number(treatment.price) : null;
       return {
         item,
         description: treatment?.name ?? `Tratamiento #${item.treatmentId}`,
-        unitPrice: treatment ? Number(treatment.price) : null,
+        unitPrice,
+        total: toCents((unitPrice ?? 0) * item.quantity) / 100,
         inactive: !treatment || treatment.is_active === false,
       };
     }
@@ -168,6 +175,7 @@ export const buildItemRows = (
       item,
       description: item.description,
       unitPrice: Number(item.unitPrice),
+      total: toCents(Number(item.unitPrice) * item.quantity) / 100,
       inactive: false,
     };
   });
@@ -176,9 +184,9 @@ export type ItemRow = ReturnType<typeof buildItemRows>[number];
 
 export const getEstimatedTotal = (rows: ItemRow[]) =>
   rows.reduce(
-    (sum, r) => sum + (r.unitPrice ?? 0) * (Number(r.item.quantity) || 1),
+    (sum, row) => sum + toCents(row.total),
     0,
-  );
+  ) / 100;
 
 /* ---------- Validación y envío ---------- */
 
@@ -197,6 +205,7 @@ export const getValidationError = (
   const today = getLocalDate(now);
   const keepingDate = isEdit && date === initial.date;
   const keepingStart = keepingDate && startTime === initial.startTime;
+  const keepingEnd = keepingDate && endTime === initial.endTime;
 
   if (!date) return "Selecciona una fecha para la cita.";
   if (date < today && !keepingDate)
@@ -223,7 +232,7 @@ export const getValidationError = (
   if (!keepingStart && !isStepAligned(startTime))
     return "La hora de inicio debe avanzar en intervalos de 5 minutos.";
 
-  if (!isStepAligned(endTime))
+  if (!keepingEnd && !isStepAligned(endTime))
     return "La hora de finalización debe avanzar en intervalos de 5 minutos.";
 
   if (

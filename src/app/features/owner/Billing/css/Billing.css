@@ -1,16 +1,16 @@
 
-.coming-soon {
+.billing-coming-soon {
   min-height: 100%;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  background: #f8fafc;
+  background: var(--owner-surface-tinted);
   box-sizing: border-box;
 }
 
-.coming-soon__container {
+.billing-coming-soon .coming-soon__container {
   width: 100%;
   max-width: 540px;
   text-align: center;
@@ -19,25 +19,25 @@
   align-items: center;
 }
 
-.coming-soon__icon {
+.billing-coming-soon .coming-soon__icon {
   width: 76px;
   height: 76px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #dbeafe;
+  background: var(--owner-accent);
+  color: var(--owner-primary);
+  border: 1px solid var(--owner-selection);
   border-radius: 22px;
   margin-bottom: 26px;
 }
 
-.coming-soon__icon svg {
+.billing-coming-soon .coming-soon__icon svg {
   width: 34px;
   height: 34px;
 }
 
-.coming-soon__badge {
+.billing-coming-soon .coming-soon__badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -50,16 +50,16 @@
   margin-bottom: 22px;
 }
 
-.coming-soon__dot {
+.billing-coming-soon .coming-soon__dot {
   width: 7px;
   height: 7px;
   background: #3b82f6;
   border-radius: 50%;
-  animation: pulse 1.8s infinite;
+  animation: billing-status-pulse 1.8s infinite;
 }
 
-.coming-soon h1 {
-  color: #172554;
+.billing-coming-soon h1 {
+  color: var(--owner-primary);
   font-size: clamp(30px, 5vw, 42px);
   font-weight: 750;
   letter-spacing: -1.5px;
@@ -67,33 +67,33 @@
   margin: 0;
 }
 
-.coming-soon h1 span {
+.billing-coming-soon h1 span {
   display: block;
-  color: #2563eb;
+  color: var(--owner-metric-text);
 }
 
-.coming-soon__description {
+.billing-coming-soon .coming-soon__description {
   max-width: 430px;
-  color: #64748b;
+  color: var(--owner-muted);
   font-size: 15px;
   line-height: 1.8;
   margin: 20px 0 28px;
 }
 
-.coming-soon__divider {
+.billing-coming-soon .coming-soon__divider {
   width: 55px;
   height: 3px;
-  background: #dbeafe;
+  background: var(--owner-selection);
   border-radius: 10px;
 }
 
-.coming-soon__footer {
+.billing-coming-soon .coming-soon__footer {
   margin-top: 22px;
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 12px;
 }
 
-@keyframes pulse {
+@keyframes billing-status-pulse {
   0%, 100% {
     opacity: 1;
     box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.3);
@@ -105,11 +105,11 @@
 }
 
 @media (max-width: 480px) {
-  .coming-soon {
+  .billing-coming-soon {
     padding: 30px 18px;
   }
 
-  .coming-soon__description {
+  .billing-coming-soon .coming-soon__description {
     font-size: 14px;
   }
 }

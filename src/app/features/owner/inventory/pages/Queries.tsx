@@ -1,10 +1,13 @@
 
 import type { Batch, Product, Report } from "../types/types";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { money, day, daysLeft } from "../utils/utils";
 import { Table } from "../components/Table";
 import { useData } from "../hooks/useData";
+import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
+
+import "../css/QueriesPage.css";
 
 // ========================================
 // EXISTENCIAS
@@ -17,24 +20,42 @@ export function Stock() {
     error,
   } = useData<Product[]>("inventory/stock");
 
-  const low = (r: Product) =>
-    +(r.available || 0) <= +r.min_stock;
+  const low = (product: Product) =>
+    Number(product.available || 0) <= Number(product.min_stock);
 
-  if (loading && !rows) return <p>Cargando inventario...</p>;
-  if (error) return <p role="alert">{error}</p>;
+  if (loading && !rows) {
+    return <LoadingScreen variant="section" />;
+  }
+
+  if (error) {
+    return <p className="queries-state queries-state--error" role="alert">{error}</p>;
+  }
 
   return (
-    <Table
-      rows={rows ?? []}
-      tone={(r) => low(r) ? "warn" : ""}
-      cols={[
-        ["Producto", (r) => r.name],
-        ["Disponible", (r) => `${+(r.available || 0)} ${r.unit}`],
-        ["Total con caducados", (r) => +(r.total || 0)],
-        ["Mínimo", (r) => +r.min_stock],
-        ["Estado", (r) => low(r) ? "Reabastecer" : "Suficiente"],
-      ]}
-    />
+    <section className="queries-page">
+      <div className="queries-page__table">
+        <Table
+          rows={rows ?? []}
+          tone={(product) => low(product) ? "warn" : ""}
+          cols={[
+            ["Producto", (product) => product.name],
+            [
+              "Disponible",
+              (product) => `${Number(product.available || 0)} ${product.unit}`,
+            ],
+            [
+              "Total con caducados",
+              (product) => Number(product.total || 0),
+            ],
+            ["Mínimo", (product) => Number(product.min_stock)],
+            [
+              "Estado",
+              (product) => low(product) ? "Reabastecer" : "Suficiente",
+            ],
+          ]}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -51,54 +72,81 @@ export function Expirations() {
 
   const [days, setDays] = useState(90);
 
-  const rows = (all ?? []).filter(
-    (b) => b.expires_at && daysLeft(b.expires_at) <= days
-  );
+  const rows = (all ?? []).filter((batch) => {
+    if (!batch.expires_at) return false;
 
-  if (loading && !all) return <p>Cargando lotes...</p>;
-  if (error) return <p role="alert">{error}</p>;
+    // Incluye lotes caducados y los próximos a vencer.
+    return daysLeft(batch.expires_at) <= days;
+  });
+
+  if (loading && !all) {
+    return <LoadingScreen variant="section" />;
+  }
+
+  if (error) {
+    return <p className="queries-state queries-state--error" role="alert">{error}</p>;
+  }
 
   return (
-    <>
-      <label>
-        Caducan en los próximos
+    <section className="queries-page">
 
-        <select
-          value={days}
-          onChange={(e) => setDays(+e.target.value)}
-        >
-          {[30, 60, 90, 180, 365].map((d) => (
-            <option key={d} value={d}>
-              {d} días
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="queries-page__filters">
+        <div className="queries-page__field">
+          <label htmlFor="expiration-days">
+            Mostrar caducidades
+          </label>
 
-      <Table
-        rows={rows}
-        tone={(r) =>
-          daysLeft(r.expires_at!) < 0
-            ? "bad"
-            : daysLeft(r.expires_at!) <= 30
-              ? "warn"
-              : ""
-        }
-        cols={[
-          ["Producto", (r) => r.product.name],
-          ["Lote", (r) => r.lot],
-          ["Vence", (r) => day(r.expires_at!)],
-          ["Cantidad", (r) => +r.quantity],
-          [
-            "Estado",
-            (r) =>
-              daysLeft(r.expires_at!) < 0
-                ? "Caducado"
-                : `${daysLeft(r.expires_at!)} días`,
-          ],
-        ]}
-      />
-    </>
+          <select
+            id="expiration-days"
+            value={days}
+            onChange={(e) => setDays(Number(e.target.value))}
+          >
+            {[30, 60, 90, 180, 365].map((value) => (
+              <option key={value} value={value}>
+                Próximos {value} días
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <span className="queries-page__count">
+          {rows.length} {rows.length === 1 ? "lote encontrado" : "lotes encontrados"}
+        </span>
+      </div>
+
+      <div className="queries-page__table">
+        <Table
+          rows={rows}
+          tone={(batch) => {
+            const remaining = daysLeft(batch.expires_at!);
+
+            return remaining < 0
+              ? "bad"
+              : remaining <= 30
+                ? "warn"
+                : "";
+          }}
+          cols={[
+            ["Producto", (batch) => batch.product.name],
+            ["Lote", (batch) => batch.lot],
+            ["Vence", (batch) => day(batch.expires_at!)],
+            ["Cantidad", (batch) => Number(batch.quantity)],
+            [
+              "Estado",
+              (batch) => {
+                const remaining = daysLeft(batch.expires_at!);
+
+                return remaining < 0
+                  ? "Caducado"
+                  : remaining === 0
+                    ? "Caduca hoy"
+                    : `${remaining} días`;
+              },
+            ],
+          ]}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -112,81 +160,131 @@ export function Reports() {
     to: "",
   });
 
-  const [submitted, setSubmitted] = useState({
-    from: "",
-    to: "",
-  });
-
+  // Construir parámetros de consulta
   const params = new URLSearchParams();
 
-  if (submitted.from) params.set("from", submitted.from);
-  if (submitted.to) params.set("to", submitted.to);
+  if (q.from) params.set("from", q.from);
+  if (q.to) params.set("to", q.to);
 
   const queryString = params.toString();
 
   const {
-    data: d,
+    data: report,
     loading,
     error,
   } = useData<Report>(
     `inventory/reports${queryString ? `?${queryString}` : ""}`
   );
 
-  const applyFilters = () => {
-    setSubmitted(q);
-  };
+  if (loading && !report) {
+    return <LoadingScreen variant="section" />;
+  }
 
-  // Aplicar filtros automáticamente
-  useEffect(() => {
-    setSubmitted(q);
-  }, [q.from, q.to]);
-
-  if (loading && !d) return <p>Cargando reportes...</p>;
-  if (error) return <p role="alert">{error}</p>;
+  if (error) {
+    return <p className="queries-state queries-state--error" role="alert">{error}</p>;
+  }
 
   return (
-    <>
-      <div className="range">
-        {(
-          [
-            ["from", "Desde"],
-            ["to", "Hasta"],
-          ] as const
-        ).map(([k, label]) => (
-          <label key={k}>
-            {label}
-            <input
-              type="date"
-              value={q[k]}
-              onChange={(e) =>
-                setQ((prev) => ({
-                  ...prev,
-                  [k]: e.target.value,
-                }))
-              }
-            />
+    <section className="queries-page">
+
+      {/* FILTROS DE FECHA */}
+
+      <div className="queries-page__filters queries-page__filters--dates">
+        <div className="queries-page__field">
+          <label htmlFor="report-from">
+            Desde
           </label>
-        ))}
+
+          <input
+            id="report-from"
+            type="date"
+            value={q.from}
+            max={q.to || undefined}
+            onChange={(e) =>
+              setQ((prev) => ({
+                ...prev,
+                from: e.target.value,
+              }))
+            }
+          />
+        </div>
+
+        <div className="queries-page__field">
+          <label htmlFor="report-to">
+            Hasta
+          </label>
+
+          <input
+            id="report-to"
+            type="date"
+            value={q.to}
+            min={q.from || undefined}
+            onChange={(e) =>
+              setQ((prev) => ({
+                ...prev,
+                to: e.target.value,
+              }))
+            }
+          />
+        </div>
       </div>
 
-      {d && (
-        <p className="totals">
-          Valor del inventario: <b>{money(d.value)}</b>
-          <br />
-          Consumo del periodo: <b>{money(d.consumed)}</b>
-        </p>
-      )}
+      {/* INDICADORES */}
 
-      <h2>Productos más utilizados</h2>
+      <div className="queries-page__metrics">
+        <article className="queries-page__metric">
+          <span className="queries-page__metric-label">
+            Valor del inventario
+          </span>
 
-      <Table
-        rows={d?.top ?? []}
-        cols={[
-          ["Producto", (r) => r.name],
-          ["Cantidad usada", (r) => `${+r.used} ${r.unit}`],
-          ["Costo", (r) => money(r.cost)],
-        ]}
-      />
-    </>
+          <strong>
+            {money(report?.value ?? 0)}
+          </strong>
+
+          <span className="queries-page__metric-description">
+            Valor actual registrado
+          </span>
+        </article>
+
+        <article className="queries-page__metric queries-page__metric--consumption">
+          <span className="queries-page__metric-label">
+            Consumo del periodo
+          </span>
+
+          <strong>
+            {money(report?.consumed ?? 0)}
+          </strong>
+
+          <span className="queries-page__metric-description">
+            Costo de productos consumidos
+          </span>
+        </article>
+      </div>
+
+      {/* PRODUCTOS MÁS UTILIZADOS */}
+
+      <div className="queries-page__section">
+        <div className="queries-page__section-header">
+          <div>
+            <h3>Productos más utilizados</h3>
+            <p>Detalle de los productos con mayor consumo en el periodo.</p>
+          </div>
+        </div>
+
+        <div className="queries-page__table">
+          <Table
+            rows={report?.top ?? []}
+            cols={[
+              ["Producto", (product) => product.name],
+              [
+                "Cantidad usada",
+                (product) => `${Number(product.used)} ${product.unit}`,
+              ],
+              ["Costo", (product) => money(product.cost)],
+            ]}
+          />
+        </div>
+      </div>
+    </section>
   );
 }

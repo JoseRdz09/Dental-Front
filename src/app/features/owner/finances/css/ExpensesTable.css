@@ -7,10 +7,10 @@
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e8edf4;
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
   border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--owner-primary) 3.5%, transparent);
 }
 
 /* Header */
@@ -20,12 +20,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 22px 24px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--owner-border);
 }
 
 .fin-panel__title {
   margin: 0;
-  color: #172554;
+  color: var(--owner-primary);
   font-family: "Manrope", sans-serif;
   font-size: 16px;
   font-weight: 800;
@@ -42,11 +42,11 @@
 .fin-input {
   height: 40px;
   padding: 0 13px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--owner-border);
   border-radius: 9px;
   outline: none;
-  background: #ffffff;
-  color: #334155;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
   font-family: "Manrope", sans-serif;
   font-size: 12px;
   font-weight: 600;
@@ -54,8 +54,9 @@
 }
 
 .fin-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+  border-color: var(--owner-selection);
+  outline: 2px solid var(--owner-metric-text);
+  box-shadow: 0 0 0 3px var(--owner-focus-ring);
 }
 
 .fin-input--search {
@@ -63,7 +64,7 @@
 }
 
 .fin-input::placeholder {
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-weight: 500;
 }
 
@@ -78,7 +79,7 @@ select.fin-input {
   width: 100%;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--owner-menu-secondary) transparent;
 }
 
 .fin-table {
@@ -90,18 +91,18 @@ select.fin-input {
 
 /* Table header */
 .fin-table thead {
-  background: #f8fafc;
+  background: var(--owner-menu-logout);
 }
 
 .fin-table th {
   padding: 13px 17px;
-  color: #64748b;
+  color: var(--owner-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.65px;
   text-transform: uppercase;
   white-space: nowrap;
-  border-bottom: 1px solid #e9eef5;
+  border-bottom: 1px solid var(--owner-border);
 }
 
 .fin-table th:first-child,
@@ -117,10 +118,10 @@ select.fin-input {
 /* Table body */
 .fin-table td {
   padding: 16px 17px;
-  color: #475569;
+  color: var(--owner-muted);
   font-size: 12px;
   font-weight: 600;
-  border-bottom: 1px solid #f0f2f6;
+  border-bottom: 1px solid var(--owner-border);
   vertical-align: middle;
 }
 
@@ -129,7 +130,7 @@ select.fin-input {
 }
 
 .fin-table tbody tr:hover {
-  background: #f8faff;
+  background: var(--owner-surface-tinted);
 }
 
 .fin-table tbody tr:last-child td {
@@ -139,7 +140,7 @@ select.fin-input {
 /* Description */
 .fin-table__main {
   display: block;
-  color: #1e293b;
+  color: var(--owner-primary);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.5;
@@ -148,7 +149,7 @@ select.fin-input {
 .fin-table__sub {
   display: block;
   margin-top: 4px;
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 11px;
   font-weight: 500;
 }
@@ -158,7 +159,7 @@ select.fin-input {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #475569;
+  color: var(--owner-muted);
   white-space: nowrap;
 }
 
@@ -176,7 +177,7 @@ select.fin-input {
 }
 
 .is-num {
-  color: #172554 !important;
+  color: var(--owner-metric-text) !important;
   font-size: 13px !important;
   font-weight: 800 !important;
   font-variant-numeric: tabular-nums;
@@ -185,7 +186,7 @@ select.fin-input {
 
 .is-nowrap {
   white-space: nowrap;
-  color: #64748b !important;
+  color: var(--owner-muted) !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -239,10 +240,10 @@ select.fin-input {
   gap: 8px;
   min-height: 38px;
   padding: 9px 13px;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--owner-border);
   border-radius: 10px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--owner-surface-tinted);
+  color: var(--owner-primary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -255,9 +256,9 @@ select.fin-input {
 }
 
 .fin-link--edit:hover {
-  border-color: #2563eb;
-  background: #dbeafe;
-  color: #1d4ed8;
+  border-color: var(--owner-selection);
+  background: var(--owner-accent);
+  color: var(--owner-primary);
 }
 
 .fin-link--edit:active {
@@ -265,7 +266,7 @@ select.fin-input {
 }
 
 .fin-link--edit:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--owner-metric-text);
   outline-offset: 2px;
 }
 
@@ -287,7 +288,7 @@ select.fin-input {
   padding: 9px 13px;
   border: 1px solid #fecaca;
   border-radius: 10px;
-  background: #fff;
+  background: var(--owner-surface);
   color: #dc2626;
   font-family: inherit;
   font-size: 13px;
@@ -303,7 +304,7 @@ select.fin-input {
 .fin-link--delete:hover {
   background: #dc2626;
   border-color: #dc2626;
-  color: #fff;
+  color: var(--owner-surface);
 }
 
 .fin-link--delete:active {
@@ -357,7 +358,7 @@ select.fin-input {
 .fin-table__empty td {
   height: 150px;
   padding: 30px !important;
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 12px;
   font-weight: 600;
   text-align: center;

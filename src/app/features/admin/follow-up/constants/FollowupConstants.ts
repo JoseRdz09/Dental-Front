@@ -1,4 +1,4 @@
-import type { Channel, Outcome } from '../types/FollowupTypes';
+import type { FollowupChannel, FollowupOutcome } from '../types/FollowupTypes';
 
 export const PAGE_SIZE = 20;
 export const SEARCH_DEBOUNCE_MS = 300;
@@ -13,14 +13,12 @@ export const MIN_DAYS_OPTIONS = [
 
 export const REMIND_DAYS_OPTIONS = [15, 30, 60, 90];
 
-export const CHANNELS: { value: Channel; label: string }[] = [
+export const CHANNELS: { value: FollowupChannel; label: string }[] = [
   { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'call', label: 'Llamada' },
-  { value: 'sms', label: 'SMS' },
-  { value: 'email', label: 'Correo' },
 ];
 
-export const OUTCOMES: { value: Outcome; label: string }[] = [
+export const OUTCOMES: { value: FollowupOutcome; label: string }[] = [
   { value: 'contacted', label: 'Hablé con el paciente' },
   { value: 'scheduled', label: 'Agendó cita' },
   { value: 'no_answer', label: 'No contestó' },

@@ -18,14 +18,14 @@
 
 .appt-payment .appt-section-header h3 {
   margin: 0;
-  color: #1e293b;
+  color: var(--admin-navy, #1e293b);
   font-size: 15px;
   font-weight: 700;
 }
 
 .appt-payment .appt-section-header p {
   margin: 5px 0 0;
-  color: #64748b;
+  color: var(--admin-muted, #64748b);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -37,8 +37,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   padding: 14px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
+  background: var(--admin-surface, #fff);
+  border: 1px solid var(--admin-border, #e2e8f0);
   border-radius: 10px;
 }
 
@@ -50,13 +50,13 @@
 }
 
 .appt-payment .appt-items__summary span {
-  color: #64748b;
+  color: var(--admin-muted, #64748b);
   font-size: 12px;
   font-weight: 500;
 }
 
 .appt-payment .appt-items__summary strong {
-  color: #1e293b;
+  color: var(--admin-navy, #1e293b);
   font-size: 15px;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -82,7 +82,7 @@
 }
 
 .appt-payment .appt-field > span {
-  color: #334155;
+  color: var(--admin-navy, #334155);
   font-size: 13px;
   font-weight: 600;
 }
@@ -93,11 +93,11 @@
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  color: #1e293b;
+  color: var(--admin-navy, #1e293b);
   font: inherit;
   font-size: 14px;
-  background: #fff;
-  border: 1px solid #cbd5e1;
+  background: var(--admin-background, #fff);
+  border: 1px solid var(--admin-border, #cbd5e1);
   border-radius: 8px;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -105,14 +105,14 @@
 
 .appt-payment .appt-field input:focus,
 .appt-payment .appt-field select:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+  border-color: var(--admin-blue, #2563eb);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring, rgb(37 99 235 / 10%));
 }
 
 .appt-payment .appt-field input:disabled,
 .appt-payment .appt-field select:disabled {
-  color: #94a3b8;
-  background: #f1f5f9;
+  color: var(--admin-muted, #94a3b8);
+  background: var(--admin-border, #f1f5f9);
   cursor: not-allowed;
 }
 
@@ -132,6 +132,31 @@
 .appt-payment .appt-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.sidebar-layout--admin .appt-payment {
+  color: var(--admin-navy);
+}
+
+.sidebar-layout--admin .appt-payment .appt-field input::placeholder {
+  color: var(--admin-muted);
+}
+
+.sidebar-layout--admin .appt-payment .appt-btn--secondary {
+  color: var(--admin-blue);
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+}
+
+.sidebar-layout--admin .appt-payment .appt-btn--secondary:hover:not(:disabled) {
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border-color: var(--admin-sky);
+}
+
+.sidebar-layout--admin .appt-payment .appt-btn:focus-visible {
+  outline: 2px solid var(--admin-blue);
+  outline-offset: 2px;
 }
 
 /* Aviso de adeudo restante */

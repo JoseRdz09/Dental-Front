@@ -9,20 +9,33 @@ import { getClinicsWithTeam } from "../services/clinicTeamServices";
 
 const CLINIC_TEAM_QUERY_KEY = ["clinic-team"] as const;
 
-export function useClinicTeam() {
+export function useReloadClinicTeam() {
   const queryClient = useQueryClient();
+
+  return useCallback(async () => {
+    await queryClient.invalidateQueries({
+      queryKey: CLINIC_TEAM_QUERY_KEY,
+      exact: true,
+    });
+  }, [queryClient]);
+}
+
+export function useClinicTeam() {
+  const reload = useReloadClinicTeam();
 
   // Obtener todas las clínicas y sus integrantes en una petición.
   const {
     data: clinics = [],
-    isLoading: clinicsLoading,
+    isLoading,
+    isFetching,
     error,
   } = useQuery({
     queryKey: CLINIC_TEAM_QUERY_KEY,
     queryFn: getClinicsWithTeam,
-    staleTime: Infinity,
+    staleTime: 5 * 60 * 1000,
     retry: 1,
   });
+  const clinicsLoading = isLoading || (isFetching && clinics.length === 0);
 
   // Clínica seleccionada.
   const [clinicId, setClinicId] = useState<number | null>(null);
@@ -56,14 +69,6 @@ export function useClinicTeam() {
   const members = clinic?.team?.data ?? [];
   const total = clinic?.team?.total ?? 0;
 
-  // Recargar todas las clínicas y sus integrantes.
-  const reload = useCallback(async () => {
-    await queryClient.invalidateQueries({
-      queryKey: CLINIC_TEAM_QUERY_KEY,
-      exact: true,
-    });
-  }, [queryClient]);
-
   return {
     clinics,
     clinic,
@@ -74,7 +79,7 @@ export function useClinicTeam() {
     total,
 
     clinicsLoading,
-    loading: clinicsLoading,
+    loading: isLoading,
 
     error: error instanceof Error
       ? error.message

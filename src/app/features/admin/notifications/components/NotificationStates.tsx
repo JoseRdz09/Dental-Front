@@ -1,23 +1,6 @@
 import { TAB_CONFIG } from '../constants/NotificationsConstants';
 import type { TabKey } from '../types/NotificationsTypes';
 
-export function NotificationSkeleton({ count = 4 }: { count?: number }) {
-  return (
-    <ul className="sg-list" aria-busy="true" aria-label="Cargando">
-      {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="sg-skeleton">
-          <span className="sg-skeleton-avatar" />
-          <div className="sg-skeleton-lines">
-            <span />
-            <span />
-          </div>
-          <span className="sg-skeleton-action" />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function NotificationError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="sg-error" role="alert">

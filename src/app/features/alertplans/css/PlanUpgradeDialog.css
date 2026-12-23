@@ -1,0 +1,99 @@
+.plan-upgrade-dialog {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 32rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--owner-border);
+  border-radius: 1.25rem;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
+  box-shadow: 0 1.25rem 3.75rem rgb(24 56 45 / 24%);
+}
+
+.plan-upgrade-dialog::backdrop {
+  background: rgb(14 32 26 / 60%);
+}
+
+.plan-upgrade-dialog__icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: .8rem;
+  background: var(--owner-accent);
+}
+
+.plan-upgrade-dialog h2 {
+  margin: .9rem 0 .45rem;
+  font-size: clamp(1.4rem, 4vw, 1.85rem);
+  line-height: 1.15;
+}
+
+.plan-upgrade-dialog p {
+  margin: 0;
+  color: var(--owner-muted);
+  line-height: 1.5;
+}
+
+.plan-upgrade-dialog__benefits {
+  display: grid;
+  gap: .6rem;
+  margin: 1.15rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-upgrade-dialog__benefits li {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.plan-upgrade-dialog__benefits svg {
+  flex: none;
+  color: var(--owner-metric-text);
+}
+
+.plan-upgrade-dialog__offer {
+  display: grid;
+  gap: .25rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--owner-border);
+  border-radius: .85rem;
+  background: var(--owner-surface-tinted);
+}
+
+.plan-upgrade-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .65rem;
+  margin-top: 1.25rem;
+}
+
+.plan-upgrade-dialog__actions :is(button, a) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.65rem;
+  padding: .6rem 1rem;
+  border: 1px solid var(--owner-border);
+  border-radius: .65rem;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.plan-upgrade-dialog__actions a {
+  background: var(--owner-primary);
+  color: var(--owner-surface);
+}
+
+.plan-upgrade-dialog__actions :is(button, a):focus-visible {
+  outline: 2px solid var(--owner-selection);
+  outline-offset: 2px;
+}

@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(15, 23, 42, 0.62);
+  background: color-mix(in srgb, var(--owner-primary) 62%, transparent);
   backdrop-filter: blur(4px);
   animation: delete-clinic-fade-in 0.18s ease-out;
 }
@@ -16,10 +16,10 @@
   width: 100%;
   max-width: 440px;
   padding: 30px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
   border-radius: 16px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--owner-primary) 22%, transparent);
   animation: delete-clinic-slide-in 0.2s ease-out;
 }
 
@@ -38,7 +38,7 @@
 
 .delete-clinic-modal h2 {
   margin: 0 0 12px;
-  color: #111827;
+  color: var(--owner-primary);
   font-size: 22px;
   font-weight: 700;
   text-align: center;
@@ -46,7 +46,7 @@
 
 .delete-clinic-question {
   margin: 0 0 10px;
-  color: #6b7280;
+  color: var(--owner-muted);
   font-size: 14px;
   text-align: center;
 }
@@ -55,12 +55,12 @@
   padding: 13px 16px;
   margin-bottom: 18px;
   overflow-wrap: anywhere;
-  color: #111827;
+  color: var(--owner-primary);
   font-size: 16px;
   font-weight: 700;
   text-align: center;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--owner-surface-tinted);
+  border: 1px solid var(--owner-border);
   border-radius: 9px;
 }
 
@@ -94,17 +94,17 @@
 }
 
 .delete-clinic-cancel {
-  color: #374151;
-  background: #fff;
-  border: 1px solid #d1d5db;
+  color: var(--owner-primary);
+  background: var(--owner-surface);
+  border: 1px solid var(--owner-border);
 }
 
 .delete-clinic-cancel:hover:not(:disabled) {
-  background: #f3f4f6;
+  background: var(--owner-surface-tinted);
 }
 
 .delete-clinic-confirm {
-  color: #fff;
+  color: var(--owner-surface);
   background: #dc2626;
   border: 1px solid #dc2626;
 }

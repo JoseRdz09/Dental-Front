@@ -6,7 +6,7 @@ import type {
   User,
   Organization,
   Clinic,
-  UserRole,
+  PanelRole,
 } from "../../../types/auth";
 
 export interface AuthContextType {
@@ -16,13 +16,14 @@ export interface AuthContextType {
   // Datos disponibles
   organizations: Organization[];
   clinics: Clinic[];
+  availableClinics: Clinic[];
 
   // Contexto seleccionado
   activeOrganization: Organization | null;
   activeClinic: Clinic | null;
 
   // Rol y pertenencia
-  role: UserRole | null;
+  role: PanelRole | null;
   isOwner: boolean;
   isClinicAdmin: boolean;
   hasOrganization: boolean;

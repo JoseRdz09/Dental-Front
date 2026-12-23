@@ -1,27 +1,58 @@
 
-import { useState } from "react";
+import { useEffect } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import MyAccountSection from "../components/MyAccountSection";
 import OrganizationSection from "../components/OrganizationSection";
+import SubscriptionSection from "../components/SubscriptionSection";
 
 
 import "../css/SettingsPage.css";
 
 import { useAuth } from "../../auth/hooks/useAuth";
 
-type SettingsTab = "account" | "organization" | "subscription";
+type SettingsTab = "account" | "organization";
 
-export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<SettingsTab>("account");
+export default function SettingsPage({ subscriptionOnly = false }: { subscriptionOnly?: boolean }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { hash } = useLocation();
 
-  const { user } = useAuth();
+  const { user, activeOrganization } = useAuth();
 
   // Identificar si el usuario es propietario de alguna organización.
-  const organization = user?.organizations?.find(
+  const ownerOrganizations = user?.organizations.filter(
     (organization) => organization.role === "owner"
   );
+  const organization = ownerOrganizations?.find(
+    (organization) => organization.id === activeOrganization?.id
+  ) ?? ownerOrganizations?.[0];
+  const activeTab: SettingsTab = organization && searchParams.get("tab") === "organization" ? "organization" : "account";
 
-  const isOwner = Boolean(organization);
+  function setActiveTab(tab: SettingsTab) {
+    const params = new URLSearchParams(searchParams);
+    if (tab === "organization") params.set("tab", tab);
+    else params.delete("tab");
+    setSearchParams(params, { replace: true });
+  }
+
+  useEffect(() => {
+    if (!subscriptionOnly && activeTab === "organization" && hash === "#suscripcion") {
+      document.getElementById("suscripcion")?.scrollIntoView({ block: "start" });
+    }
+  }, [activeTab, hash, subscriptionOnly]);
+
+  if (subscriptionOnly) {
+    return (
+      <section className="settings-page settings-page--subscription-only">
+        <header className="settings-page__header">
+          <div className="settings-page__heading">
+            <h1 className="settings-page__title">Configuración</h1>
+          </div>
+        </header>
+        {organization && <SubscriptionSection organizationId={organization.id} />}
+      </section>
+    );
+  }
 
   return (
     <main className="settings-page">
@@ -33,7 +64,7 @@ export default function SettingsPage() {
         </h1>
 
         <p className="settings-page__description">
-          Administra tu cuenta y tu organización.
+          {organization ? "Administra tu cuenta y tu organización." : "Administra tu perfil y tu contraseña."}
         </p>
       </div>
     </header>
@@ -70,7 +101,7 @@ export default function SettingsPage() {
         </button>
 
         {/* PESTAÑAS EXCLUSIVAS DEL OWNER */}
-        {isOwner && (
+        {organization && (
           <>
             {/* ORGANIZACIÓN */}
             <button
@@ -94,7 +125,7 @@ export default function SettingsPage() {
 
               <span>
                 <strong>Organización</strong>
-                <small>Información y logotipo</small>
+                <small>Datos y suscripción</small>
               </span>
             </button>
           </>
@@ -113,7 +144,7 @@ export default function SettingsPage() {
         </div>
 
         {/* ORGANIZACIÓN */}
-        {isOwner && (
+        {organization && (
           <div
             role="tabpanel"
             id="panel-organization"
@@ -121,9 +152,10 @@ export default function SettingsPage() {
             hidden={activeTab !== "organization"}
           >
             <OrganizationSection
-              organizationId={organization!.id}
-              organizationName={organization!.name}
-              logoUrl={organization!.logo}
+              key={organization.id}
+              organizationId={organization.id}
+              organizationName={organization.name}
+              isVisible={activeTab === "organization"}
             />
           </div>
         )}

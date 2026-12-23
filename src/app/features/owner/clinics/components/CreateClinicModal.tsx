@@ -4,6 +4,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 
 import { api } from "../../../../../lib/axios";
+import { useAuth } from "../../../auth/hooks/useAuth";
 import type { Clinic } from "../types/clinic";
 import "../css/CreateClinicModal.css";
 
@@ -26,6 +27,7 @@ export default function CreateClinicModal({
   onClose,
   onSaved,
 }: CreateClinicModalProps) {
+  const { activeOrganization } = useAuth();
   const [form, setForm] = useState<ClinicForm>({
     name: "",
     email: "",
@@ -73,6 +75,7 @@ export default function CreateClinicModal({
 
     try {
       const response = await api.post("/api/clinics", {
+        organization_id: activeOrganization?.id,
         name: form.name.trim(),
         email: form.email.trim() || null,
         phone: form.phone.trim() || null,
@@ -168,7 +171,7 @@ export default function CreateClinicModal({
         <header className="create-clinic-header">
           <div>
             <h2 id="create-clinic-title">Agregar nueva clínica</h2>
-            <p>Ingresa los datos de la nueva clínica.</p>
+            <p>{activeOrganization ? activeOrganization.name : "Ingresa los datos de la nueva clínica."}</p>
           </div>
 
           <button

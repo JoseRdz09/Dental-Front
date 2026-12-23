@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 
+import { useReloadClinicTeam } from "../hooks/useClinicTeam";
 import { createClinicTeamMember } from "../services/clinicTeamServices";
 
 import { CLINIC_TEAM_ROLES } from "../types/clinicTeam";
@@ -32,6 +33,7 @@ export default function ClinicTeamCreateModal({
   onClose,
   onCreated,
 }: ClinicTeamCreateModalProps) {
+  const reloadClinicTeam = useReloadClinicTeam();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ClinicTeamRole>("dentist");
@@ -86,6 +88,7 @@ export default function ClinicTeamCreateModal({
         }),
       });
 
+      void reloadClinicTeam();
       setSuccessMessage(
         data.message || "Integrante creado correctamente.",
       );

@@ -8,8 +8,7 @@ import type {
   WhatsAppTemplate,
 } from '../types/FollowupTypes';
 
-// Ajusta esta ruta a la ubicación real de tu LoadingScreen.
-import LoadingScreen from '../../../../../assets/shared/components/LoadingScreen';
+import LoadingScreenMin from '../../../../../assets/shared/components/LoadingScreenMin';
 
 import '../css/WhatsAppTemplateModal.css';
 
@@ -88,7 +87,7 @@ export default function WhatsAppTemplateModal({
 
   return createPortal(
     <div
-      className="wa-modal-overlay"
+      className="wa-modal-overlay admin-theme"
       onMouseDown={(event) => {
         if (
           event.target === event.currentTarget &&
@@ -153,9 +152,7 @@ export default function WhatsAppTemplateModal({
         {/* CONTENT */}
         <div className="wa-modal-content">
           {templatesLoading ? (
-            <div className="wa-modal-loading">
-              <LoadingScreen />
-            </div>
+            <LoadingScreenMin variant="section" />
           ) : (
             <>
               <div className="wa-modal-section-heading">

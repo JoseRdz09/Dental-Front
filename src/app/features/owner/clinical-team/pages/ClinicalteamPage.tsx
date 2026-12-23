@@ -3,7 +3,7 @@ import "../css/ClinicTeamPage.css"
 
 export default function ClinicalteamPage() {
   return (
-    <div>
+    <div className="clinic-team-page">
        <section >
       <header className="clinic-team__header">
               <div>

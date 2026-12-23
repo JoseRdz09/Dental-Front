@@ -1,0 +1,43 @@
+.sidebar-layout:has(.subscription-suspended-panel, .settings-page--subscription-only) {
+  background: color-mix(in srgb, var(--owner-accent, var(--admin-border, #dce5ed)) 22%, var(--owner-surface-tinted, var(--admin-background, #eef3f8)));
+}
+
+.subscription-suspended-panel {
+  --panel-border: var(--owner-border, var(--admin-border, #dce5ed));
+  --panel-surface: var(--owner-surface, var(--admin-surface, #fff));
+  display: grid;
+  gap: clamp(.8rem, 2vw, 1.35rem);
+  width: min(100%, 78rem);
+  margin-inline: auto;
+}
+
+.subscription-suspended-panel__heading,
+.subscription-suspended-panel__metrics > div,
+.subscription-suspended-panel__body {
+  border: 1px solid var(--panel-border);
+  border-radius: .95rem;
+  background: color-mix(in srgb, var(--panel-surface) 85%, var(--panel-border));
+}
+
+.subscription-suspended-panel__heading {
+  min-height: 4.5rem;
+  max-width: 24rem;
+}
+
+.subscription-suspended-panel__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: inherit;
+}
+
+.subscription-suspended-panel__metrics > div {
+  min-height: 7rem;
+}
+
+.subscription-suspended-panel__body {
+  min-height: clamp(13rem, 38vh, 28rem);
+}
+
+.settings-page--subscription-only .subscription-card {
+  max-width: 46rem;
+}

@@ -6,7 +6,6 @@ import { useAuth } from "../../../auth/hooks/useAuth";
 
 import type {
   AppointmentRange,
-  AppointmentsSnapshot,
   MoveAppointmentPayload,
 } from "../types/appointment";
 
@@ -19,7 +18,7 @@ import {
   getAppointmentOptions,
   getAppointmentStats,
   getAppointments,
-  updateAppointment,
+  rescheduleAppointment,
   type AppointmentDetail,
 } from "../services/appointmentService";
 
@@ -148,36 +147,23 @@ export function useAppointments(
   );
 
   const syncAppointment = useCallback(
-    (appointment: AppointmentDetail) => {
+    async (appointment: AppointmentDetail) => {
       if (clinicId === null) return;
 
+      const detailKey = appointmentKeys.detail(clinicId, appointment.id);
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: appointmentKeys.clinic(clinicId) }),
+        queryClient.cancelQueries({ queryKey: detailKey }),
+      ]);
       upsertAppointmentInCache(queryClient, clinicId, appointment);
-
-      queryClient.setQueryData(
-        appointmentKeys.detail(clinicId, appointment.id),
-        appointment,
-      );
+      queryClient.setQueryData(detailKey, appointment);
+      void queryClient.refetchQueries({
+        queryKey: appointmentKeys.clinic(clinicId),
+        type: "active",
+        predicate: (query) => query.state.data === undefined,
+      });
     },
     [queryClient, clinicId],
-  );
-
-  const resyncAppointment = useCallback(
-    async (id: string) => {
-      if (clinicId === null) return;
-
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: appointmentKeys.clinic(clinicId),
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: appointmentKeys.detail(clinicId, id),
-        }),
-
-        refreshStats(),
-      ]);
-    },
-    [queryClient, clinicId, refreshStats],
   );
 
   /* ---------- SAVE ---------- */
@@ -212,81 +198,27 @@ export function useAppointments(
         values,
         original,
         clinicId: activeClinicId,
-        onPartialFailure: resyncAppointment,
       });
     },
 
-    onSuccess: (appointment) => {
-      syncAppointment(appointment);
+    onSuccess: async (appointment) => {
+      await syncAppointment(appointment);
       void refreshStats();
     },
   });
 
-  /* ---------- MOVE (OPTIMISTA) ---------- */
+  /* ---------- MOVE ---------- */
 
   const moveMutation = useMutation<
     AppointmentDetail,
     Error,
-    MoveAppointmentPayload,
-    { snapshot: AppointmentsSnapshot } | undefined
+    MoveAppointmentPayload
   >({
-    mutationFn: async ({ id, range }) => {
-      const activeClinicId = required(clinicId, NO_CLINIC_MESSAGE);
+    mutationFn: ({ id, range }) =>
+      rescheduleAppointment(id, required(clinicId, NO_CLINIC_MESSAGE), range),
 
-      const appointment = findAppointmentInCache(
-        queryClient,
-        activeClinicId,
-        id,
-      );
-
-      if (!appointment || appointment.patientId === null) {
-        throw new Error("No se encontró la información de la cita.");
-      }
-
-      // Sin payment: mover una cita nunca registra pagos.
-      return updateAppointment(id, {
-        clinic_id: activeClinicId,
-        patient_id: appointment.patientId,
-        dentist_user_id: appointment.dentistUserId,
-        start_at: range.start,
-        end_at: range.end,
-        status: appointment.status,
-        notes: appointment.details,
-      });
-    },
-
-    onMutate: async ({ id, range }) => {
-      if (clinicId === null) return undefined;
-
-      const queryKey = appointmentKeys.clinic(clinicId);
-
-      await queryClient.cancelQueries({ queryKey });
-
-      const snapshot = queryClient.getQueriesData<AppointmentDetail[]>({
-        queryKey,
-      });
-
-      queryClient.setQueriesData<AppointmentDetail[]>(
-        { queryKey },
-        (old) =>
-          old?.map((item) =>
-            item.id === id
-              ? { ...item, start: range.start, end: range.end }
-              : item,
-          ),
-      );
-
-      return { snapshot };
-    },
-
-    onError: (_error, _variables, context) => {
-      context?.snapshot.forEach(([key, data]) => {
-        queryClient.setQueryData(key, data);
-      });
-    },
-
-    onSuccess: (appointment) => {
-      syncAppointment(appointment);
+    onSuccess: async (appointment) => {
+      await syncAppointment(appointment);
       void refreshStats();
     },
   });
@@ -308,16 +240,19 @@ export function useAppointments(
   );
 
   const reloadAppointments = useCallback(async () => {
-    if (clinicId === null || !hasRange) return;
+    if (clinicId === null) return;
 
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: appointmentKeys.clinic(clinicId),
       }),
-
+      queryClient.invalidateQueries({ queryKey: appointmentKeys.options(clinicId) }),
+      queryClient.invalidateQueries({
+        queryKey: appointmentKeys.detail(clinicId, appointmentId ?? null),
+      }),
       refreshStats(),
     ]);
-  }, [queryClient, clinicId, hasRange, refreshStats]);
+  }, [queryClient, clinicId, appointmentId, refreshStats]);
 
   const { mutateAsync: saveAsync } = saveMutation;
   const { mutateAsync: moveAsync } = moveMutation;

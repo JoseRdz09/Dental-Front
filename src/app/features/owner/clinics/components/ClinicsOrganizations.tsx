@@ -1,8 +1,10 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Building2, Plus } from "lucide-react";
 
 import { useClinic, MY_CLINICS_QUERY_KEY } from "../hooks/useClinic";
+import { useReloadClinicTeam } from "../../clinical-team/hooks/useClinicTeam";
 
 import "../css/ClinicsOrganizations.css";
 
@@ -14,12 +16,14 @@ import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen
 
 export default function ClinicsOrganizations() {
   const queryClient = useQueryClient();
+  const reloadClinicTeam = useReloadClinicTeam();
 
   const {
     clinics,
     loading,
     error,
   } = useClinic();
+  const showEmptyState = !loading && !error && clinics.length === 0;
 
   const [editingClinic, setEditingClinic] =
     useState<Clinic | null>(null);
@@ -48,6 +52,7 @@ export default function ClinicsOrganizations() {
       }
     );
 
+    void reloadClinicTeam();
     setCreatingClinic(false);
   };
 
@@ -63,6 +68,7 @@ export default function ClinicsOrganizations() {
         )
     );
 
+    void reloadClinicTeam();
     setEditingClinic(null);
   };
 
@@ -78,6 +84,7 @@ export default function ClinicsOrganizations() {
         )
     );
 
+    void reloadClinicTeam();
     setEditingClinic(null);
   };
 
@@ -95,25 +102,38 @@ export default function ClinicsOrganizations() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="clinic-create-button"
-          onClick={() => setCreatingClinic(true)}
-        >
-          <span aria-hidden="true">+</span>
-          Agregar nueva clínica
-        </button>
+        {!showEmptyState && (
+          <button
+            type="button"
+            className="clinic-create-button"
+            onClick={() => setCreatingClinic(true)}
+          >
+            <span aria-hidden="true">+</span>
+            Agregar nueva clínica
+          </button>
+        )}
       </header>
 
       {loading ? (
         < LoadingScreen />
       ) : error ? (
         <p className="clinics-error">{error}</p>
-      ) : clinics.length === 0 ? (
-        <div className="clinics-empty">
-          <p>No tienes clínicas disponibles.</p>
-          <p>Agrega tu primera clínica para comenzar.</p>
-        </div>
+      ) : showEmptyState ? (
+        <section className="clinics-empty" aria-labelledby="clinics-empty-title">
+          <div className="clinics-empty__icon">
+            <Building2 size={28} strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <h3 id="clinics-empty-title">Aún no tienes clínicas registradas</h3>
+          <p>Registra una clínica para empezar a gestionar sus citas y su equipo.</p>
+          <button
+            type="button"
+            className="clinic-create-button clinics-empty__action"
+            onClick={() => setCreatingClinic(true)}
+          >
+            <Plus size={18} aria-hidden="true" />
+            Agregar primera clínica
+          </button>
+        </section>
       ) : (
         <div className="clinics-grid">
           {clinics.map((clinic) => (
@@ -125,36 +145,28 @@ export default function ClinicsOrganizations() {
             >
               <div className="clinic-card-heading">
                 <span className="clinic-card-icon">
-                  {clinic.logo_url ? (
-                    <img
-                      src={clinic.logo_url}
-                      alt={`Logo de ${clinic.name}`}
-                      className="clinic-card-logo"
-                    />
-                  ) : (
-                    <svg
-                      width="28"
-                      height="28"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 21h18" />
-                      <path d="M5 21V7l8-4v18" />
-                      <path d="M19 21V11l-6-4" />
-                      <path d="M9 9v.01" />
-                      <path d="M9 12v.01" />
-                      <path d="M9 15v.01" />
-                      <path d="M9 18v.01" />
-                      <path d="M16 13v.01" />
-                      <path d="M16 16v.01" />
-                      <path d="M16 19v.01" />
-                    </svg>
-                  )}
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 21h18" />
+                    <path d="M5 21V7l8-4v18" />
+                    <path d="M19 21V11l-6-4" />
+                    <path d="M9 9v.01" />
+                    <path d="M9 12v.01" />
+                    <path d="M9 15v.01" />
+                    <path d="M9 18v.01" />
+                    <path d="M16 13v.01" />
+                    <path d="M16 16v.01" />
+                    <path d="M16 19v.01" />
+                  </svg>
                 </span>
 
                 <div className="clinic-card-title">

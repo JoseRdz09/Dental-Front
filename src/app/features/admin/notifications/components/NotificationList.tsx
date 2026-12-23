@@ -1,3 +1,4 @@
+import { usePlanAccess } from '../../../plan-access/hooks/usePlanAccess';
 import { TAB_CONFIG } from '../constants/NotificationsConstants';
 import type { Meta, NotificationRow, TabKey } from '../types/NotificationsTypes';
 import {
@@ -45,10 +46,11 @@ type RowProps = {
   tab: TabKey;
   row: NotificationRow;
   timezone: string;
+  whatsappEnabled: boolean;
   onSent: () => void;
 };
 
-function Row({ tab, row, timezone, onSent }: RowProps) {
+function Row({ tab, row, timezone, whatsappEnabled, onSent }: RowProps) {
   const config = TAB_CONFIG[tab];
   const { date, time } = formatDateTime(row.start_at, timezone);
 
@@ -59,7 +61,7 @@ function Row({ tab, row, timezone, onSent }: RowProps) {
   const showRemaining = tab === 'pending' || tab === 'confirmed';
 
   return (
-    <li className={`sg-row ${row.is_urgent ? 'sg-urgency-high' : ''}`}>
+    <li className={`sg-row nt-row ${row.is_urgent ? 'sg-urgency-high' : ''}`}>
       <div className="sg-patient">
         <div className="sg-patient-avatar" aria-hidden="true">
           {getInitials(row.patient.name)}
@@ -109,7 +111,7 @@ function Row({ tab, row, timezone, onSent }: RowProps) {
         )}
       </div>
 
-      <div className="sg-actions">
+      {whatsappEnabled && <div className="sg-actions">
         <WhatsAppButton
           patientId={row.patient.id}
           patientName={row.patient.name}
@@ -121,7 +123,7 @@ function Row({ tab, row, timezone, onSent }: RowProps) {
           disabledReason="El paciente no tiene un teléfono válido"
           onSent={onSent}
         />
-      </div>
+      </div>}
     </li>
   );
 }
@@ -135,16 +137,18 @@ type Props = {
 };
 
 export function NotificationList({ tab, rows, meta, refreshing, onSent }: Props) {
+  const { data: planAccess } = usePlanAccess();
   if (rows.length === 0) return <NotificationEmpty tab={tab} />;
 
   return (
-    <ul className={`sg-list ${refreshing ? 'is-refreshing' : ''}`}>
+    <ul className={`sg-list nt-list ${refreshing ? 'is-refreshing' : ''}`}>
       {rows.map((row) => (
         <Row
           key={row.appointment_id}
           tab={tab}
           row={row}
           timezone={meta?.timezone ?? 'UTC'}
+          whatsappEnabled={planAccess?.modules.whatsapp === true}
           onSent={onSent}
         />
       ))}

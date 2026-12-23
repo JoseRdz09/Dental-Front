@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import LoadingScreenMin from '../../../../../assets/shared/components/LoadingScreenMin';
 import type { WhatsAppComposer } from '../hooks/useWhatsAppComposer';
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -55,53 +56,49 @@ export function WhatsAppModal({ composer, patientName, actionLabel, onClose, onS
 
   return createPortal(
     <div
-      className="wa-modal-overlay"
+      className="nt-wa-modal-overlay admin-theme"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         ref={dialogRef}
-        className="wa-modal"
+        className="nt-wa-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="wa-modal-title"
+        aria-labelledby="nt-wa-modal-title"
         tabIndex={-1}
       >
-        <header className="wa-modal-header">
-          <div className="wa-modal-icon">
+        <header className="nt-wa-modal-header">
+          <div className="nt-wa-modal-icon">
             <WhatsAppIcon />
           </div>
-          <div className="wa-modal-heading">
-            <h3 id="wa-modal-title">Enviar por WhatsApp</h3>
+          <div className="nt-wa-modal-heading">
+            <h3 id="nt-wa-modal-title">Enviar por WhatsApp</h3>
             <p>{patientName ? `Para ${patientName}` : 'Elige una plantilla y revisa el mensaje'}</p>
           </div>
-          <button type="button" className="wa-modal-close" aria-label="Cerrar" onClick={onClose}>
+          <button type="button" className="nt-wa-modal-close" aria-label="Cerrar" onClick={onClose}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
         </header>
 
-        <div className="wa-modal-body">
-          <section className="wa-templates" aria-label="Plantillas">
-            <span className="wa-section-label">Plantillas</span>
+        <div className="nt-wa-modal-body">
+          <section className="nt-wa-templates" aria-label="Plantillas">
+            <span className="nt-wa-section-label">Plantillas</span>
 
             {loadError ? (
-              <div className="wa-state wa-state--error">
+              <div className="nt-wa-state nt-wa-state--error">
                 <p>{loadError}</p>
-                <button type="button" className="wa-link" onClick={retry}>Reintentar</button>
+                <button type="button" className="nt-wa-link" onClick={retry}>Reintentar</button>
               </div>
             ) : !templates ? (
-              <div className="wa-template-list" aria-busy="true">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} className="wa-skeleton wa-skeleton--template" />
-                ))}
-              </div>
+              <LoadingScreenMin variant="section" />
             ) : templates.length === 0 ? (
-              <div className="wa-state">
+              <div className="nt-wa-state">
                 <p>No hay plantillas para esta categoría. Crea una en Plantillas de WhatsApp.</p>
               </div>
             ) : (
-              <ul className="wa-template-list" role="listbox" aria-label="Plantillas disponibles">
+              <ul className="nt-wa-template-list" role="listbox" aria-label="Plantillas disponibles">
                 {templates.map((t) => (
                   <li key={t.id}>
                     <button
@@ -110,10 +107,10 @@ export function WhatsAppModal({ composer, patientName, actionLabel, onClose, onS
                       aria-selected={selectedId === t.id}
                       disabled={sending}
                       onClick={() => select(t.id)}
-                      className={`wa-template ${selectedId === t.id ? 'active' : ''}`}
+                      className={`nt-wa-template ${selectedId === t.id ? 'active' : ''}`}
                     >
-                      <span className="wa-template-name">{t.name}</span>
-                      <span className="wa-template-category">
+                      <span className="nt-wa-template-name">{t.name}</span>
+                      <span className="nt-wa-template-category">
                         {CATEGORY_LABEL[t.category] ?? t.category}
                       </span>
                     </button>
@@ -123,16 +120,16 @@ export function WhatsAppModal({ composer, patientName, actionLabel, onClose, onS
             )}
           </section>
 
-          <section className="wa-preview" aria-label="Vista previa" aria-live="polite">
-            <span className="wa-section-label">Vista previa</span>
-            <div className="wa-chat">
+          <section className="nt-wa-preview" aria-label="Vista previa" aria-live="polite">
+            <span className="nt-wa-section-label">Vista previa</span>
+            <div className="nt-wa-chat">
               {preview?.text ? (
-                <div className="wa-bubble">
-                  <p className="wa-bubble-text">{preview.text}</p>
-                  <span className="wa-bubble-time">{time}</span>
+                <div className="nt-wa-bubble">
+                  <p className="nt-wa-bubble-text">{preview.text}</p>
+                  <span className="nt-wa-bubble-time">{time}</span>
                 </div>
               ) : (
-                <div className="wa-state">
+                <div className="nt-wa-state">
                   <p>
                     {preview
                       ? 'Esta plantilla no tiene contenido.'
@@ -142,7 +139,7 @@ export function WhatsAppModal({ composer, patientName, actionLabel, onClose, onS
               )}
             </div>
             {!!preview?.missing.length && (
-              <p className="wa-note">
+              <p className="nt-wa-note">
                 Se completará al enviar:{' '}
                 {preview.missing.map((k) => VAR_LABEL[k] ?? k).join(', ')}.
               </p>
@@ -150,15 +147,15 @@ export function WhatsAppModal({ composer, patientName, actionLabel, onClose, onS
           </section>
         </div>
 
-        <footer className="wa-modal-footer">
-          {sendError && <p className="wa-modal-error" role="alert">{sendError}</p>}
-          <div className="wa-modal-actions">
-            <button type="button" className="wa-btn wa-btn-secondary" onClick={onClose}>
+        <footer className="nt-wa-modal-footer">
+          {sendError && <p className="nt-wa-modal-error" role="alert">{sendError}</p>}
+          <div className="nt-wa-modal-actions">
+            <button type="button" className="nt-wa-btn nt-wa-btn-secondary" onClick={onClose}>
               Cancelar
             </button>
             <button
               type="button"
-              className="wa-btn wa-btn-primary"
+              className="nt-wa-btn nt-wa-btn-primary"
               disabled={selectedId == null || sending}
               onClick={onSend}
             >

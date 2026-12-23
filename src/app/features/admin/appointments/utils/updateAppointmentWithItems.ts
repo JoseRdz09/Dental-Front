@@ -1,32 +1,22 @@
 import {
-  addAppointmentItems,
-  deleteAppointmentItem,
   formValuesToAppointmentPayload,
+  mapFormItemToPayload,
   updateAppointment,
   type AppointmentDetail,
 } from "../services/appointmentService";
 import type { AppointmentSubmitValues } from "../types/appointmentForm";
-import { CLOSED_STATUSES } from "../constants/AppointmentConstants";
-import {
-  getNewItemPayload,
-  hasGeneralChanges,
-  hasId,
-  withPaymentSummary,
-} from "./appointmentUtils";
+import { hasGeneralChanges, hasId } from "./appointmentUtils";
 
 interface Params {
   values: AppointmentSubmitValues;
   original: AppointmentDetail;
   clinicId: number;
-  /** Se llama si falló a medias: el servidor pudo aplicar cambios. */
-  onPartialFailure: (appointmentId: string) => Promise<void>;
 }
 
 export async function updateAppointmentWithItems({
   values,
   original,
   clinicId,
-  onPartialFailure,
 }: Params): Promise<AppointmentDetail> {
   const id = String(values.id);
 
@@ -41,75 +31,20 @@ export async function updateAppointmentWithItems({
     values.items.filter(hasId).map((item) => Number(item.id)),
   );
 
-  const removedIds = original.items
-    .map((item) => Number(item.id))
-    .filter((itemId) => !retainedIds.has(itemId));
+  const originalItemIds = values.originalItemIds ?? original.items.map((item) => item.id);
+  const removedIds = originalItemIds.filter((itemId) => !retainedIds.has(itemId));
 
-  const newItems = values.items.filter((item) => !hasId(item)).map(getNewItemPayload);
+  const newItems = values.items.filter((item) => !hasId(item)).map(mapFormItemToPayload);
 
   // Sin cambios: no se hace ninguna petición.
   if (!generalChanged && removedIds.length === 0 && newItems.length === 0) {
     return original;
   }
 
-  let saved: AppointmentDetail = original;
-  let baseItems = original.items;
-  let touched = false;
-
-  const saveGeneral = async () => {
-    if (!generalChanged) return;
-
-    saved = await updateAppointment(id, payload);
-    baseItems = saved.items;
-    touched = true;
-  };
-
-  // Altas y bajas son independientes: se ejecutan en paralelo.
-  const saveItems = async () => {
-    const tasks: Promise<void>[] = [];
-
-    if (newItems.length > 0) {
-      tasks.push(
-        addAppointmentItems(id, newItems).then((items) => {
-          baseItems = items;
-          touched = true;
-        }),
-      );
-    }
-
-    for (const itemId of removedIds) {
-      tasks.push(
-        deleteAppointmentItem(id, itemId).then(() => {
-          touched = true;
-        }),
-      );
-    }
-
-    await Promise.all(tasks);
-  };
-
-  try {
-    // El backend no permite editar conceptos de citas cerradas:
-    // si pasa a Completada/Cancelada, conceptos primero y PUT (con pago) al final;
-    // si se reabre o sigue abierta, primero el estado.
-    if (CLOSED_STATUSES.has(values.status)) {
-      await saveItems();
-      await saveGeneral();
-    } else {
-      await saveGeneral();
-      await saveItems();
-    }
-  } catch (error) {
-    if (touched) {
-      await onPartialFailure(id);
-    }
-    throw error;
-  }
-
-  const removedSet = new Set(removedIds);
-
-  return withPaymentSummary({
-    ...saved,
-    items: baseItems.filter((item) => !removedSet.has(Number(item.id))),
+  return updateAppointment(id, {
+    ...payload,
+    items: newItems,
+    remove_item_ids: removedIds,
+    expected_item_ids: originalItemIds,
   });
 }

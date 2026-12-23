@@ -26,12 +26,12 @@ const normalize = (text: string) =>
 const showError = (err: unknown, fallback: string, id: string) =>
   toast.error(err instanceof Error ? err.message : fallback, { id });
 
-export function usePatientsPage() {
+export function usePatientsPage(clinicId?: number) {
   const queryClient = useQueryClient();
   const { data: patients = [], isLoading, isFetching, error, refetch } =
-    usePatientDirectory();
+    usePatientDirectory(clinicId);
 
-  const createMutation = useCreatePatient();
+  const createMutation = useCreatePatient(clinicId);
   const updateMutation = useUpdatePatient();
   const deleteMutation = useDeletePatient();
   const saving =

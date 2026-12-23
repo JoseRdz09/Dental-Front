@@ -7,6 +7,7 @@ export const api = axios.create({
   withXSRFToken: true,
   headers: {
     Accept: "application/json",
+    "X-Window-Id": crypto.randomUUID(),
     "X-Requested-With": "XMLHttpRequest",
   },
 });

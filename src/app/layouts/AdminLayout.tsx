@@ -2,25 +2,33 @@
 import { Outlet } from "react-router-dom";
 
 import Sidebar from "../../components/Sidebar";
+import PanelSubscriptionContent from "../features/plan-access/components/PanelSubscriptionContent";
 import { useAuth } from "../features/auth/hooks/useAuth";
 
 import "./css/AdminLayout.css";
 
 export default function AdminLayout() {
-  const { user } = useAuth();
-
-  const clinic = user?.clinics?.[0];
+  const { activeClinic, clinics, setActiveClinic } = useAuth();
+  const adminClinics = clinics.filter(({ role }) => role === "clinic_admin");
 
   return (
-    <div className="sidebar-layout">
+    <div className="sidebar-layout sidebar-layout--admin">
       <Sidebar
-        role="admin"
-        name={clinic?.name}
-        logo={clinic?.logo}
+        role="clinic_admin"
+        name={activeClinic?.name}
+        logo={activeClinic?.logo}
       />
 
       <main className="sidebar-content">
-        <Outlet />
+        {adminClinics.length > 1 && (
+          <label className="panel-context-picker">
+            Clínica activa
+            <select value={activeClinic?.id} onChange={(event) => setActiveClinic(Number(event.target.value))}>
+              {adminClinics.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>
+        )}
+        <PanelSubscriptionContent><Outlet key={activeClinic?.id} /></PanelSubscriptionContent>
       </main>
     </div>
   );

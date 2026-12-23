@@ -1,0 +1,135 @@
+
+.inventory-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: color-mix(in srgb, var(--owner-primary) 48%, transparent);
+  backdrop-filter: blur(3px);
+
+  animation: inventory-modal-fade 160ms ease;
+}
+
+.inventory-modal {
+  width: 100%;
+  max-width: 620px;
+  max-height: min(85vh, 800px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: 1px solid var(--owner-border);
+  border-radius: 16px;
+
+  background: var(--owner-surface);
+
+  box-shadow: 0 20px 60px color-mix(in srgb, var(--owner-primary) 20%, transparent);
+
+  animation: inventory-modal-enter 180ms ease;
+}
+
+.inventory-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 22px 24px;
+
+  border-bottom: 1px solid var(--owner-border);
+}
+
+.inventory-modal__header h2 {
+  margin: 0;
+  color: var(--owner-primary);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.inventory-modal__header p {
+  margin: 6px 0 0;
+  color: var(--owner-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.inventory-modal__close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid var(--owner-border);
+  border-radius: 9px;
+
+  background: var(--owner-surface);
+  color: var(--owner-muted);
+
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.inventory-modal__close:hover {
+  background: var(--owner-surface-tinted);
+  color: var(--owner-primary);
+}
+
+.inventory-modal__body {
+  padding: 24px;
+  overflow-y: auto;
+}
+
+@keyframes inventory-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes inventory-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .inventory-modal__overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .inventory-modal {
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .inventory-modal__header {
+    padding: 19px;
+  }
+
+  .inventory-modal__body {
+    padding: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inventory-modal__overlay,
+  .inventory-modal {
+    animation: none;
+  }
+}

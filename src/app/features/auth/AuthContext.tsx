@@ -7,6 +7,11 @@ import {
 } from "react";
 
 import * as authService from "./services/authServices";
+import { api } from "../../../lib/axios";
+import { disconnectReverb } from "../../../lib/realtime/reverb";
+import { planAccessKey } from "../plan-access/queries/planAccessQuery";
+import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 
 import type {
   LoginCredentials,
@@ -14,12 +19,13 @@ import type {
   User,
   Organization,
   Clinic,
-  UserRole,
 } from "../../../types/auth";
 
 import { AuthContext } from "./AuthContext";
+import { getPanelRole } from "./panelAccess";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -53,10 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       )
     : clinics;
 
-  // Rol efectivo
-  const role: UserRole | null = isOwner
-    ? "owner"
-    : activeClinic?.role ?? null;
+  const role = getPanelRole(organizations, clinics);
 
   // Inicializar contexto después de autenticarse
   const initializeUser = useCallback((authenticatedUser: User) => {
@@ -78,12 +81,78 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setActiveClinicState(firstClinic);
     } else {
-      // Clinic admin y demás roles de clínica
+      const panelRole = getPanelRole(authenticatedUser.organizations, authenticatedUser.clinics);
       setActiveClinicState(
-        authenticatedUser.clinics[0] ?? null
+        authenticatedUser.clinics.find((clinic) => clinic.role === panelRole) ?? null
       );
     }
   }, []);
+
+  const clearSession = useCallback(() => {
+    disconnectReverb();
+    setUser(null);
+    setActiveOrganizationState(null);
+    setActiveClinicState(null);
+    queryClient.clear();
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!user) return;
+    let expired = false;
+    const interceptor = api.interceptors.response.use(undefined, (error) => {
+      if (!expired && [401, 419].includes(error.response?.status)) {
+        expired = true;
+        clearSession();
+        toast.error("La sesión terminó o se abrió en otra ventana. Inicia sesión de nuevo.");
+      }
+      if (!expired && error.response?.status === 403 && error.response.data?.code === "SUBSCRIPTION_INACTIVE") {
+        void queryClient.invalidateQueries({ queryKey: planAccessKey }, { cancelRefetch: false });
+      }
+      return Promise.reject(error);
+    });
+
+    // La apertura inicial ya valida la sesión en /session/window.
+    // Agrupar avisos simultáneos sin perder un cambio durante la petición.
+    let disposed = false;
+    let checking = false;
+    let pending = false;
+    const check = async () => {
+      if (disposed || expired) return;
+      if (checking) {
+        pending = true;
+        return;
+      }
+      checking = true;
+      try {
+        await api.get("/api/session/status", { timeout: 10000 });
+      } catch {
+        // El interceptor gestiona 401/419. Un fallo de red no cierra la sesión.
+      } finally {
+        checking = false;
+        if (pending) {
+          pending = false;
+          void check();
+        }
+      }
+    };
+    const channel = new BroadcastChannel("dental-session");
+    channel.onmessage = ({ data }) => {
+      if (data === "session-changed") void check();
+    };
+    queueMicrotask(() => {
+      if (!disposed) channel.postMessage("session-changed");
+    });
+    const onRestore = (event: PageTransitionEvent) => {
+      if (event.persisted) void check();
+    };
+    window.addEventListener("pageshow", onRestore);
+    return () => {
+      disposed = true;
+      api.interceptors.response.eject(interceptor);
+      channel.close();
+      window.removeEventListener("pageshow", onRestore);
+    };
+  }, [user, clearSession, queryClient]);
 
   // Recuperar sesión
   useEffect(() => {
@@ -162,14 +231,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setActiveClinic = useCallback(
     (id: number) => {
       const clinic = availableClinics.find(
-        (item) => item.id === id
+        (item) => item.id === id && (role === "owner" || item.role === role)
       );
 
       if (!clinic) return;
 
       setActiveClinicState(clinic);
     },
-    [availableClinics]
+    [availableClinics, role]
   );
 
   // Cerrar sesión
@@ -177,11 +246,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authService.logout();
     } finally {
-      setUser(null);
-      setActiveOrganizationState(null);
-      setActiveClinicState(null);
+      clearSession();
     }
-  }, []);
+  }, [clearSession]);
 
   return (
     <AuthContext.Provider
@@ -191,6 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         organizations,
         clinics,
+        availableClinics,
 
         activeOrganization,
         activeClinic,

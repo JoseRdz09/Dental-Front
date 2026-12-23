@@ -1,12 +1,17 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import LoadingScreen from "../assets/shared/components/LoadingScreen";
 import ProtectedRoute from "../components/ProtectedRoute.tsx";
+import PlanModuleRoute from "./features/plan-access/components/PlanModuleRoute";
 import { AuthProvider } from "../app/features/auth/AuthContext.tsx";
+import { PlanAccessProvider } from "./features/plan-access/providers/PlanAccessProvider";
 
 import LoginPage from "../app/features/auth/pages/LoginPage.tsx";
-import DashboardPage from "../app/features/admin/dashboard/DashboardPage.tsx";
 import OwnerDashboard from "./features/owner/dashboard-owner/pages/Dashboard-Owner.tsx";
 import AdminLayout from "../app/layouts/AdminLayout.tsx";
 import OwnerLayout from "./layouts/OwnerLayout.tsx";
+import DoctorLayout from "./layouts/DoctorLayout.tsx";
+import { doctorChartPath, doctorPatientsPath, ownerSettingsPath, panelHome } from "./features/auth/panelAccess";
 import PatientsPage from "../app/features/admin/patients/page/PatientsPage.tsx";
 import SettingsPage from "../app/features/settings/pages/SettingsPage.tsx";
 import ClinicsPage from "./features/owner/clinics/pages/ClinicsPage.tsx";
@@ -19,14 +24,17 @@ import NotificatiosnPage from "./features/admin/notifications/pages/Notification
 import FolloUpPage from "./features/admin/follow-up/pages/FollowUpPage.tsx";
 import InventoryPage from "./features/owner/inventory/pages/InventoryPage.tsx"
 import WhatsAppTemplatesPage from "./features/owner/watsApp-templates/pages/WhatsAppTemplatesPage.tsx"
-import PrescriptionPage from "./features/admin/prescription/pages/PrescriptionPage.tsx";
+import PrescriptionPage from "./features/doctor/prescription/pages/PrescriptionPage.tsx";
+import DentalChartPage from "./features/doctor/dental-chart/pages/DentalChartPage.tsx";
 
-
+const DashboardPage = lazy(() => import("./features/admin/dashboard/DashboardPage.tsx"));
+const DoctorAppointmentsPage = lazy(() => import("./features/doctor/appointments/pages/DoctorAppointmentsPage.tsx"));
 
 export default function AppRouter() {
   return (
     <AuthProvider>
-      <Routes>
+      <PlanAccessProvider>
+        <Routes>
         {/* Login público */}
         <Route path="/login" element={<LoginPage />} />
 
@@ -39,26 +47,49 @@ export default function AppRouter() {
             />
             <Route path="/clinics" element={<ClinicsPage />} />
             <Route path="/team" element={<Clinicalteam />} />
-            <Route path="/finances" element={<FinancesPage />} />
+            <Route path="/finances" element={<PlanModuleRoute module="finance"><FinancesPage /></PlanModuleRoute>} />
             <Route path="/billing" element={<BillingPage />} />
             <Route path="/treatments" element={<TreatmentsPage />} />
-            <Route path="/inventory" element={<InventoryPage />} />
-            <Route path="/" element={< FolloUpPage />} />
-            <Route path="/whatsapptamplates" element={<WhatsAppTemplatesPage />} />
-            <Route path="/owner-settings" element={<SettingsPage />} />
+            <Route path="/inventory" element={<PlanModuleRoute module="inventory"><InventoryPage /></PlanModuleRoute>} />
+            <Route path="/whatsapptamplates" element={<PlanModuleRoute module="whatsapp"><WhatsAppTemplatesPage /></PlanModuleRoute>} />
+            <Route path={ownerSettingsPath} element={<SettingsPage />} />
           </Route>
         </Route>
 
         {/* Panel del administrador de clínica */}
         <Route element={<ProtectedRoute allowedRole="clinic_admin" />}>
           <Route element={<AdminLayout />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route
+              path="/dashboard"
+              element={
+                <Suspense fallback={<LoadingScreen variant="section" />}>
+                  <DashboardPage />
+                </Suspense>
+              }
+            />
             <Route path="/patients" element={<PatientsPage />} />
-            <Route path="/prescription" element={<PrescriptionPage />} />
             <Route path="/payments" element={<PaymentsPage/>} />
-            <Route path="/FollowUp" element={< FolloUpPage />} />
-            <Route path="/msjnotifications" element={< NotificatiosnPage />} />
+            <Route path="/FollowUp" element={<PlanModuleRoute module="followups"><FolloUpPage /></PlanModuleRoute>} />
+            <Route path="/msjnotifications" element={<PlanModuleRoute module="notifications"><NotificatiosnPage /></PlanModuleRoute>} />
             <Route path="/settings" element={<SettingsPage />} />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRole="doctor" />}>
+          <Route element={<DoctorLayout />}>
+            <Route
+              path={panelHome.doctor}
+              element={
+                <Suspense fallback={<LoadingScreen variant="section" />}>
+                  <DoctorAppointmentsPage />
+                </Suspense>
+              }
+            />
+            <Route path={doctorPatientsPath} element={<PatientsPage />} />
+            <Route path="/patients/:patientId/odontograma" element={<PlanModuleRoute module="odontogram"><DentalChartPage backTo={doctorPatientsPath} /></PlanModuleRoute>} />
+            <Route path="/prescription" element={<PlanModuleRoute module="prescriptions"><PrescriptionPage /></PlanModuleRoute>} />
+            <Route path={`${doctorChartPath}/:patientId?`} element={<PlanModuleRoute module="odontogram"><DentalChartPage pickerPath={doctorChartPath} /></PlanModuleRoute>} />
+            <Route path="/doctor-settings" element={<SettingsPage />} />
           </Route>
         </Route>
 
@@ -73,7 +104,8 @@ export default function AppRouter() {
           path="*"
           element={<Navigate to="/login" replace />}
         />
-      </Routes>
+        </Routes>
+      </PlanAccessProvider>
     </AuthProvider>
   );
 }

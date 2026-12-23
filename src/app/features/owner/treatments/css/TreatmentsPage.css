@@ -4,17 +4,11 @@
 ========================================== */
 
 .treatments-page {
-  --page-primary: #172554;
-  --page-border: #4776e6;
-  --page-hover: #2563eb;
-  --page-text: #172033;
-  --page-muted: #64748b;
-
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0;
-  color: var(--page-text);
+  color: var(--owner-primary);
 }
 
 /* =========================================
@@ -42,16 +36,16 @@
 }
 
 .treatments__title-primary {
-  color: #172554;
+  color: var(--owner-primary);
 }
 
 .treatments__title-accent {
-  color: #2563eb;
+  color: var(--owner-metric-text);
 }
 
 .treatments__description {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--owner-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -83,7 +77,7 @@
 }
 
 .treatments-page__label {
-  color: var(--page-primary);
+  color: var(--owner-primary);
   font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.01em;
@@ -105,16 +99,16 @@
   gap: 12px;
   padding: 10px 14px;
 
-  border: 1px solid #dce4f2;
+  border: 1px solid var(--owner-border);
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--owner-surface);
 
-  color: var(--page-primary);
+  color: var(--owner-primary);
   text-align: left;
   font-family: inherit;
   cursor: pointer;
 
-  box-shadow: 0 2px 6px rgba(23, 37, 84, 0.04);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--owner-primary) 4%, transparent);
 
   transition:
     border-color 0.2s ease,
@@ -123,13 +117,13 @@
 }
 
 .clinic-dropdown__trigger:hover {
-  border-color: #9bb5ed;
-  background: #fcfdff;
+  border-color: var(--owner-selection);
+  background: var(--owner-surface-tinted);
 }
 
 .clinic-dropdown__trigger--open {
-  border-color: var(--page-border);
-  box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.12);
+  border-color: var(--owner-selection);
+  box-shadow: 0 0 0 3px var(--owner-focus-ring);
 }
 
 .clinic-dropdown__icon {
@@ -142,8 +136,8 @@
   height: 40px;
 
   border-radius: 11px;
-  background: #eff4ff;
-  color: #315ee8;
+  background: var(--owner-accent);
+  color: var(--owner-primary);
 }
 
 .clinic-dropdown__selected {
@@ -155,14 +149,14 @@
 }
 
 .clinic-dropdown__selected-label {
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 11px;
   font-weight: 500;
 }
 
 .clinic-dropdown__selected-name {
   overflow: hidden;
-  color: var(--page-primary);
+  color: var(--owner-primary);
   font-size: 14px;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -171,7 +165,7 @@
 
 .clinic-dropdown__arrow {
   flex-shrink: 0;
-  color: var(--page-muted);
+  color: var(--owner-muted);
   transition: transform 0.2s ease;
 }
 
@@ -188,13 +182,13 @@
   width: 100%;
   padding: 8px;
 
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--owner-border);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--owner-surface);
 
   box-shadow:
-    0 12px 30px rgba(15, 23, 42, 0.12),
-    0 3px 8px rgba(15, 23, 42, 0.04);
+    0 12px 30px color-mix(in srgb, var(--owner-primary) 12%, transparent),
+    0 3px 8px color-mix(in srgb, var(--owner-primary) 4%, transparent);
 
   animation: clinicDropdownIn 0.18s ease-out;
 }
@@ -219,7 +213,7 @@
   justify-content: space-between;
   padding: 9px 10px 12px;
 
-  color: var(--page-muted);
+  color: var(--owner-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -236,8 +230,8 @@
   padding: 0 6px;
 
   border-radius: 7px;
-  background: #eff4ff;
-  color: #315ee8;
+  background: var(--owner-accent);
+  color: var(--owner-primary);
   font-size: 11px;
   font-weight: 700;
 }
@@ -274,16 +268,16 @@
 }
 
 .clinic-dropdown__option:hover {
-  background: #f5f8ff;
+  background: var(--owner-surface-tinted);
 }
 
 .clinic-dropdown__option--selected {
-  border-color: #dbe7ff;
-  background: #f0f5ff;
+  border-color: var(--owner-selection);
+  background: var(--owner-accent);
 }
 
 .clinic-dropdown__option--selected:hover {
-  background: #eaf1ff;
+  background: var(--owner-avatar-background);
 }
 
 .clinic-dropdown__option-icon {
@@ -296,13 +290,13 @@
   height: 36px;
 
   border-radius: 9px;
-  background: #f1f5f9;
-  color: var(--page-muted);
+  background: var(--owner-surface-tinted);
+  color: var(--owner-muted);
 }
 
 .clinic-dropdown__option--selected .clinic-dropdown__option-icon {
-  background: #dce8ff;
-  color: #315ee8;
+  background: var(--owner-avatar-background);
+  color: var(--owner-primary);
 }
 
 .clinic-dropdown__option-info {
@@ -315,7 +309,7 @@
 
 .clinic-dropdown__option-name {
   overflow: hidden;
-  color: var(--page-primary);
+  color: var(--owner-primary);
   font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -323,13 +317,13 @@
 }
 
 .clinic-dropdown__option-description {
-  color: #94a3b8;
+  color: var(--owner-muted);
   font-size: 11px;
 }
 
 .clinic-dropdown__check {
   flex-shrink: 0;
-  color: #315ee8;
+  color: var(--owner-primary);
 }
 
 /* Scrollbar */
@@ -344,7 +338,7 @@
 
 .clinic-dropdown__options::-webkit-scrollbar-thumb {
   border-radius: 10px;
-  background: #cbd5e1;
+  background: var(--owner-menu-secondary);
 }
 
 /* ==========================================
@@ -363,8 +357,8 @@
   border: none;
   border-radius: 11px;
 
-  background: #315ee8;
-  color: #ffffff;
+  background: var(--owner-primary);
+  color: var(--owner-surface);
 
   font-family: inherit;
   font-size: 14px;
@@ -373,7 +367,7 @@
   white-space: nowrap;
   cursor: pointer;
 
-  box-shadow: 0 2px 5px rgba(49, 94, 232, 0.15);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--owner-primary) 15%, transparent);
 
   transition:
     background 0.2s ease,
@@ -382,9 +376,9 @@
 }
 
 .treatments-page__add-button:hover {
-  background: #244bc5;
+  background: var(--owner-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(49, 94, 232, 0.2);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--owner-primary) 20%, transparent);
 }
 
 .treatments-page__add-button:active {
@@ -393,9 +387,14 @@
 
 .treatments-page__add-button:focus-visible,
 .clinic-dropdown__trigger:focus-visible,
-.clinic-dropdown__option:focus-visible {
-  outline: 3px solid rgba(71, 118, 230, 0.25);
+.clinic-dropdown__option:focus-visible,
+.treatments-page :is(.treatments__search button, .treatments__page-btn, .treatment-modal button, .treatment-form__checkbox):focus-visible {
+  outline: 2px solid var(--owner-metric-text);
   outline-offset: 3px;
+}
+
+.clinic-dropdown__option:focus-visible {
+  outline-offset: -2px;
 }
 
 /* ==========================================
@@ -415,19 +414,31 @@
   min-height: 180px;
   padding: 30px 20px;
 
-  color: var(--page-muted);
+  color: var(--owner-muted);
   font-size: 14px;
   text-align: center;
 }
 
-.treatments-page__state p {
-  margin: 0;
+.treatments-page .loading-screen {
+  background: var(--owner-surface);
 }
 
-.treatments-page__state--empty {
-  border: 1px dashed rgba(71, 118, 230, 0.3);
-  border-radius: 14px;
-  background: #f8faff;
+.treatments-page .loading-screen__text {
+  color: var(--owner-muted);
+}
+
+.treatments__empty .treatments-page__add-button {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  box-sizing: border-box;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.treatments__empty .treatments-page__add-button svg {
+  flex-shrink: 0;
 }
 
 /* ==========================================

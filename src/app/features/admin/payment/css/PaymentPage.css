@@ -9,7 +9,7 @@
   gap: 22px;
   width: 100%;
   min-width: 0;
-  color: #1e293b;
+  color: var(--admin-navy);
 }
 
 /* =========================================
@@ -28,25 +28,19 @@
 .pay-page__heading {
   min-width: 0;
 }
+
 .pay-page__title {
   margin: 0;
+  color: var(--admin-navy);
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.7px;
   line-height: 1.3;
 }
 
-.pay-page__title-primary {
-  color: #172554;
-}
-
-.pay-page__title-accent {
-  color: #2563eb;
-}
-
 .pay-page__description {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -70,9 +64,9 @@
   min-height: 108px;
   padding: 17px 19px;
 
-  background: #ffffff;
-  border: 1px solid #e8edf4;
-  border-left: 3px solid #e2e8f0;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-left: 3px solid var(--admin-border);
   border-radius: 12px;
 
   transition:
@@ -82,13 +76,13 @@
 }
 
 .pay-card:hover {
-  border-color: #bfdbfe;
-  box-shadow: 0 5px 18px rgb(15 23 42 / 5%);
+  border-color: var(--admin-sky);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--admin-navy) 5%, transparent);
   transform: translateY(-1px);
 }
 
 .pay-card span {
-  color: #94a3b8;
+  color: var(--admin-muted);
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.055em;
@@ -97,7 +91,7 @@
 }
 
 .pay-card strong {
-  color: #334155;
+  color: var(--admin-navy);
   font-size: 23px;
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -123,7 +117,7 @@
   gap: 6px;
   min-width: 0;
 
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 11px;
   font-weight: 700;
 }
@@ -136,9 +130,9 @@
   min-height: 38px;
   padding: 0 11px;
 
-  color: #334155;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border: 1px solid var(--admin-border);
   border-radius: 8px;
 
   font-family: inherit;
@@ -152,18 +146,18 @@
 }
 
 .pay-field input::placeholder {
-  color: #94a3b8;
+  color: var(--admin-muted);
 }
 
 .pay-field input:hover,
 .pay-field select:hover {
-  border-color: #cbd5e1;
+  border-color: var(--admin-sky);
 }
 
 .pay-field input:focus,
 .pay-field select:focus {
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 9%);
+  border-color: var(--admin-blue);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
 }
 
 .pay-field select {
@@ -181,8 +175,8 @@
   gap: 14px;
 
   padding: 15px 17px;
-  background: #ffffff;
-  border: 1px solid #e8edf4;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
 }
 
@@ -202,7 +196,7 @@
   gap: 7px;
   min-height: 38px;
 
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 11px;
   font-weight: 600;
 }
@@ -212,7 +206,7 @@
   height: 7px;
   flex-shrink: 0;
   content: "";
-  background: #3b82f6;
+  background: var(--admin-sky);
   border-radius: 50%;
   animation: pay-pulse 1.3s ease-in-out infinite;
 }
@@ -254,9 +248,9 @@
   min-width: 0;
   padding: 18px 20px;
 
-  background: #ffffff;
-  border: 1px solid #e8edf4;
-  border-left: 3px solid #e2e8f0;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-left: 3px solid var(--admin-border);
   border-radius: 12px;
 
   transition:
@@ -266,8 +260,8 @@
 }
 
 .pay-patient-card:hover {
-  border-color: #bfdbfe;
-  box-shadow: 0 5px 18px rgb(15 23 42 / 5%);
+  border-color: var(--admin-sky);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--admin-navy) 5%, transparent);
   transform: translateY(-1px);
 }
 
@@ -291,9 +285,9 @@
   width: 40px;
   height: 40px;
 
-  color: #1d4ed8;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
+  color: var(--admin-navy);
+  background: var(--admin-sky);
+  border: 1px solid var(--admin-sky);
   border-radius: 50%;
 
   font-size: 13px;
@@ -310,7 +304,7 @@
 
 .pay-patient-name {
   overflow: hidden;
-  color: #1e293b;
+  color: var(--admin-navy);
   font-size: 13px;
   font-weight: 750;
   line-height: 1.4;
@@ -320,7 +314,7 @@
 
 .pay-patient-subtitle {
   overflow: hidden;
-  color: #94a3b8;
+  color: var(--admin-muted);
   font-size: 11px;
   line-height: 1.4;
   text-overflow: ellipsis;
@@ -340,7 +334,7 @@
 }
 
 .pay-label {
-  color: #94a3b8;
+  color: var(--admin-muted);
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.055em;
@@ -349,7 +343,7 @@
 }
 
 .pay-detail-value {
-  color: #334155;
+  color: var(--admin-navy);
   font-size: 13px;
   font-weight: 750;
   line-height: 1.4;
@@ -357,7 +351,7 @@
 }
 
 .pay-detail {
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -427,20 +421,20 @@
 }
 
 .pay-btn--primary {
-  color: #ffffff;
-  background: #2563eb;
+  color: var(--admin-surface);
+  background: var(--admin-blue);
 }
 
 .pay-btn--primary:hover {
-  background: #1d4ed8;
+  background: var(--admin-navy);
 }
 
 .pay-btn:active {
   transform: scale(0.97);
 }
 
-.pay-btn:focus-visible {
-  outline: 3px solid rgb(37 99 235 / 25%);
+.pay-page button:focus-visible {
+  outline: 2px solid var(--admin-blue);
   outline-offset: 2px;
 }
 /* =========================================
@@ -458,13 +452,13 @@
   padding: 25px 18px;
 
   text-align: center;
-  background: #ffffff;
-  border: 1px solid #e8edf4;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
 }
 
 .pay-empty strong {
-  color: #047857;
+  color: var(--admin-navy);
   font-size: 14px;
   font-weight: 750;
 }
@@ -472,7 +466,7 @@
 .pay-empty p,
 .pay-alert p {
   margin: 6px 0 0;
-  color: #64748b;
+  color: var(--admin-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -496,9 +490,9 @@
   margin-top: 14px;
   padding: 0 14px;
 
-  color: #ffffff;
-  background: #dc2626;
-  border: 1px solid #dc2626;
+  color: var(--admin-surface);
+  background: var(--admin-blue);
+  border: 1px solid var(--admin-blue);
   border-radius: 8px;
 
   font-family: inherit;
@@ -512,7 +506,8 @@
 }
 
 .pay-alert button:hover {
-  background: #b91c1c;
+  background: var(--admin-navy);
+  border-color: var(--admin-navy);
 }
 
 .pay-alert button:active {
@@ -549,7 +544,7 @@
     grid-column: 1 / -1;
     justify-content: flex-end;
     padding-top: 12px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--admin-border);
   }
 }
 
@@ -633,7 +628,7 @@
   .pay-patient {
     grid-column: 1 / -1;
     padding-bottom: 13px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--admin-border);
   }
 
   .pay-patient-avatar {
@@ -649,7 +644,7 @@
   .pay-patient-debt {
     grid-column: 1 / -1;
     padding-top: 12px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--admin-border);
   }
 
   .pay-patient-debt strong {
@@ -660,7 +655,7 @@
     grid-column: 1 / -1;
     justify-content: stretch;
     padding-top: 12px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--admin-border);
   }
 
   .pay-btn {
@@ -698,7 +693,7 @@
 
   .pay-patient-section {
     padding-bottom: 10px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--admin-border);
   }
 
   .pay-patient-debt {
@@ -752,10 +747,10 @@
   min-width: 38px;
   min-height: 38px;
   padding: 8px 12px;
-  border: 1px solid #d9dee7;
+  border: 1px solid var(--admin-border);
   border-radius: 8px;
-  background: #fff;
-  color: #374151;
+  background: var(--admin-surface);
+  color: var(--admin-navy);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -764,16 +759,16 @@
     color 0.2s ease;
 }
 
-.pay-pagination__page:hover:not(:disabled),
+.pay-pagination__page:hover:not(:disabled, .is-active),
 .pay-pagination__arrow:hover:not(:disabled) {
-  border-color: #2563eb;
-  color: #2563eb;
+  border-color: var(--admin-blue);
+  color: var(--admin-blue);
 }
 
 .pay-pagination__page.is-active {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #fff;
+  border-color: var(--admin-blue);
+  background: var(--admin-blue);
+  color: var(--admin-surface);
 }
 
 .pay-pagination__page:disabled,
@@ -784,7 +779,7 @@
 
 .pay-pagination__info {
   margin-top: 8px;
-  color: #6b7280;
+  color: var(--admin-muted);
   font-size: 13px;
   text-align: center;
 }

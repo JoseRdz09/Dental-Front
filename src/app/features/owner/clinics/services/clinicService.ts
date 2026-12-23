@@ -18,7 +18,6 @@ export async function getMyClinics(): Promise<Clinic[]> {
 
 export interface UpdateClinicData {
   name: string;
-  logo_file?: File | null;
   email: string;
   phone: string;
   address: string;
@@ -39,11 +38,6 @@ export async function updateClinic(
   formData.append("status", values.status);
   formData.append("timezone", values.timezone);
 
-  if (values.logo_file instanceof File) {
-    formData.append("logo_file", values.logo_file);
-  }
-
-  // Simular PUT para que Laravel procese correctamente el archivo.
   formData.append("_method", "PUT");
 
   const response = await api.post<{ data: Clinic }>(

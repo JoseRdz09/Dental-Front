@@ -60,11 +60,6 @@ export interface CreatePaymentPayload {
   paid_at?: string;
 }
 
-type ApiEnvelope<T> = {
-  message?: string;
-  data: T;
-};
-
 export type ReceivablesSortBy = "oldest" | "amount" | "name";
 
 export type ReceivablesParams = {

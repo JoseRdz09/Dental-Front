@@ -1,0 +1,113 @@
+.sidebar-layout--admin .pay-modal {
+  color: var(--admin-navy);
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+  box-shadow: 0 20px 60px color-mix(in srgb, var(--admin-navy) 16%, transparent);
+}
+
+.sidebar-layout--admin .pay-modal::backdrop {
+  background: var(--admin-overlay);
+}
+
+.pay-modal .appt-modal__title {
+  color: var(--admin-navy);
+}
+
+.pay-modal :is(.appt-items__summary, .appt-items__empty) {
+  background: var(--admin-background);
+  border-color: var(--admin-border);
+}
+
+.pay-modal .appt-items__warning {
+  margin: 0;
+  padding: 11px 13px;
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border: 1px solid var(--admin-border);
+  border-left: 3px solid var(--admin-sky);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pay-modal .appt-items__table {
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+}
+
+.pay-modal .appt-items__item:hover {
+  background: var(--admin-background);
+}
+
+.pay-modal .appt-items__item + .appt-items__item,
+.pay-modal .appt-modal__actions {
+  border-color: var(--admin-border);
+}
+
+.pay-modal :is(.appt-items__summary, .appt-items__item-info, .appt-items__empty) strong,
+.pay-modal .appt-items__summary > div > span {
+  color: var(--admin-navy);
+}
+
+.pay-modal :is(.appt-items__summary > strong, .appt-items__item > .appt-items__total) {
+  color: var(--admin-blue);
+}
+
+.pay-modal :is(
+  .appt-field,
+  .appt-items__summary small,
+  .appt-items__item-info > span,
+  .appt-items__empty p,
+  .appt-modal__actions > span,
+  [role="status"]
+) {
+  color: var(--admin-muted);
+}
+
+.pay-modal .appt-field :is(input, select) {
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border-color: var(--admin-border);
+}
+
+.pay-modal .appt-field input::placeholder {
+  color: var(--admin-muted);
+}
+
+.pay-modal .appt-field :is(input, select):disabled {
+  background: var(--admin-border);
+}
+
+.pay-modal .appt-field :is(input, select):focus {
+  border-color: var(--admin-blue);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
+}
+
+.pay-modal .appt-btn {
+  color: var(--admin-blue);
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+}
+
+.pay-modal .appt-btn:hover:not(:disabled) {
+  color: var(--admin-navy);
+  background: var(--admin-background);
+  border-color: var(--admin-sky);
+}
+
+.pay-modal .appt-btn--primary {
+  color: var(--admin-surface);
+  background: var(--admin-blue);
+  border-color: var(--admin-blue);
+}
+
+.pay-modal .appt-btn--primary:hover:not(:disabled) {
+  color: var(--admin-surface);
+  background: var(--admin-navy);
+  border-color: var(--admin-navy);
+}
+
+.pay-modal .appt-btn:focus-visible {
+  outline: 2px solid var(--admin-blue);
+  outline-offset: 2px;
+}

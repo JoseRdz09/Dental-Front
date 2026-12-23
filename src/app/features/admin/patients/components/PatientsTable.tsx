@@ -1,4 +1,5 @@
-import { Eye, FileText, Pencil, Trash2 } from "lucide-react";
+import { Eye, FileText, Grid2X2, Pencil, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 import type { Patient } from "../types/patient";
 
@@ -8,7 +9,9 @@ interface Props {
   failed: boolean;
   searching: boolean;
   onRetry: () => void;
-  onCreate: () => void;
+  clinical: boolean;
+  showOdontogram: boolean;
+  onCreate?: () => void;
   onView: (id: number) => void;
   onRecord: (id: number) => void;
   onEdit: (id: number) => void;
@@ -38,9 +41,9 @@ export default function PatientsTable(props: Props) {
       <span>
         {searching
           ? "Intenta buscar con otro nombre o apellido."
-          : "Registra un paciente para comenzar a llenar el directorio de tu clínica."}
+          : props.onCreate ? "Registra un paciente para comenzar a llenar el directorio de tu clínica." : "El directorio de esta clínica está vacío."}
       </span>
-      {!searching && (
+      {!searching && props.onCreate && (
         <button type="button" className="patient-button patient-button--primary" onClick={props.onCreate}>
           Registrar primer paciente
         </button>
@@ -64,10 +67,13 @@ export default function PatientsTable(props: Props) {
           ) : (
             rows.map((patient) => {
               const actions = [
-                { label: "Ver paciente", Icon: Eye, run: () => props.onView(patient.id) },
                 { label: "Ver expediente", Icon: FileText, run: () => props.onRecord(patient.id) },
-                { label: "Editar paciente", Icon: Pencil, run: () => props.onEdit(patient.id), className: "patients-page__view-action" },
-                { label: "Eliminar paciente", Icon: Trash2, run: () => props.onDelete(patient), className: "patients-page__delete-action" },
+                ...(props.clinical
+                  ? [{ label: "Información del paciente", Icon: Eye, run: () => props.onView(patient.id) }]
+                  : [
+                      { label: "Editar paciente", Icon: Pencil, run: () => props.onEdit(patient.id), className: "patients-page__view-action" },
+                      { label: "Eliminar paciente", Icon: Trash2, run: () => props.onDelete(patient), className: "patients-page__delete-action" },
+                    ]),
               ];
 
               return (
@@ -80,7 +86,9 @@ export default function PatientsTable(props: Props) {
                       {patient.first_name} {patient.last_name}
                     </div>
                   </td>
-                  <td>{patient.record_clinical || "—"}</td>
+                  <td className={patient.record_clinical ? "patients-page__record" : undefined}>
+                    {patient.record_clinical || "—"}
+                  </td>
                   <td>{patient.phone || "—"}</td>
                   <td>
                     <span
@@ -91,7 +99,17 @@ export default function PatientsTable(props: Props) {
                   </td>
                   <td>
                     <div className="patients-page__actions">
-                      {actions.map(({ label, Icon, run, className }) => (
+                      {props.showOdontogram && (
+                        <Link
+                          className="patients-page__view-action"
+                          to={`/patients/${patient.id}/odontograma`}
+                          title="Abrir odontograma"
+                          aria-label={`Abrir odontograma de ${patient.first_name} ${patient.last_name}`}
+                        >
+                          <Grid2X2 size={18} aria-hidden="true" />
+                        </Link>
+                      )}
+                      {actions.map(({ label, Icon, run, className = undefined }) => (
                         <button
                           key={label}
                           type="button"

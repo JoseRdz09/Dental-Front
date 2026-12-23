@@ -168,7 +168,7 @@ export default function ItemsSection({
           </div>
         ) : (
           <div className="appt-items__table">
-            {rows.map(({ item, description, unitPrice, inactive }, i) => (
+            {rows.map(({ item, description, unitPrice, total, inactive }, i) => (
               <div
                 className="appt-items__item"
                 key={`${item.type}-${item.id ?? i}`}
@@ -199,9 +199,7 @@ export default function ItemsSection({
                 <strong className="appt-items__total">
                   {unitPrice === null
                     ? "—"
-                    : formatCurrency(
-                        unitPrice * (Number(item.quantity) || 1),
-                      )}
+                      : formatCurrency(total)}
                 </strong>
 
                 {!readOnly && (
