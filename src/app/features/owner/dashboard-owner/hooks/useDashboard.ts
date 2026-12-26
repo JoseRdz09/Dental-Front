@@ -3,7 +3,6 @@ import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { useAuth } from "../../../auth/hooks/useAuth";
-import { useClinic } from "../../clinics/hooks/useClinic";
 import { dashboardService } from "../services/dashboardService";
 
 const getLocalDate = () => {
@@ -20,23 +19,15 @@ export const useDashboard = () => {
   const {
     activeClinic,
     activeOrganization,
+    availableClinics,
     setActiveClinic,
     loading: authLoading,
     isOwner,
     isClinicAdmin,
   } = useAuth();
-  const { clinics, loading: clinicsLoading, error: clinicsError } = useClinic();
 
   const [date, setDate] = useState<string>(getLocalDate);
   const [selectedClinicId, setSelectedClinicId] = useState<number | null>();
-
-  const availableClinics =
-    isOwner && activeOrganization
-      ? clinics.filter(
-          (clinic) =>
-            clinic.organization_id === activeOrganization.id
-        )
-      : clinics;
 
   // null significa todas las clínicas
   const allClinics = selectedClinicId === null;
@@ -48,7 +39,7 @@ export const useDashboard = () => {
       null;
 
   const canLoadDashboard =
-    !authLoading && !clinicsLoading && availableClinics.length > 0;
+    !authLoading && availableClinics.length > 0;
 
   const handleClinicChange = (value: number | null) => {
     setSelectedClinicId(value);
@@ -100,13 +91,11 @@ export const useDashboard = () => {
     stats: statsQuery.data ?? null,
     team: teamQuery.data ?? [],
 
-    loading: authLoading || clinicsLoading || statsQuery.isLoading,
+    loading: authLoading || statsQuery.isLoading,
 
-    error: clinicsError
-      ? "No se pudieron cargar las clínicas."
-      : statsQuery.isError
-        ? "No se pudieron cargar las estadísticas."
-        : null,
+    error: statsQuery.isError
+      ? "No se pudieron cargar las estadísticas."
+      : null,
 
     isOwner,
     isClinicAdmin,

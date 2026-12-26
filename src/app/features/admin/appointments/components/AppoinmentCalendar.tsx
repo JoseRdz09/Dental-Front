@@ -385,6 +385,7 @@ export default function AppointmentCalendar({
           headerToolbar={false}
           height="100%"
           expandRows
+          slotMinHeight={isMobile ? 28 : 0}
           events={events}
           datesSet={handleDatesSet}
           eventContent={renderEventContent}
@@ -397,8 +398,8 @@ export default function AppointmentCalendar({
           slotHeaderFormat={TIME_FORMAT}
           nowIndicator
           allDaySlot={false}
-          slotMinTime={canMove ? "08:00:00" : "00:00:00"}
-          slotMaxTime={canMove ? "20:00:00" : "24:00:00"}
+          slotMinTime="08:00:00"
+          slotMaxTime="20:00:00"
           snapDuration="00:15:00"
           scrollTime="08:00:00"
           dayMaxEvents={isMobile ? 2 : 4}
@@ -413,6 +414,7 @@ export default function AppointmentCalendar({
           moreLinkClass="gc-more-link"
           slotLaneClass="gc-slot-lane"
           slotHeaderClass="gc-slot-label"
+          slotHeaderInnerClass="gc-slot-label-inner"
           dayHeaderClass="gc-day-header"
           dayCellClass={({ isToday, date }) =>
             [

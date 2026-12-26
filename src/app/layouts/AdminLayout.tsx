@@ -4,6 +4,8 @@ import { Outlet } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import PanelSubscriptionContent from "../features/plan-access/components/PanelSubscriptionContent";
 import { useAuth } from "../features/auth/hooks/useAuth";
+import PaymentUpdatesProvider from "../features/admin/payment/hooks/PaymentUpdatesProvider";
+import AppointmentUpdatesProvider from "../features/admin/appointments/hooks/AppointmentUpdatesProvider";
 
 import "./css/AdminLayout.css";
 
@@ -28,7 +30,13 @@ export default function AdminLayout() {
             </select>
           </label>
         )}
-        <PanelSubscriptionContent><Outlet key={activeClinic?.id} /></PanelSubscriptionContent>
+        <PanelSubscriptionContent>
+          <PaymentUpdatesProvider key={activeClinic?.id} clinicId={activeClinic?.id ?? null}>
+            <AppointmentUpdatesProvider clinicId={activeClinic?.id ?? null}>
+              <Outlet key={activeClinic?.id} />
+            </AppointmentUpdatesProvider>
+          </PaymentUpdatesProvider>
+        </PanelSubscriptionContent>
       </main>
     </div>
   );

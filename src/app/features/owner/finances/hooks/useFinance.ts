@@ -1,5 +1,5 @@
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../../../auth/hooks/useAuth";
 
@@ -46,12 +46,29 @@ export function useFinance() {
     clinicId
   );
 
+  const [debouncedSearch, setDebouncedSearch] = useState(filters.search);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(filters.search), 300);
+    return () => window.clearTimeout(timer);
+  }, [filters.search]);
+  const scope = JSON.stringify([clinicId, filters.month, filters.status, debouncedSearch]);
+  const [pagination, setPagination] = useState({ scope, page: 1 });
+  const page = pagination.scope === scope ? pagination.page : 1;
+  const setPage = (next: number) => setPagination({ scope, page: Math.max(1, next) });
+
   const expensesQuery = useFinanceExpenses({
     month: filters.month,
     clinicId,
     status: filters.status,
-    search: filters.search,
-  });
+    search: debouncedSearch,
+    page,
+  }, filters.search === debouncedSearch);
+
+  useEffect(() => {
+    if (!expensesQuery.isPlaceholderData && expensesQuery.data && page > expensesQuery.data.last_page) {
+      setPagination({ scope, page: expensesQuery.data.last_page });
+    }
+  }, [expensesQuery.data, expensesQuery.isPlaceholderData, page, scope]);
 
   const mutations = useFinanceMutations();
 
@@ -72,7 +89,11 @@ export function useFinance() {
     setActiveClinic,
 
     summary: summaryQuery.data ?? null,
-    expenses: expensesQuery.data ?? [],
+    expenses: expensesQuery.data?.data ?? [],
+    expensePage: expensesQuery.data,
+    page,
+    setPage,
+    expensesLoading: expensesQuery.isFetching || filters.search !== debouncedSearch,
 
     loading:
       authLoading ||

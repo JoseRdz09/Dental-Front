@@ -2,30 +2,20 @@
 import { api } from "../../../../../lib/axios";
 
 import type {
-  Patient,
   Prescription,
   PrescriptionContext,
   PrescriptionDraft,
 } from "../types/prescriptionsTypes";
 
 export const prescriptionsService = {
-  async getPatients(clinicId: number): Promise<Patient[]> {
-    const { data } = await api.get("/api/patients/directory", {
-      params: { clinic_id: clinicId },
-    });
-
-    return (data.data as Patient[]).filter(
-      (patient) => patient.status === "active"
-    );
-  },
-
   async getPatientContext(
-    patientId: string
+    patientId: string,
+    signal?: AbortSignal,
   ): Promise<PrescriptionContext> {
     const [patientResponse, historyResponse] =
       await Promise.all([
-        api.get(`/api/patients/${patientId}`),
-        api.get(`/api/patients/${patientId}/prescriptions`),
+        api.get(`/api/patients/${patientId}`, { signal }),
+        api.get(`/api/patients/${patientId}/prescriptions`, { signal }),
       ]);
 
     return {

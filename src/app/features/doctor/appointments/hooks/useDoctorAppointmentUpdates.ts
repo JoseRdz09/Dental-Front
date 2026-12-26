@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getReverb } from "../../../../../lib/realtime/reverb";
+import { PRIVATE_SUBSCRIPTION_TIMEOUT_MS, subscribePrivateChannel } from "../../../../../lib/realtime/privateChannels";
+import { prepareRealtimeQueries } from "../../../../../lib/realtime/queryRecovery";
 
 export const doctorAppointmentsKey = (doctorId?: number, clinicId?: number) =>
   ["doctor-appointments", doctorId, clinicId] as const;
+
+export const doctorAppointmentDetailsKey = (doctorId?: number, clinicId?: number) =>
+  ["doctor-appointment-detail", doctorId, clinicId] as const;
 
 export type AppointmentsLiveStatus = "connecting" | "connected" | "unavailable";
 
@@ -21,12 +26,20 @@ export function useDoctorAppointmentUpdates(doctorId?: number, clinicId?: number
     const controller = new AbortController();
     const channelName = `clinics.${clinicId}.doctors.${doctorId}.appointments`;
     const queryKey = doctorAppointmentsKey(doctorId, clinicId);
+    const detailKey = doctorAppointmentDetailsKey(doctorId, clinicId);
     let refreshTimer: ReturnType<typeof setTimeout> | undefined;
     let disconnect: (() => void) | undefined;
-    let subscribed = false;
+    let readsEnabled = false;
+
+    function enableReads() {
+      if (readsEnabled) return;
+      void prepareRealtimeQueries(queryClient, [queryKey, detailKey]);
+      readsEnabled = true;
+    }
 
     function markUnavailable() {
       if (controller.signal.aborted) return;
+      enableReads();
       setStatus("unavailable");
     }
 
@@ -35,39 +48,39 @@ export function useDoctorAppointmentUpdates(doctorId?: number, clinicId?: number
       refreshTimer = setTimeout(async () => {
         refreshTimer = undefined;
         // Evita que una consulta anterior al aviso aplique datos desactualizados.
-        await queryClient.cancelQueries({ queryKey, type: "active" });
-        if (!controller.signal.aborted) void queryClient.invalidateQueries({ queryKey });
+        await Promise.all([
+          queryClient.cancelQueries({ queryKey, type: "active" }),
+          queryClient.cancelQueries({ queryKey: detailKey, type: "active" }),
+        ]);
+        if (!controller.signal.aborted) {
+          void queryClient.invalidateQueries({ queryKey });
+          void queryClient.invalidateQueries({ queryKey: detailKey });
+        }
       }, 150);
     }
 
     setStatus("connecting");
-    const initialTimeout = setTimeout(markUnavailable, 3_000);
+    const initialTimeout = setTimeout(markUnavailable, PRIVATE_SUBSCRIPTION_TIMEOUT_MS);
 
     void pending.then((echo) => {
       if (controller.signal.aborted) return;
 
-      const unbind = echo.connector.onConnectionChange((connection) => {
-        if (connection !== "connected" && subscribed) markUnavailable();
-      });
-
-      disconnect = () => {
-        unbind();
-        echo.leave(channelName);
-      };
-
-      echo.private(channelName)
-        .listen(".appointments.changed", refresh)
-        .subscribed(() => {
+      disconnect = subscribePrivateChannel(echo, channelName, {
+        event: ".appointments.changed",
+        onEvent: refresh,
+        onSubscribed: () => {
           if (controller.signal.aborted) return;
           clearTimeout(initialTimeout);
-          subscribed = true;
+          const recovering = readsEnabled;
+          enableReads();
           setStatus("connected");
-          refresh();
-        })
-        .error(() => {
+          if (recovering) refresh();
+        },
+        onUnavailable: () => {
           clearTimeout(initialTimeout);
           markUnavailable();
-        });
+        },
+      });
     }).catch(() => {
       clearTimeout(initialTimeout);
       markUnavailable();

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import {Pencil, Trash2} from "lucide-react"
+import { Check, Pencil, Trash2 } from "lucide-react";
 import type { ExpenseItem } from "../types/financeTypes";
 import { money, today } from "../utils/financeUtils";
 import ConfirmDeleteModal from "./ConfirmDeleteModal";
@@ -9,6 +9,10 @@ import "../css/ExpensesTable.css";
 type Props = {
   expenses: ExpenseItem[];
   loading: boolean;
+  page: number;
+  total: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
   search: string;
   status: string;
   onSearch: (v: string) => void;
@@ -20,9 +24,11 @@ type Props = {
 
 export default function ExpensesTable({
   expenses, loading, search, status, onSearch, onStatus, onPay, onEdit, onDelete,
+  page, total, pageCount, onPageChange,
 }: Props) {
   const now = today();
   const [toDelete, setToDelete] = useState<ExpenseItem | null>(null);
+  const start = (page - 1) * 15;
 
   const confirmDelete = async () => {
     if (!toDelete) return;
@@ -31,13 +37,15 @@ export default function ExpensesTable({
   };
 
   return (
-    <section className="fin-panel fin-panel--flush">
+    <section className="fin-panel fin-panel--flush fin-expenses">
       <div className="fin-table__bar">
         <h2 className="fin-panel__title">Gastos del mes</h2>
         <div className="fin-toolbar">
           <input
             className="fin-input fin-input--search"
             placeholder="Buscar proveedor o descripción"
+            type="search"
+            aria-label="Buscar proveedor o descripción"
             value={search}
             onChange={(e) => onSearch(e.target.value)}
           />
@@ -55,11 +63,11 @@ export default function ExpensesTable({
       </div>
 
       <div className="fin-table__wrap">
-        <table className="fin-table">
+        <table className="fin-table" aria-label="Gastos del mes">
           <thead>
             <tr>
-              <th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Clínica</th>
-              <th className="is-right">Monto</th><th>Estado</th><th />
+              <th scope="col">Fecha</th><th scope="col">Descripción</th><th scope="col">Categoría</th><th scope="col">Clínica</th>
+              <th scope="col" className="is-right">Monto</th><th scope="col">Estado</th><th scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -77,11 +85,11 @@ export default function ExpensesTable({
                 <tr key={x.id}>
                   <td data-label="Fecha" className="is-nowrap">{x.expense_date}</td>
                   <td data-label="Descripción">
-                    <span className="fin-table__main">{x.description}</span>
-                    {x.supplier && <span className="fin-table__sub">{x.supplier}</span>}
+                    <span className="fin-table__main" title={x.description}>{x.description}</span>
+                    {x.supplier && <span className="fin-table__sub" title={x.supplier}>{x.supplier}</span>}
                   </td>
                   <td data-label="Categoría">
-                    <span className="fin-expense-category">
+                    <span className="fin-expense-category" title={x.category?.name}>
                     <i
                       className="fin-expense-category__dot"
                       style={{ backgroundColor: x.category?.color || "#94a3b8" }}
@@ -89,7 +97,7 @@ export default function ExpensesTable({
                     {x.category?.name}
                   </span>
                   </td>
-                  <td data-label="Clínica">{x.clinic?.name ?? "General"}</td>
+                  <td data-label="Clínica"><span className="fin-table__clinic" title={x.clinic?.name}>{x.clinic?.name ?? "General"}</span></td>
                   <td data-label="Monto" className="is-right is-num">{money(x.amount)}</td>
                   <td data-label="Estado">
                     {x.status === "paid" ? (
@@ -101,13 +109,16 @@ export default function ExpensesTable({
                     )}
                   </td>
                   <td data-label="Acciones" className="fin-table__actions">
+                    <div className="fin-table__action-buttons">
                     {x.status === "pending" && (
                       <button
                         type="button"
                         className="fin-link--paid"
                         onClick={() => onPay(x)}
+                        aria-label={`Marcar pagado: ${x.description}`}
+                        title="Marcar pagado"
                       >
-                        Marcar pagado
+                        <Check size={14} aria-hidden="true" />
                       </button>
                     )}
 
@@ -130,6 +141,7 @@ export default function ExpensesTable({
                     >
                       <Trash2 size={16} />
                     </button>
+                    </div>
                   </td>
                 </tr>
               );
@@ -137,6 +149,17 @@ export default function ExpensesTable({
           </tbody>
         </table>
       </div>
+
+      {total > 0 && (
+        <nav className="fin-pagination" aria-label="Páginas de gastos">
+          <span aria-live="polite">{start + 1}–{Math.min(start + expenses.length, total)} de {total}</span>
+          <div>
+            <button type="button" disabled={loading || page === 1} onClick={() => onPageChange(page - 1)}>Anterior</button>
+            <span aria-live="polite">{page} / {pageCount}</span>
+            <button type="button" disabled={loading || page >= pageCount} onClick={() => onPageChange(page + 1)}>Siguiente</button>
+          </div>
+        </nav>
+      )}
 
       {toDelete && (
         <ConfirmDeleteModal

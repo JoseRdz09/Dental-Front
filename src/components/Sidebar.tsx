@@ -104,7 +104,7 @@ const adminMenuGroups: MenuGroup[] = [
   {
     title: "ADMINISTRACIÓN",
     items: [
-      { label: "Pagos y adeudos", path: "/payments", icon: Banknote },
+      { label: "Cobros y adeudos", path: "/payments", icon: Banknote },
     ],
   },
   {

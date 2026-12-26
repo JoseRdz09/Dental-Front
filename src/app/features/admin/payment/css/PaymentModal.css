@@ -1,3 +1,5 @@
+@import "../../appointments/css/Appointmentformmodal.css";
+
 .sidebar-layout--admin .pay-modal {
   color: var(--admin-navy);
   background: var(--admin-surface);
@@ -110,4 +112,29 @@
 .pay-modal .appt-btn:focus-visible {
   outline: 2px solid var(--admin-blue);
   outline-offset: 2px;
+}
+
+/* Medidas de los modales de cobro y consulta de adeudos. */
+.sidebar-layout--admin .pay-modal { width: min(600px, calc(100vw - 32px)); max-width: 600px; max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 12px; }
+.pay-modal, .pay-modal *, .pay-modal *::before, .pay-modal *::after { box-sizing: border-box; }
+.pay-modal .appt-modal__form { gap: 12px; padding: 14px; }
+.pay-modal .appt-modal__title { margin: 0; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.pay-modal .appt-items__summary { flex-wrap: wrap; gap: 10px; padding: 12px; }
+.pay-modal .appt-items__summary > div > span { font-size: 13px; }
+.pay-modal .appt-items__summary > strong { font-size: 19px; white-space: normal; overflow-wrap: anywhere; }
+.pay-modal .appt-items__item { gap: 10px; padding: 12px; }
+.pay-modal .appt-items__item-info strong { font-size: 13px; }
+.pay-modal .appt-items__total { font-size: 14px; }
+.pay-modal .appt-field { gap: 6px; font-size: 12px; }
+.pay-modal .appt-row { gap: 12px; }
+.pay-modal .appt-field :is(input, select) { min-height: 38px; padding: 8px 10px; font-size: 13px; }
+.pay-modal .appt-btn { min-height: 36px; padding: 8px 12px; font-size: 12px; }
+.pay-modal .appt-modal__actions { flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+.pay-modal .appt-modal__actions .appt-btn { min-width: 104px; min-height: 36px; font-size: 12px; }
+
+@media (max-width: 560px) {
+  .pay-modal .appt-modal__form { padding: 16px; }
+  .pay-modal .appt-row { grid-template-columns: minmax(0, 1fr); }
+  .pay-modal .appt-field :is(input, select),
+  .pay-modal .appt-btn, .pay-modal .appt-modal__actions .appt-btn { min-height: 40px; }
 }

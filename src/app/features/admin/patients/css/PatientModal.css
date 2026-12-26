@@ -164,3 +164,27 @@
     flex: 1;
   }
 }
+
+/* Formularios de pacientes con medidas moderadas y scroll interno. */
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__overlay,
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal,
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal * { box-sizing: border-box; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal { width: min(100%, 640px); border-radius: 12px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal--confirmation { width: min(100%, 400px); }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__header { flex-shrink: 0; gap: 12px; padding: 16px 18px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__header h2 { margin-bottom: 4px; font-size: 18px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__close { width: 32px; height: 32px; font-size: 22px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal > form { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__body { min-height: 0; padding: 16px 18px; font-size: 13px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__grid { gap: 14px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__grid label { gap: 6px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__grid :is(input, select) { min-height: 38px; padding: 8px 10px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__grid textarea { padding: 8px 10px; }
+:is(.sidebar-layout--admin, .admin-theme) .patient-modal__footer { flex-shrink: 0; gap: 8px; padding: 12px 18px; }
+
+@media (max-width: 560px) {
+  :is(.sidebar-layout--admin, .admin-theme) .patient-modal__header,
+  :is(.sidebar-layout--admin, .admin-theme) .patient-modal__body { padding: 14px; }
+  :is(.sidebar-layout--admin, .admin-theme) .patient-modal__footer { padding: 12px 14px; }
+  :is(.sidebar-layout--admin, .admin-theme) .patient-modal__grid :is(input, select) { min-height: 40px; }
+}

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getReverb } from "../../../../lib/realtime/reverb";
+import { PRIVATE_SUBSCRIPTION_TIMEOUT_MS, subscribePrivateChannel } from "../../../../lib/realtime/privateChannels";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { PlanAccessContext } from "../context/PlanAccessContext";
 import { getPlanAccess, planAccessKey } from "../queries/planAccessQuery";
 
-const subscriptionTimeout = 1800;
 const offlineRefreshAge = 60_000;
 const maxTimerDelay = 2_147_483_647;
 
@@ -64,27 +64,21 @@ export function PlanAccessProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const timeout = setTimeout(() => readyToRead(false), subscriptionTimeout);
+    const timeout = setTimeout(() => readyToRead(false), PRIVATE_SUBSCRIPTION_TIMEOUT_MS);
     void pending.then((echo) => {
       if (disposed) return;
-      const unsubscribeStatus = echo.connector.onConnectionChange((status) => {
-        if (status !== "connected" && available) readyToRead(false);
-      });
-
-      leave = () => {
-        unsubscribeStatus();
-        echo.leave(channelName);
-      };
-      echo.private(channelName)
-        .listen(".plan-access.changed", refresh)
-        .subscribed(() => {
+      leave = subscribePrivateChannel(echo, channelName, {
+        event: ".plan-access.changed",
+        onEvent: refresh,
+        onSubscribed: () => {
           clearTimeout(timeout);
           readyToRead(true);
-        })
-        .error(() => {
+        },
+        onUnavailable: () => {
           clearTimeout(timeout);
           readyToRead(false);
-        });
+        },
+      });
     }).catch(() => {
       clearTimeout(timeout);
       readyToRead(false);

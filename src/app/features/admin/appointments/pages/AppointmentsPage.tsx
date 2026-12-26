@@ -80,6 +80,7 @@ function ClinicAppointmentsPage() {
 
   const {
     appointments,
+    liveStatus,
     appointmentDetail,
     appointmentDetailLoading,
     appointmentDetailFetching,
@@ -213,6 +214,12 @@ function ClinicAppointmentsPage() {
   return (
     <>
       {loading && <LoadingScreen />}
+
+      {liveStatus === "unavailable" && clinicId !== null && !error && (
+        <p role="status" aria-live="polite">
+          Conexión en vivo no disponible. La agenda se actualiza cada 30 segundos.
+        </p>
+      )}
 
       {statsLoading && (
         <p role="status" aria-live="polite">

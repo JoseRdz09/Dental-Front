@@ -102,6 +102,75 @@
   font-weight: 700;
 }
 
+.rx-patient-search {
+  position: relative;
+}
+
+.rx-patient-search > label {
+  color: var(--admin-navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rx-patient-search__hint {
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.rx-patient-search__dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  z-index: 10;
+  max-height: min(300px, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-surface);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--admin-navy) 14%, transparent);
+}
+
+.rx-patient-search__dropdown ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rx-patient-search__dropdown p {
+  margin: 0;
+  padding: 12px;
+  color: var(--admin-muted);
+  font-size: 13px;
+}
+
+.rx-patient-search__dropdown button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-navy);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.rx-patient-search__dropdown button[aria-selected="true"] {
+  background: var(--admin-background);
+  box-shadow: inset 3px 0 var(--admin-blue);
+}
+
+.rx-patient-search__dropdown button > span {
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
 .rx-field :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
@@ -484,4 +553,165 @@
 .rx-history[aria-current="true"] {
   font-weight: 700;
   text-decoration: underline;
+}
+
+@media screen {
+  .rx > .rx-form {
+    min-height: 0;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .rx-form > h1 {
+    flex-shrink: 0;
+    margin: 0;
+    padding-bottom: 8px;
+    font-size: 20px;
+  }
+
+  .rx-form .rx-patient-search {
+    flex-shrink: 0;
+  }
+
+  .rx-form-tabs {
+    display: flex;
+    flex-shrink: 0;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--admin-background);
+  }
+
+  .rx-form-tabs button {
+    flex: 1;
+    min-height: 34px;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--admin-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .rx-form-tabs button[aria-selected="true"] {
+    background: var(--admin-surface);
+    color: var(--admin-blue);
+    font-weight: 700;
+  }
+
+  .rx-form-tabs button:focus-visible {
+    outline: 2px solid var(--admin-blue);
+    outline-offset: 1px;
+  }
+
+  .rx-form-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .rx-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rx-panel[hidden] {
+    display: none;
+  }
+
+  .rx-panel fieldset {
+    gap: 12px;
+  }
+
+  .rx-panel .rx-field {
+    gap: 4px;
+  }
+
+  .rx-form .rx-field :is(input, select) {
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+
+  .rx-panel .rx-field textarea {
+    min-height: 72px;
+    max-height: 160px;
+    resize: none;
+    padding: 8px 10px;
+  }
+
+  .rx-doctor-details {
+    padding: 8px 10px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    color: var(--admin-muted);
+    font-size: 12px;
+  }
+
+  .rx-doctor-details summary {
+    color: var(--admin-navy);
+    cursor: pointer;
+  }
+
+  .rx-doctor-details p {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rx-panel .rx-medication-card {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .rx-panel .rx-medication-card-header {
+    padding-bottom: 6px;
+  }
+
+  .rx-medication-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: var(--admin-muted);
+    font-size: 12px;
+  }
+
+  .rx-form :is(.rx-btn, .rx-add-medication) {
+    min-height: 36px;
+    padding: 7px 12px;
+  }
+
+  .rx-form .rx-actions {
+    flex-shrink: 0;
+    flex-direction: row;
+    padding-top: 8px;
+  }
+
+  .rx-form .rx-error {
+    flex-shrink: 0;
+    max-height: 64px;
+    overflow: auto;
+    padding: 6px 8px;
+  }
+}
+
+@media screen and (max-height: 700px) {
+  .rx > .rx-form {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .rx-panel,
+  .rx-panel fieldset {
+    gap: 8px;
+  }
+
+  .rx-panel .rx-field textarea {
+    min-height: 60px;
+    max-height: 110px;
+  }
 }

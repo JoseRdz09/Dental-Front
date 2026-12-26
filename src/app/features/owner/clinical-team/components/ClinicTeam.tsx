@@ -141,7 +141,7 @@ export default function ClinicTeam() {
 
   // Estado de carga.
   if (clinicsLoading) {
-    return <LoadingScreen />;
+    return <LoadingScreen variant="section" />;
   }
 
   if (clinics.length === 0) {
@@ -312,6 +312,7 @@ export default function ClinicTeam() {
         </section>
       ) : (
         <ClinicTeamTable
+          key={clinicId ?? "none"}
           members={members}
           total={total}
           loading={teamLoading}

@@ -21,9 +21,8 @@ const MAX_MEDICATIONS = 20;
 
 const prescriptionKeys = {
   all: ["prescriptions"] as const,
-  patients: (clinicId?: number) => [...prescriptionKeys.all, "patients", clinicId] as const,
-  patientContext: (patientId: string) =>
-    [...prescriptionKeys.all, "patient", patientId] as const,
+  patientContext: (patientId: string, clinicId?: number, doctorId?: number) =>
+    [...prescriptionKeys.all, "patient", clinicId, doctorId, patientId] as const,
 };
 
 type EditablePrescriptionField = Exclude<
@@ -50,16 +49,10 @@ export default function usePrescriptions() {
   // CONSULTAS
   // ------------------------------------
 
-  const patientsQuery = useQuery({
-    queryKey: prescriptionKeys.patients(clinicId),
-    queryFn: () => prescriptionsService.getPatients(clinicId!),
-    enabled: clinicId !== undefined,
-  });
-
   const patientQuery = useQuery({
-    queryKey: prescriptionKeys.patientContext(patientId),
-    queryFn: () => prescriptionsService.getPatientContext(patientId),
-    enabled: !!patientId,
+    queryKey: prescriptionKeys.patientContext(patientId, clinicId, user?.id),
+    queryFn: ({ signal }) => prescriptionsService.getPatientContext(patientId, signal),
+    enabled: !!patientId && clinicId !== undefined && !!user,
   });
 
   const patient = patientQuery.data?.patient ?? null;
@@ -92,7 +85,7 @@ export default function usePrescriptions() {
       setSaved(prescription);
 
       queryClient.setQueryData<PrescriptionContext>(
-        prescriptionKeys.patientContext(String(variables.patientId)),
+        prescriptionKeys.patientContext(String(variables.patientId), clinicId, user?.id),
         (current) =>
           current && {
             ...current,
@@ -180,10 +173,9 @@ export default function usePrescriptions() {
   };
 
   const queryError =
-    createMutation.error ?? patientQuery.error ?? patientsQuery.error;
+    createMutation.error ?? patientQuery.error;
 
   return {
-    patients: patientsQuery.data ?? [],
     patientId,
     setPatientId: selectPatient,
     patient,
@@ -201,7 +193,6 @@ export default function usePrescriptions() {
     saved,
     viewPrescription,
 
-    isLoadingPatients: patientsQuery.isLoading,
     isLoadingPatient: patientQuery.isLoading,
 
     saving: createMutation.isPending,

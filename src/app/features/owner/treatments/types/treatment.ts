@@ -13,6 +13,14 @@ export interface Treatment {
 
 export interface TreatmentsResponse {
   treatments: Treatment[];
+  pagination: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    last_page: number;
+    from: number | null;
+    to: number | null;
+  };
 }
 
 export interface UpdateTreatmentPayload {

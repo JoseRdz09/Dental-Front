@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Building2, Plus } from "lucide-react";
 
@@ -24,6 +24,32 @@ export default function ClinicsOrganizations() {
     error,
   } = useClinic();
   const showEmptyState = !loading && !error && clinics.length === 0;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState({ columns: 1, rows: 1 });
+  const [page, setPage] = useState(0);
+  const pageSize = layout.columns * layout.rows;
+  const pageCount = Math.max(1, Math.ceil(clinics.length / pageSize));
+  const currentPage = Math.min(page, pageCount - 1);
+  const firstClinic = currentPage * pageSize;
+  const visibleClinics = clinics.slice(firstClinic, firstClinic + pageSize);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      const columns = width >= 960 ? 3 : width >= 620 ? 2 : 1;
+      const cardHeight = columns === 1 && width < 400 ? 360 : 260;
+      const rows = Math.max(1, Math.min(2, Math.floor((height + 12) / (cardHeight + 12))));
+      setLayout((previous) => previous.columns === columns && previous.rows === rows
+        ? previous
+        : { columns, rows });
+    });
+
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   const [editingClinic, setEditingClinic] =
     useState<Clinic | null>(null);
@@ -54,6 +80,8 @@ export default function ClinicsOrganizations() {
 
     void reloadClinicTeam();
     setCreatingClinic(false);
+    const existingIndex = clinics.findIndex((clinic) => clinic.id === createdClinic.id);
+    setPage(Math.floor((existingIndex === -1 ? clinics.length : existingIndex) / pageSize));
   };
 
   // Actualizar la caché cuando se edita una clínica.
@@ -114,8 +142,9 @@ export default function ClinicsOrganizations() {
         )}
       </header>
 
+      <div className="clinics-content" ref={contentRef}>
       {loading ? (
-        < LoadingScreen />
+        <LoadingScreen variant="section" />
       ) : error ? (
         <p className="clinics-error">{error}</p>
       ) : showEmptyState ? (
@@ -135,8 +164,8 @@ export default function ClinicsOrganizations() {
           </button>
         </section>
       ) : (
-        <div className="clinics-grid">
-          {clinics.map((clinic) => (
+        <div className="clinics-grid" style={{ gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${layout.rows}, minmax(0, 360px))` }}>
+          {visibleClinics.map((clinic) => (
             <article
               key={clinic.id}
               className={`clinic-card ${
@@ -170,7 +199,7 @@ export default function ClinicsOrganizations() {
                 </span>
 
                 <div className="clinic-card-title">
-                  <h3>{clinic.name || "Sin nombre"}</h3>
+                  <h3 title={clinic.name}>{clinic.name || "Sin nombre"}</h3>
                 </div>
 
                 <span
@@ -193,7 +222,7 @@ export default function ClinicsOrganizations() {
                   <span className="clinic-detail-label">
                     Correo electrónico
                   </span>
-                  <span className="clinic-detail-value">
+                  <span className="clinic-detail-value" title={clinic.email ?? undefined}>
                     {clinic.email || "No registrado"}
                   </span>
                 </div>
@@ -202,7 +231,7 @@ export default function ClinicsOrganizations() {
                   <span className="clinic-detail-label">
                     Teléfono
                   </span>
-                  <span className="clinic-detail-value">
+                  <span className="clinic-detail-value" title={clinic.phone ?? undefined}>
                     {clinic.phone || "No registrado"}
                   </span>
                 </div>
@@ -211,7 +240,7 @@ export default function ClinicsOrganizations() {
                   <span className="clinic-detail-label">
                     Dirección
                   </span>
-                  <span className="clinic-detail-value">
+                  <span className="clinic-detail-value" title={clinic.address ?? undefined}>
                     {clinic.address || "No registrada"}
                   </span>
                 </div>
@@ -220,7 +249,7 @@ export default function ClinicsOrganizations() {
                   <span className="clinic-detail-label">
                     Zona horaria
                   </span>
-                  <span className="clinic-detail-value">
+                  <span className="clinic-detail-value" title={clinic.timezone ?? undefined}>
                     {clinic.timezone || "No configurada"}
                   </span>
                 </div>
@@ -238,6 +267,20 @@ export default function ClinicsOrganizations() {
             </article>
           ))}
         </div>
+      )}
+      </div>
+
+      {!loading && !error && clinics.length > 0 && (
+        <nav className="clinics-pagination" aria-label="Páginas de clínicas">
+          <span className="clinics-pagination__count" aria-live="polite">
+            {firstClinic + 1}–{Math.min(firstClinic + pageSize, clinics.length)} de {clinics.length} clínicas
+          </span>
+          <div className="clinics-pagination__controls">
+            <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} aria-label="Página anterior">Anterior</button>
+            <span aria-live="polite">{currentPage + 1} / {pageCount}</span>
+            <button type="button" disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)} aria-label="Página siguiente">Siguiente</button>
+          </div>
+        </nav>
       )}
 
       {/* Modal para crear una clínica */}

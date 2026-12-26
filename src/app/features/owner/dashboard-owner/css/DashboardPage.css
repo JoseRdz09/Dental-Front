@@ -3,6 +3,35 @@
    DASHBOARD PAGE
 ========================================== */
 
+.dashboard-page__panel-picker {
+  display: none;
+}
+
+.dashboard-team-card__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 11px;
+}
+
+.dashboard-team-card__pagination button,
+.dashboard-page__panel-picker button {
+  padding: 5px 8px;
+  border: 1px solid var(--owner-border);
+  border-radius: 8px;
+  background: var(--owner-surface-tinted);
+  color: var(--owner-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dashboard-team-card__pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .dashboard-page {
   width: 100%;
   min-width: 0;
@@ -815,5 +844,357 @@
 
   .dashboard-performance__footer {
     flex-direction: column;
+  }
+}
+
+/* Size the dashboard from the viewport, including the organization picker. */
+@media screen {
+  .sidebar-layout--owner:has(> .sidebar-content > .dashboard-page) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .sidebar-content:has(> .dashboard-page) {
+    container: owner-dashboard / inline-size;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: clamp(8px, 1.8vh, 20px);
+    gap: 8px;
+  }
+
+  .sidebar-content:has(> .dashboard-page) > .panel-context-picker {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .dashboard-page {
+    flex: 1;
+    min-height: 0;
+    max-width: 1160px;
+    margin-inline: auto;
+    gap: clamp(10px, 1.4vh, 16px);
+  }
+
+  .dashboard-page .dashboard-header {
+    flex-shrink: 0;
+    min-height: 0;
+    padding: 10px 16px;
+  }
+
+  .dashboard-page__body {
+    flex: 1;
+    min-height: 0;
+    gap: clamp(10px, 1.4vh, 16px);
+  }
+
+  .dashboard-page .dashboard-filters {
+    flex-shrink: 0;
+    margin: 0;
+    gap: 12px;
+  }
+
+  .dashboard-page .dashboard-stats {
+    flex-shrink: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.2cqi, 16px);
+  }
+
+  .dashboard-page .dashboard-stat-card {
+    min-height: 108px;
+    padding: clamp(12px, 1.4cqi, 18px);
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dashboard-page .dashboard-stat-card__content {
+    min-width: 0;
+    flex: 1;
+    gap: 4px;
+  }
+
+  .dashboard-page .dashboard-stat-card__content strong {
+    font-size: clamp(19px, 2.2cqi, 26px);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+  }
+
+  .dashboard-page .dashboard-stat-card__content p {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .dashboard-page .dashboard-stat-card__icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dashboard-page__bottom {
+    flex: 1;
+    min-height: 0;
+    max-height: 520px;
+    grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+    gap: clamp(10px, 1.2cqi, 16px);
+  }
+
+  .dashboard-page__sidebar {
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(10px, 1.2cqi, 16px);
+  }
+
+  .dashboard-page :is(.dashboard-performance, .dashboard-sales-card, .dashboard-team-card) {
+    min-height: 0;
+    padding: clamp(12px, 1.5cqi, 20px);
+    gap: clamp(8px, 1.2vh, 14px);
+  }
+
+  .dashboard-page .dashboard-sales-card {
+    flex-shrink: 0;
+  }
+
+  .dashboard-page .dashboard-sales-card > strong {
+    font-size: clamp(24px, 2.6cqi, 30px);
+    line-height: 1.2;
+  }
+
+  .dashboard-page .dashboard-performance__chart-container {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-page .dashboard-performance__chart {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .dashboard-page .dashboard-performance__bar-track {
+    height: 100%;
+  }
+
+  .dashboard-page .dashboard-performance__bar-item {
+    display: grid;
+    grid-template-rows: 24px minmax(0, 1fr) 22px;
+    min-height: 0;
+  }
+
+  .dashboard-page .dashboard-performance__chart-navigation {
+    flex-shrink: 0;
+    min-height: 24px;
+    margin-top: 4px;
+  }
+
+  .dashboard-page .dashboard-performance__progress {
+    flex-shrink: 0;
+  }
+
+  .dashboard-page :is(.dashboard-team-card__clinic, .dashboard-team-card__member) {
+    padding: 5px 0;
+  }
+
+  .dashboard-page :is(.dashboard-team-card__avatar, .dashboard-team-card__clinic-icon) {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media screen and (max-width: 900px), screen and (max-height: 650px) {
+  .dashboard-page .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-page .dashboard-stat-card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .dashboard-stat-card__content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .dashboard-page__bottom {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-page__panel-picker {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .dashboard-page__panel-picker button {
+    flex: 1;
+  }
+
+  .dashboard-page__panel-picker button[aria-pressed="true"] {
+    background: var(--owner-accent);
+    border-color: var(--owner-selection);
+  }
+
+  .dashboard-page__bottom > .dashboard-performance,
+  .dashboard-page__sidebar {
+    flex: 1;
+  }
+
+  .dashboard-page__sidebar {
+    display: flex;
+  }
+
+  .dashboard-page__bottom:not([data-active-panel="performance"]) > .dashboard-performance,
+  .dashboard-page__bottom[data-active-panel="performance"] > .dashboard-page__sidebar,
+  .dashboard-page__bottom[data-active-panel="team"] .dashboard-sales-card,
+  .dashboard-page__bottom[data-active-panel="sales"] .dashboard-team-card {
+    display: none;
+  }
+
+  .dashboard-page .dashboard-filters {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .dashboard-page :is(.dashboard-filters__clinic, .dashboard-filters__date-wrapper) {
+    width: 50%;
+    min-width: 0;
+  }
+
+  .dashboard-date-trigger__content {
+    min-width: 0;
+  }
+
+  .dashboard-page .dashboard-date-trigger__icon {
+    display: none;
+  }
+
+  .dashboard-page .dashboard-performance__footer {
+    flex-direction: row;
+  }
+}
+
+@media screen and (min-width: 901px) and (max-height: 650px) {
+  .dashboard-page .dashboard-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* React to the content width when the sidebar is expanded or collapsed. */
+@container owner-dashboard (max-width: 960px) {
+  .dashboard-page .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-page .dashboard-stat-card {
+    min-height: 84px;
+    padding: 10px 12px;
+  }
+}
+
+@container owner-dashboard (max-width: 760px) {
+  .dashboard-page__bottom {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-page__panel-picker {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .dashboard-page__panel-picker button {
+    flex: 1;
+  }
+
+  .dashboard-page__panel-picker button[aria-pressed="true"] {
+    background: var(--owner-accent);
+    border-color: var(--owner-selection);
+  }
+
+  .dashboard-page__bottom > .dashboard-performance,
+  .dashboard-page__sidebar {
+    flex: 1;
+  }
+
+  .dashboard-page__sidebar {
+    display: flex;
+  }
+
+  .dashboard-page__bottom:not([data-active-panel="performance"]) > .dashboard-performance,
+  .dashboard-page__bottom[data-active-panel="performance"] > .dashboard-page__sidebar,
+  .dashboard-page__bottom[data-active-panel="team"] .dashboard-sales-card,
+  .dashboard-page__bottom[data-active-panel="sales"] .dashboard-team-card {
+    display: none;
+  }
+}
+
+@container owner-dashboard (max-width: 420px) {
+  .dashboard-page .dashboard-header {
+    padding: 8px 10px;
+  }
+
+  .dashboard-page .dashboard-header__brand {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .dashboard-page .dashboard-header__brand h1 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-page .dashboard-header__logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .dashboard-page .dashboard-stats {
+    gap: 8px;
+  }
+
+  .dashboard-page .dashboard-stat-card {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .dashboard-page .dashboard-stat-card__icon {
+    width: 24px;
+    height: 28px;
+  }
+
+  .dashboard-page .dashboard-stat-card__icon svg {
+    width: 16px;
+  }
+
+  .dashboard-page .dashboard-stat-card__content strong {
+    font-size: 18px;
+  }
+
+  .dashboard-page .dashboard-stat-card__content h3 {
+    font-size: 10px;
+  }
+
+  .dashboard-page .dashboard-stat-card__content p {
+    font-size: 9px;
+  }
+
+  .dashboard-page .dashboard-date-trigger {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+
+  .dashboard-page .dashboard-date-trigger__content strong {
+    font-size: 11px;
   }
 }

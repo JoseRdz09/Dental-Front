@@ -8,6 +8,7 @@ import {
   usePatientPaymentActions,
 } from "../hooks/usePatientAccount";
 import { toCents } from "./AppointmentPaymentFields";
+import { usePaymentLiveStatus } from "../hooks/PaymentUpdatesProvider";
 import "../css/PaymentModal.css";
 
 interface Props {
@@ -70,11 +71,13 @@ export default function PatientPaymentModal({
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const { data: account, isLoading, isError } = usePatientAccount(
+  const { data: account, isLoading, isError, isFetching } = usePatientAccount(
     clinicId,
     patientId,
   );
   const { pay } = usePatientPaymentActions(clinicId, patientId);
+  const liveStatus = usePaymentLiveStatus();
+  const submitting = useRef(false);
 
   const [target, setTarget] = useState<string>(ALL);
   const [amount, setAmount] = useState("");
@@ -96,13 +99,16 @@ export default function PatientPaymentModal({
   const selected =
     target === ALL ? null : debts.find((d) => String(d.id) === target) ?? null;
 
-  const maxCents = toCents(selected ? selected.balance : (account?.totalDebt ?? 0));
+  const maxCents = toCents(target === ALL ? (account?.totalDebt ?? 0) : (selected?.balance ?? 0));
   const typedCents = amount.trim() === "" ? 0 : toCents(amount);
   const remainingCents = Math.max(maxCents - typedCents, 0);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (saving) return;
+    if (saving || submitting.current || isFetching || isError) return;
+
+    if (target !== ALL && !selected)
+      return setError("La cita seleccionada ya no tiene saldo pendiente. Elige otra cita antes de cobrar.");
 
     if (!Number.isFinite(typedCents) || typedCents <= 0)
       return setError("Ingresa un monto válido.");
@@ -111,6 +117,7 @@ export default function PatientPaymentModal({
       return setError("El pago no puede ser mayor al adeudo.");
 
     try {
+      submitting.current = true;
       setError(null);
 
       await pay.mutateAsync({
@@ -127,6 +134,8 @@ export default function PatientPaymentModal({
     } catch (err) {
       console.error("Error al registrar el pago:", err);
       setError(getErrorMessage(err));
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -146,7 +155,13 @@ export default function PatientPaymentModal({
           Cobrar adeudo{patientName ? ` — ${patientName}` : ""}
         </h2>
 
-        {isLoading && <p role="status">Cargando adeudo…</p>}
+        {(isLoading || liveStatus === "connecting") && <p role="status">Cargando adeudo…</p>}
+        {liveStatus === "unavailable" && !isError && (
+          <p role="status">La cuenta se actualiza cada 30 segundos mientras vuelve la conexión en vivo.</p>
+        )}
+        {target !== ALL && !selected && account && (
+          <p role="status">La cita seleccionada ya no tiene saldo pendiente. Selecciona otro destino.</p>
+        )}
 
         {isError && (
           <p className="appt-modal__error" role="alert">
@@ -304,7 +319,7 @@ export default function PatientPaymentModal({
             <button
               type="submit"
               className="appt-btn appt-btn--primary"
-              disabled={saving}
+              disabled={saving || isFetching || isError || (target !== ALL && !selected)}
             >
               {saving ? "Guardando…" : "Registrar pago"}
             </button>

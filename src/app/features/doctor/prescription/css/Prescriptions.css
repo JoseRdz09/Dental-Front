@@ -39,7 +39,7 @@
 
 /* Contenedor del formulario */
 
-.rx > :first-child {
+.rx > .rx-form {
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-radius: 12px;
@@ -49,7 +49,7 @@
 
 /* Contenedor de la receta */
 
-.rx > :last-child {
+.rx > .rx-print {
   position: sticky;
   top: 20px;
   min-width: 0;
@@ -66,7 +66,7 @@
     padding: 20px;
   }
 
-  .rx > :last-child {
+  .rx > .rx-print {
     position: static;
   }
 }
@@ -81,7 +81,7 @@
     padding: 12px;
   }
 
-  .rx > :first-child {
+  .rx > .rx-form {
     padding: 17px;
     border-radius: 9px;
   }
@@ -97,7 +97,7 @@
     gap: 14px;
   }
 
-  .rx > :first-child {
+  .rx > .rx-form {
     padding: 13px;
   }
 }
@@ -105,6 +105,173 @@
 /* =====================================================
    IMPRESIÓN
 ===================================================== */
+
+@media screen {
+  .sidebar-layout:has(> .sidebar-content > .rx) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .sidebar-content:has(> .rx) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: clamp(10px, 2vh, 20px);
+  }
+
+  .sidebar-content:has(> .rx) > .panel-context-picker {
+    flex-shrink: 0;
+    margin: 0 0 8px;
+  }
+
+  .rx {
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .rx-view-switch {
+    display: none;
+  }
+
+  .rx > .rx-print {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .rx-preview-page {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    transform-origin: top center;
+  }
+
+  .rx-preview-page > .rx-sheet {
+    min-height: var(--rx-preview-height, 0px);
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .rx-preview-page .rx-sheet > header {
+    gap: 12px;
+    padding-bottom: 10px;
+  }
+
+  .rx-preview-page .rx-sheet > header h2 {
+    margin-bottom: 6px;
+    font-size: 20px;
+  }
+
+  .rx-preview-page .rx-folio {
+    min-width: 110px;
+    padding: 8px 10px;
+  }
+
+  .rx-preview-page .rx-patient {
+    gap: 6px 12px;
+    margin: 12px 0;
+    padding: 10px;
+  }
+
+  .rx-preview-page .rx-patient p {
+    font-size: 13px;
+  }
+
+  .rx-preview-page .rx-diagnosis {
+    margin: 8px 0;
+    line-height: 1.5;
+  }
+
+  .rx-preview-page .rx-symbol {
+    margin: 10px 0;
+    font-size: 32px;
+  }
+
+  .rx-preview-page .rx-medications-list {
+    gap: 10px;
+  }
+
+  .rx-preview-page .rx-medication-text {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .rx-preview-page .rx-sheet .rx-notes {
+    margin-top: 12px;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .rx-preview-page .rx-sheet > footer {
+    padding-top: 8px;
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  .rx {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .rx-view-switch {
+    display: flex;
+    gap: 6px;
+  }
+
+  .rx-view-switch button {
+    flex: 1;
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-surface);
+    color: var(--admin-navy);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .rx-view-switch button[aria-pressed="true"] {
+    background: var(--admin-blue);
+    color: var(--admin-surface);
+  }
+
+  .rx-view-switch button:focus-visible {
+    outline: 2px solid var(--admin-blue);
+    outline-offset: 2px;
+  }
+
+  .rx[data-panel="form"] > .rx-print,
+  .rx[data-panel="preview"] > .rx-form {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .rx-preview-page .rx-sheet > header {
+    flex-direction: row;
+    gap: 20px;
+  }
+
+  .rx-preview-page .rx-folio {
+    width: auto;
+    text-align: right;
+  }
+
+  .rx-preview-page .rx-patient {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 @media print {
   @page {
@@ -140,6 +307,12 @@
     position: static;
     width: 100%;
     padding: 0.03mm;
+  }
+
+  .rx-preview-page {
+    position: static !important;
+    width: 100% !important;
+    transform: none !important;
   }
 
   /* Los botones no deben salir en el papel */

@@ -172,3 +172,25 @@
     align-self: stretch;
   }
 }
+
+/* Escala propia para mantener el ajuste dentro de notificaciones. */
+.nt-notifications { width: 100%; max-width: 1240px; min-width: 0; margin-inline: auto; font-size: 13px; }
+.nt-notifications, .nt-notifications *, .nt-notifications *::before, .nt-notifications *::after { box-sizing: border-box; }
+.nt-notifications .sg-list-header { gap: 12px; margin-bottom: 10px; }
+.nt-notifications .sg-list-header h2 { font-size: 21px; }
+.nt-notifications .sg-list-header > div:first-child > span { margin-top: 4px; font-size: 13px; }
+.nt-notifications .sg-total { min-width: 86px; padding: 8px 12px; border-radius: 10px; }
+.nt-notifications .sg-total-number { font-size: 23px; }
+.nt-notifications .sg-contact-filters { gap: 8px; margin-bottom: 10px; }
+.nt-notifications .sg-filter { min-height: 34px; padding-inline: 10px; }
+.nt-notifications .sg-tabs { margin-bottom: 8px; }
+.nt-notifications .sg-tab { min-height: 34px; gap: 6px; padding-inline: 10px; font-size: 12px; }
+.nt-notifications .sg-tab-badge { padding: 1px 6px; }
+.nt-notifications .sg-check { gap: 7px; }
+.nt-notifications .sg-empty { min-height: 160px; padding: 20px 16px; }
+
+@media (max-width: 640px) {
+  .nt-notifications .sg-list-header h2 { font-size: 19px; }
+  .nt-notifications .sg-total { min-width: 76px; padding: 8px; }
+  .nt-notifications .sg-filter, .nt-notifications .sg-tab { min-height: 40px; }
+}

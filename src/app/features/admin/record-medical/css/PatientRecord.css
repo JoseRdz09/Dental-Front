@@ -410,14 +410,69 @@
   }
 }
 
+/* Medidas de lectura en pantalla; la hoja impresa conserva su formato. */
+@media screen {
+  .exp-overlay, .exp-overlay *, .exp-overlay *::before, .exp-overlay *::after { box-sizing: border-box; }
+  .exp-overlay { font-size: 13px; }
+  .exp-toolbar { flex-wrap: wrap; gap: 8px; padding: 8px 16px; }
+  .exp-toolbar button { min-height: 36px; padding: 7px 12px; }
+  .exp-message { max-width: 800px; margin: 24px auto; padding: 16px; }
+  .exp-sheet { width: calc(100% - 28px); max-width: 800px; margin: 14px auto; padding: 22px; border-radius: 10px; font-size: 13px; }
+  .exp-header { gap: 12px; padding-bottom: 10px; border-bottom-width: 2px; }
+  .exp-header > div { min-width: 0; overflow-wrap: anywhere; }
+  .exp-sheet h1 { font-size: 22px; }
+  .exp-sheet h2 { margin: 14px 0 10px; font-size: 18px; overflow-wrap: anywhere; }
+  .exp-sheet h3 { margin: 18px 0 8px; font-size: 14px; }
+  .exp-folio strong { font-size: 17px; }
+  .exp-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .exp-fields > div { min-width: 0; padding: 8px 10px; }
+  .exp-fields dt { margin-bottom: 2px; }
+  .exp-notes { margin-block: 10px; padding: 8px 10px; overflow-wrap: anywhere; }
+  .exp-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 14px; padding: 10px 12px; }
+  .exp-summary > div { min-width: 0; }
+  .exp-summary dt { margin-bottom: 3px; }
+  .exp-summary dd { font-size: 16px; }
+  .exp-scroll { min-width: 0; }
+  .exp-sheet table { min-width: 560px; }
+  .exp-sheet th, .exp-sheet td { padding: 7px 8px; overflow-wrap: anywhere; }
+  .exp-sheet th { border-bottom-width: 1px; }
+  .exp-sheet section > p:not(.exp-notes) { margin-block: 8px; }
+  .exp-signatures { gap: 24px; margin-top: 40px; }
+  .exp-confidential { margin-top: 18px; padding-top: 8px; }
+}
+
+@media screen and (max-width: 700px) {
+  .exp-sheet { padding: 16px; }
+  .exp-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exp-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media screen and (max-width: 450px) {
+  .exp-toolbar { padding: 8px 10px; }
+  .exp-toolbar button { min-height: 40px; }
+  .exp-sheet { width: calc(100% - 20px); padding: 14px; margin-block: 10px; }
+  .exp-fields { grid-template-columns: minmax(0, 1fr); }
+  .exp-sheet h1 { font-size: 21px; }
+  .exp-signatures { gap: 16px; }
+}
+
 /* =========================================
    PRINT
    ========================================= */
 
 @media print {
-  @page {
+  @page patient-record {
     size: letter;
     margin: 14mm;
+
+    @bottom-center {
+      content: "Documento confidencial. Contiene datos personales y de salud.";
+      color: #64748b;
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      font-size: 10px;
+      line-height: 1.2;
+      vertical-align: middle;
+    }
   }
 
   body > *:not(.exp-overlay) {
@@ -426,12 +481,15 @@
 
   html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     height: auto !important;
     overflow: visible !important;
     background: #fff !important;
   }
 
   .exp-overlay {
+    page: patient-record;
     position: static;
     overflow: visible;
     background: #fff;
@@ -441,7 +499,8 @@
   }
 
   .exp-toolbar,
-  .exp-message {
+  .exp-message,
+  .exp-confidential {
     display: none !important;
   }
 
@@ -458,4 +517,9 @@
   .exp-scroll {
     overflow: visible;
   }
+
+  .exp-signatures {
+    margin-top: 40px;
+  }
+
 }

@@ -1,6 +1,6 @@
 .sg-tab-description {
-  margin: 0.5rem 0 1rem;
-  font-size: 0.875rem;
+  margin: 4px 0 10px;
+  font-size: 13px;
   color: var(--admin-muted);
   line-height: 1.4;
 }

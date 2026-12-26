@@ -27,7 +27,7 @@ export function NotificationsView() {
   } = useNotificationsController();
 
   return (
-    <section className="sg-pending">
+    <section className="sg-pending nt-notifications">
       <div className="sg-list-header">
         <div>
           <h2>

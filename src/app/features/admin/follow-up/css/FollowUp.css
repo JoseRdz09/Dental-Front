@@ -5,6 +5,8 @@
 
 .sg {
   width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
   min-width: 0;
   color: var(--admin-navy);
   font-family: inherit;
@@ -18,8 +20,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 32px;
+  gap: 18px;
+  margin-bottom: 22px;
 }
 
 .sg-heading {
@@ -38,7 +40,7 @@
 .sg-head h1 {
   margin: 0;
   color: var(--admin-navy);
-  font-size: clamp(23px, 3vw, 30px);
+  font-size: clamp(22px, 2.5vw, 26px);
   font-weight: 750;
   letter-spacing: -0.9px;
   line-height: 1.25;
@@ -95,8 +97,8 @@
 @container follow-up (max-width: 640px) {
   .sg .sg-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
-    padding: 16px;
+    gap: 12px;
+    padding: 14px;
   }
 
   .sg .sg-patient,
@@ -134,7 +136,7 @@
   .sg-head {
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
   }
 
   .sg-head h1 {
@@ -144,4 +146,40 @@
   .sg-head p {
     font-size: 13px;
   }
+}
+
+.sg, .sg *, .sg *::before, .sg *::after { box-sizing: border-box; }
+
+/* Misma escala visual que notificaciones. */
+.sg { font-size: 13px; }
+.sg .sg-list-header { gap: 12px; margin-bottom: 10px; }
+.sg .sg-list-header h2 { font-size: 21px; }
+.sg .sg-list-header > div:first-child > span { margin-top: 4px; font-size: 13px; }
+.sg .sg-total { min-width: 86px; padding: 8px 12px; border-radius: 10px; }
+.sg .sg-total-number { font-size: 23px; }
+.sg .sg-contact-filters { gap: 8px; margin-bottom: 10px; }
+.sg .sg-filter { min-height: 34px; padding-inline: 10px; }
+.sg .sg-list { gap: 8px; }
+.sg .sg-row { padding: 10px 12px; gap: 12px; border-radius: 10px; }
+.sg .sg-patient { gap: 8px; }
+.sg .sg-patient-avatar { flex: 0 0 28px; width: 28px; height: 28px; font-size: 12px; }
+.sg .sg-section { gap: 3px; }
+.sg .sg-followup-status { padding: 3px 7px; }
+.sg .sg-btn { padding-inline: 9px; }
+.sg .sg-empty { min-height: 160px; padding: 20px 16px; }
+.sg .sg-footer { min-height: 48px; margin-top: 10px; gap: 12px; padding: 8px 12px; }
+.sg .sg-page-arrow, .sg .sg-page-number { width: 34px; min-width: 34px; height: 34px; }
+
+@container follow-up (max-width: 840px) {
+  .sg .sg-row { gap: 10px; }
+}
+
+@media (max-width: 640px) {
+  .sg .sg-list-header h2 { font-size: 19px; }
+  .sg .sg-total { min-width: 76px; padding: 8px; }
+  .sg .sg-filter { min-height: 40px; }
+}
+
+@media (max-width: 520px) {
+  .sg .sg-page-arrow, .sg .sg-page-number { width: 40px; min-width: 40px; height: 40px; }
 }

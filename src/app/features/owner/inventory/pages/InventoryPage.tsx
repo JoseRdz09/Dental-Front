@@ -33,8 +33,10 @@ import {
 } from "../pages/Queries";
 
 import { ClinicSelector } from "../components/ClinicSelector";
+import { useAuth } from "../../../auth/hooks/useAuth";
 
 import "../css/InventoryPage.css";
+import "../css/InventoryResponsive.css";
 
 type InventoryPageName =
   | "Productos"
@@ -105,6 +107,7 @@ const descriptions: Record<InventoryPageName, string> = {
 };
 
 export default function InventoryPage() {
+  const { activeClinic } = useAuth();
   const [page, setPage] = useState<InventoryPageName>("Existencias");
 
   const Page = pages[page];
@@ -139,6 +142,16 @@ export default function InventoryPage() {
         className="inventory__navigation"
         aria-label="Secciones de inventario"
       >
+        <label className="inventory__section-picker">
+          <span>Vista de inventario</span>
+          <select value={page} onChange={(event) => setPage(event.target.value as InventoryPageName)}>
+            {sections.map((section) => (
+              <optgroup key={section.title} label={section.title}>
+                {section.items.map(({ label }) => <option key={label} value={label}>{label}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
         <div className="inventory__navigation-groups">
           {sections.map((section) => (
             <div
@@ -181,7 +194,7 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        <div className="inventory__page-content" key={page}>
+        <div className="inventory__page-content" key={`${page}-${activeClinic?.id ?? "none"}`}>
           <Page />
         </div>
       </main>

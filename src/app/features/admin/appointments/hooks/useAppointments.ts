@@ -1,6 +1,7 @@
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 
 import { useAuth } from "../../../auth/hooks/useAuth";
 
@@ -27,7 +28,6 @@ import {
   EMPTY_OPTIONS,
   EMPTY_STATS,
   NO_CLINIC_MESSAGE,
-  STALE_TIME_DEFAULT,
   STALE_TIME_OPTIONS,
 } from "../constants/AppointmentConstants";
 
@@ -40,6 +40,15 @@ import {
 
 import { required } from "../utils/appointmentUtils";
 import { updateAppointmentWithItems } from "../utils/updateAppointmentWithItems";
+import { useAppointmentLiveStatus } from "./AppointmentUpdatesProvider";
+import {
+  APPOINTMENT_POLL_INTERVAL,
+  APPOINTMENT_STATS_INTERVAL,
+  appointmentListPolicy,
+  appointmentStatsPolicy,
+} from "../cache/appointmentQueryPolicy";
+import { invalidatePatientBilling } from "../../payment/cache/paymentCache";
+import { usePaymentSubscription } from "../../payment/hooks/PaymentUpdatesProvider";
 
 export function useAppointments(
   start?: string,
@@ -57,6 +66,15 @@ export function useAppointments(
 
   const hasRange = Boolean(start && end);
   const clinicId = activeClinic?.id ?? null;
+  const liveStatus = useAppointmentLiveStatus(clinicId);
+  const billingStatus = usePaymentSubscription(clinicId, Boolean(appointmentId));
+  const refetchInterval = (query: { state: { error: unknown } }, statistics = false) => {
+    const error = query.state.error;
+    const accessDenied = isAxiosError(error) && [401, 403, 419].includes(error.response?.status ?? 0);
+    if (accessDenied) return false;
+    if (liveStatus === "unavailable") return APPOINTMENT_POLL_INTERVAL;
+    return statistics && liveStatus === "connected" ? APPOINTMENT_STATS_INTERVAL : false;
+  };
 
   /* ---------- QUERIES ---------- */
 
@@ -71,8 +89,9 @@ export function useAppointments(
         { signal },
       ),
 
-    enabled: clinicId !== null && hasRange,
-    staleTime: STALE_TIME_DEFAULT,
+    enabled: clinicId !== null && hasRange && liveStatus !== "connecting",
+    ...appointmentListPolicy(liveStatus === "connected"),
+    refetchInterval,
 
     placeholderData: (previous, previousQuery) =>
       typeof previousQuery?.queryKey[1] === "number" &&
@@ -83,14 +102,6 @@ export function useAppointments(
 
   const appointments = appointmentsQuery.data ?? EMPTY_APPOINTMENTS;
 
-  const detailFromList = useMemo(
-    () =>
-      appointmentId
-        ? (appointments.find((item) => item.id === appointmentId) ?? null)
-        : null,
-    [appointments, appointmentId],
-  );
-
   const appointmentDetailQuery = useQuery({
     queryKey: appointmentKeys.detail(clinicId, appointmentId ?? null),
 
@@ -100,12 +111,14 @@ export function useAppointments(
         { signal },
       ),
 
-    enabled: clinicId !== null && Boolean(appointmentId) && !detailFromList,
-    staleTime: STALE_TIME_DEFAULT,
+    enabled: clinicId !== null && Boolean(appointmentId) && liveStatus !== "connecting" && billingStatus !== "connecting",
+    // Payments may have changed while the billing channel was not being watched.
+    staleTime: 0,
+    refetchOnReconnect: false,
+    refetchInterval,
   });
 
-  const appointmentDetail =
-    detailFromList ?? appointmentDetailQuery.data ?? null;
+  const appointmentDetail = billingStatus === "connecting" ? null : appointmentDetailQuery.data ?? null;
 
   const statsQuery = useQuery({
     queryKey: appointmentKeys.stats(clinicId),
@@ -116,8 +129,9 @@ export function useAppointments(
         { signal },
       ),
 
-    enabled: clinicId !== null,
-    staleTime: STALE_TIME_DEFAULT,
+    enabled: clinicId !== null && liveStatus !== "connecting",
+    ...appointmentStatsPolicy,
+    refetchInterval: (query) => refetchInterval(query, true),
   });
 
   const optionsQuery = useQuery({
@@ -154,9 +168,13 @@ export function useAppointments(
       await Promise.all([
         queryClient.cancelQueries({ queryKey: appointmentKeys.clinic(clinicId) }),
         queryClient.cancelQueries({ queryKey: detailKey }),
+        queryClient.cancelQueries({ queryKey: appointmentKeys.sync(clinicId, appointment.id) }),
       ]);
       upsertAppointmentInCache(queryClient, clinicId, appointment);
       queryClient.setQueryData(detailKey, appointment);
+      if (appointment.patientId !== null && appointment.status === "Completada") {
+        void invalidatePatientBilling(queryClient, clinicId, appointment.patientId);
+      }
       void queryClient.refetchQueries({
         queryKey: appointmentKeys.clinic(clinicId),
         type: "active",
@@ -182,7 +200,9 @@ export function useAppointments(
         );
       }
 
-      const original = findAppointmentInCache(
+      const original = queryClient.getQueryData<AppointmentDetail>(
+        appointmentKeys.detail(activeClinicId, String(values.id)),
+      ) ?? findAppointmentInCache(
         queryClient,
         activeClinicId,
         String(values.id),
@@ -288,9 +308,10 @@ export function useAppointments(
 
   return {
     appointments,
+    liveStatus,
 
     appointmentDetail,
-    appointmentDetailLoading: appointmentDetailQuery.isLoading,
+    appointmentDetailLoading: (Boolean(appointmentId) && billingStatus === "connecting") || appointmentDetailQuery.isLoading,
     appointmentDetailFetching: appointmentDetailQuery.isFetching,
 
     clinics,
@@ -298,10 +319,10 @@ export function useAppointments(
     options,
     stats,
 
-    loading: authLoading || appointmentsQuery.isLoading,
+    loading: authLoading || (hasRange && appointmentsQuery.data === undefined && liveStatus === "connecting") || appointmentsQuery.isLoading,
     fetching: appointmentsQuery.isFetching,
 
-    statsLoading: statsQuery.isLoading,
+    statsLoading: (statsQuery.data === undefined && liveStatus === "connecting") || statsQuery.isLoading,
     optionsLoading: optionsQuery.isLoading,
 
     error: queryError

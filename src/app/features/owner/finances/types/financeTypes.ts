@@ -9,6 +9,16 @@ export type Category = {
 
 export type ExpenseStatus = "pending" | "paid" | "cancelled";
 
+export type ExpensePage = {
+  data: ExpenseItem[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  from: number | null;
+  to: number | null;
+};
+
 export type ExpenseItem = {
   id: number;
   clinic_id: number | null;

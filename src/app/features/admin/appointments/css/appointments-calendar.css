@@ -4,6 +4,30 @@
    Agenda dental responsiva
 ========================================================= */
 
+/* Give the calendar a definite height, including clinic pickers and notices. */
+.sidebar-layout:has(> .sidebar-content > .appointment-calendar) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+.sidebar-content:has(> .appointment-calendar) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(12px, 2vh, 24px);
+}
+
+.sidebar-content > .appointment-calendar {
+  flex: 1 1 0;
+  height: auto;
+}
+
+.sidebar-content:has(> .appointment-calendar) > .panel-context-picker {
+  flex-shrink: 0;
+  margin: 0 0 10px;
+}
+
 .appointment-calendar {
   --brand: var(--admin-blue, #0b7a68);
   --brand-light: var(--admin-background, #e9f5f2);
@@ -76,6 +100,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
+  flex-shrink: 0;
   min-width: 0;
   margin-bottom: 22px;
 }
@@ -513,9 +538,15 @@
 }
 
 .gc-slot-lane {
-  height: 38px;
-  min-height: 38px;
   border-color: var(--admin-border, #edf0f3);
+}
+
+/* FullCalendar measures this content to calculate the minimum slot height. */
+.appointment-calendar .gc-slot-label-inner {
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 12px;
 }
 
 .gc-slot-label {
@@ -968,6 +999,9 @@
   }
 
   .appt-stat {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px;
     padding: 10px 14px;
   }

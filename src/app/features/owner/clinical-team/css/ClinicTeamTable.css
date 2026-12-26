@@ -69,7 +69,7 @@
 
 .clinic-team__table-wrapper {
   width: 100%;
-  overflow-x: auto;
+  min-width: 0;
   border: 1px solid var(--owner-border);
   border-radius: 12px;
   background: var(--owner-surface);
@@ -78,6 +78,7 @@
 .clinic-team__table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
   text-align: left;
 }
 
@@ -85,7 +86,7 @@
 .clinic-team__table td {
   padding: 16px;
   border-bottom: 1px solid var(--owner-border);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .clinic-team__table th {
@@ -166,4 +167,227 @@
   .clinic-team__table td {
     padding: 12px;
   }
+}
+
+.clinic-team__roster {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.clinic-team__roster-heading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.clinic-team__roster-heading h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.clinic-team__roster-heading > span {
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: var(--owner-menu-logout);
+  color: var(--owner-muted);
+  font-size: 11px;
+}
+
+.clinic-team__roster-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.clinic-team-page .clinic-team__table-wrapper {
+  height: 100%;
+}
+
+.clinic-team-page .clinic-team__table th {
+  height: 44px;
+  padding: 8px 12px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+.clinic-team-page .clinic-team__table th:nth-child(1) { width: 25%; }
+.clinic-team-page .clinic-team__table th:nth-child(2) { width: 25%; }
+.clinic-team-page .clinic-team__table th:nth-child(3) { width: 18%; }
+.clinic-team-page .clinic-team__table th:nth-child(4) { width: 18%; }
+.clinic-team-page .clinic-team__table th:nth-child(5) { width: 14%; }
+
+.clinic-team-page .clinic-team__table tbody tr {
+  height: 72px;
+}
+
+.clinic-team-page .clinic-team__table td {
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.clinic-team-page .clinic-team__person {
+  min-width: 0;
+  gap: 8px;
+}
+
+.clinic-team-page .clinic-team__person strong,
+.clinic-team-page .clinic-team__email-text {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.clinic-team-page .clinic-team__avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.clinic-team-page .clinic-team__role {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.clinic-team-page .clinic-team__actions {
+  width: auto;
+  margin: 0;
+  gap: 6px;
+}
+
+.clinic-team-page :is(.clinic-team__edit-button, .clinic-team__delete-button) {
+  flex-shrink: 0;
+  width: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.clinic-team__pagination {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 42px;
+  padding-top: 8px;
+  border-top: 1px solid var(--owner-border);
+  color: var(--owner-muted);
+  font-size: 12px;
+}
+
+.clinic-team__pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clinic-team__pagination button {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--owner-border);
+  border-radius: 8px;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clinic-team__pagination button:hover:not(:disabled) {
+  background: var(--owner-accent);
+  border-color: var(--owner-selection);
+}
+
+.clinic-team__pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Cards keep all member fields and actions available on narrow screens. */
+.clinic-team__roster[data-compact="true"] .clinic-team__table-wrapper {
+  border: 0;
+  background: transparent;
+}
+
+.clinic-team__roster[data-compact="true"] .clinic-team__table {
+  display: block;
+}
+
+.clinic-team__roster[data-compact="true"] thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.clinic-team__roster[data-compact="true"] tbody {
+  display: grid;
+  grid-auto-rows: 166px;
+  gap: 10px;
+}
+
+.clinic-team__roster[data-compact="true"] tbody tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 8px 12px;
+  height: auto;
+  padding: 12px;
+  border: 1px solid var(--owner-border);
+  border-radius: 12px;
+  background: var(--owner-surface);
+}
+
+.clinic-team__roster[data-compact="true"] td {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.clinic-team__roster[data-compact="true"] td:first-child {
+  grid-column: 1 / -1;
+  padding-right: 82px;
+}
+
+.clinic-team__roster[data-compact="true"] .clinic-team__member-email {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--owner-muted);
+}
+
+.clinic-team__roster[data-compact="true"] .clinic-team__email-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clinic-team__roster[data-compact="true"] td[data-label]::before {
+  display: block;
+  margin-bottom: 4px;
+  content: attr(data-label);
+  color: var(--owner-muted);
+  font-size: 10px;
+}
+
+.clinic-team__roster[data-compact="true"] .clinic-team__member-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
 }

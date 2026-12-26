@@ -1,0 +1,180 @@
+/* Espaciado y distribuci?n de finanzas; el contenido crece con la p?gina. */
+.fin {
+  container: finance / inline-size;
+  width: 100%;
+  max-width: 1320px;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 4px 0 28px;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fin .fin__container { gap: 20px; }
+.fin .fin-header { flex-direction: row; align-items: center; gap: 20px; }
+.fin .fin-header__title { font-size: clamp(24px, 2.5cqi, 28px); letter-spacing: -1px; }
+.fin .fin-header__month { margin-top: 4px; font-size: 13px; }
+.fin .fin-toolbar { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; width: auto; }
+.fin .fin-input { min-width: 0; height: 40px; padding: 8px 12px; font: inherit; font-weight: 600; border-radius: 10px; }
+.fin select.fin-input { min-width: 135px; max-width: 230px; }
+.fin .fin-btn { min-height: 40px; width: auto; padding: 8px 14px; font: inherit; font-weight: 700; border-radius: 10px; }
+.fin .fin-alert { font-size: 13px; }
+
+.fin-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; align-items: start; }
+.fin .fin-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; padding: 20px 24px; }
+.fin .fin-hero__label { margin-bottom: 6px; font-size: 13px; }
+.fin .fin-hero__value { margin-bottom: 8px; font-size: clamp(28px, 3cqi, 36px); overflow-wrap: anywhere; }
+.fin .fin-pill { padding: 5px 9px; font-size: 12px; }
+.fin .fin-flow__bar { height: 8px; }
+.fin .fin-flow__legend { gap: 10px; margin-top: 12px; }
+.fin .fin-flow__legend dt { font-size: 13px; }
+.fin .fin-flow__legend dd { font-size: 15px; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+
+.fin .fin-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fin .fin-tile { min-height: 120px; padding: 16px 20px; }
+.fin .fin-tile__question { margin-bottom: 8px; font-size: 13px; }
+.fin .fin-tile__value { font-size: clamp(22px, 2.5cqi, 28px); overflow-wrap: anywhere; }
+.fin .fin-tile__hint { font-size: 12px; }
+.fin .fin-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.fin .fin-panel { padding: 18px; min-width: 0; }
+.fin .fin-panel__title { font-family: inherit; font-size: 16px; letter-spacing: -0.3px; }
+.fin .fin-panel__head { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.fin .fin-breakdown { display: flex; flex-direction: column; gap: 14px; }
+.fin .fin-breakdown__list { flex: 1; min-width: 0; }
+.fin .fin-cats { margin: 0; gap: 14px; }
+.fin .fin-cats li { gap: 7px; }
+.fin .fin-cats__head { gap: 12px; }
+.fin .fin-cats__name { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.fin .fin-cats__amount { flex-shrink: 0; font-size: 14px; }
+.fin .fin-cats__amount small { font-size: 12px; }
+.fin .fin-cats__track { height: 6px; }
+.fin .fin-empty { margin: 0; font-size: 13px; }
+.fin .fin-trend { height: 210px; gap: 12px; }
+.fin .fin-trend__bars { height: 170px; gap: 6px; }
+.fin .fin-trend__bar { width: min(24px, 38%); }
+.fin .fin-trend__label { font-size: 13px; }
+.fin .fin-legend { gap: 14px; }
+.fin .fin-legend > span { font-size: 12px; }
+
+/* Tabla de ancho completo con paginaci?n independiente de su altura. */
+.fin .fin-expenses { padding: 0; overflow: hidden; }
+.fin .fin-table__bar { flex-direction: row; align-items: center; flex-wrap: wrap; padding: 16px 20px; gap: 12px; }
+.fin .fin-table__bar .fin-toolbar { flex: 1; justify-content: flex-end; }
+.fin .fin-input--search { flex: 1; min-width: 180px; max-width: 320px; width: auto; }
+.fin .fin-table__wrap { width: 100%; min-width: 0; overflow-x: auto; }
+.fin .fin-table { min-width: 900px; width: 100%; table-layout: fixed; font-family: inherit; }
+.fin .fin-table th { padding: 12px 14px; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+.fin .fin-table th:nth-child(1) { width: 12%; }
+.fin .fin-table th:nth-child(2) { width: 23%; }
+.fin .fin-table th:nth-child(3) { width: 14%; }
+.fin .fin-table th:nth-child(4) { width: 12%; }
+.fin .fin-table th:nth-child(5) { width: 12%; }
+.fin .fin-table th:nth-child(6) { width: 13%; }
+.fin .fin-table th:nth-child(7) { width: 14%; }
+.fin .fin-table td { padding: 12px 14px; font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
+.fin .fin-table .is-num { font-size: 14px !important; }
+.fin .fin-table__main { display: block; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.fin .fin-table__sub { font-size: 12px; overflow-wrap: anywhere; }
+.fin .fin-expense-category { max-width: 100%; white-space: normal; }
+.fin .fin-badge { font-size: 12px; padding: 5px 8px; white-space: normal; }
+.fin .fin-table__actions { display: table-cell; text-align: left; }
+.fin .fin-table__action-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.fin :is(.fin-link--paid, .fin-link--edit, .fin-link--delete) { width: 34px; min-height: 34px; padding: 0; border-radius: 10px; }
+.fin :is(.fin-link--paid, .fin-link--edit, .fin-link--delete) svg { width: 16px; height: 16px; }
+.fin .fin-table__empty td { font-size: 13px; }
+
+.fin-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--owner-border); color: var(--owner-muted); font-size: 13px; }
+.fin-pagination > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.fin-pagination button { min-height: 36px; padding: 7px 12px; border: 1px solid var(--owner-border); border-radius: 9px; background: var(--owner-surface); color: var(--owner-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.fin-pagination button:hover:not(:disabled) { background: var(--owner-accent); border-color: var(--owner-selection); }
+.fin-pagination button:focus-visible { outline: 2px solid var(--owner-selection); outline-offset: 3px; }
+.fin-pagination button:disabled { opacity: 0.45; cursor: default; }
+.fin-pagination--small { margin-top: auto; padding: 12px 0 0; }
+
+/* Formularios amplios; su propio scroll permite usarlos en pantallas bajas. */
+.fin .fin-modal-backdrop { padding: 24px; }
+.fin .fin-modal-backdrop > .fin-modal { width: 100%; max-width: 500px; max-height: calc(100dvh - 48px); margin: 0; padding: 22px; border: 1px solid var(--owner-border); border-radius: 18px; overflow-y: auto; font-family: inherit; }
+.fin .fin-modal-backdrop > .fin-modal--lg { max-width: 640px; }
+.fin .fin-modal-backdrop > .fin-modal--categories { max-width: 580px; }
+.fin .fin-modal__title { font-family: inherit; font-size: 19px; }
+.fin .fin-modal-backdrop .fin-modal__title { margin: 0 0 18px; padding-bottom: 14px; }
+.fin .fin-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fin .fin-form__full { grid-column: 1 / -1; }
+.fin .fin-label { gap: 8px; font-family: inherit; font-size: 13px; }
+.fin .fin-modal .fin-input { height: 40px; width: 100%; max-width: none; min-width: 0; font-family: inherit; font-size: 14px; }
+.fin .fin-modal textarea.fin-input { height: auto; min-height: 80px; padding: 12px 14px; }
+.fin .fin-modal__footer { gap: 12px; }
+.fin .fin-catlist__row { min-height: 48px; gap: 12px; }
+.fin .fin-catlist { max-height: min(300px, 42dvh); }
+.fin .fin-catlist__action { min-width: 110px; }
+.fin .fin-catadd { grid-template-columns: minmax(0, 1fr) 110px 40px auto; padding: 16px; gap: 12px; }
+.fin .fin-catadd .fin-color { width: 40px; height: 40px; }
+.fin dialog.fin-modal { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow-y: auto; font-family: inherit; }
+.fin dialog.fin-modal .fin-modal__title { margin: 0; padding: 0; border: 0; }
+.fin .fin-modal__text, .fin .fin-modal__detail, .fin .fin-modal__btn { font-size: 13px; }
+.fin .fin-modal__btn { height: 40px; }
+
+@media screen {
+  .sidebar-content:has(> .fin) { padding: clamp(14px, 2vw, 26px); }
+  .fin .loading-screen--section { min-height: 320px; }
+}
+
+@container finance (max-width: 1000px) {
+  .fin .fin-header { align-items: flex-start; flex-direction: column; }
+  .fin .fin-header > .fin-toolbar { width: 100%; justify-content: flex-start; }
+}
+
+@container finance (max-width: 800px) {
+  .fin .fin-table { display: block; min-width: 0; }
+  .fin .fin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fin .fin-table tbody { display: grid; gap: 12px; padding: 16px; }
+  .fin .fin-table tbody tr:not(.fin-table__empty) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; border: 1px solid var(--owner-border); border-radius: 12px; }
+  .fin .fin-table td { display: block; min-width: 0; padding: 0; border: 0; }
+  .fin .fin-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+  .fin .fin-table td:last-child { grid-column: 1 / -1; }
+  .fin .fin-table td[data-label]::before { display: block; margin-bottom: 6px; content: attr(data-label); font-size: 12px; font-weight: 600; color: var(--owner-muted); }
+  .fin .fin-table td:nth-child(2)::before { display: none; }
+  .fin .fin-table .is-right { text-align: left !important; }
+  .fin .fin-table__empty { display: block; }
+  .fin .fin-table__empty td { height: auto; }
+  .fin .fin-table__bar > .fin-toolbar { flex-basis: 100%; justify-content: flex-start; }
+  .fin .fin-input--search { max-width: none; }
+}
+
+@container finance (max-width: 700px) {
+  .fin .fin-panels { grid-template-columns: 1fr; }
+  .fin .fin-hero { grid-template-columns: 1fr; padding: 20px; gap: 18px; }
+  .fin .fin-tiles { grid-template-columns: 1fr; gap: 16px; }
+  .fin .fin-tile { min-height: 110px; }
+  .fin .fin-panel:not(.fin-expenses) { padding: 18px; }
+  .fin .fin-cats__head { flex-wrap: wrap; }
+  .fin .fin-cats__name { flex: 1 1 140px; }
+  .fin .fin-header > .fin-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fin .fin-header .fin-input { width: 100%; max-width: none; min-width: 0; }
+  .fin .fin-header .fin-btn { white-space: normal; }
+  .fin .fin-table__bar { padding: 20px; }
+  .fin .fin-table__bar .fin-toolbar { display: grid; grid-template-columns: 1fr; }
+  .fin .fin-table__bar .fin-input { width: 100%; max-width: none; min-width: 0; }
+  .fin .fin-trend { gap: 6px; height: 190px; }
+  .fin .fin-trend__bars { height: 150px; padding-inline: 0; }
+  .fin .fin-trend__label { font-size: 12px; }
+  .fin-pagination { padding: 14px 16px; gap: 12px; }
+  .fin-pagination--small { padding: 12px 0 0; }
+}
+
+@media (max-width: 600px) {
+  .fin .fin-modal-backdrop { padding: 12px; }
+  .fin .fin-modal-backdrop > .fin-modal { max-height: calc(100dvh - 24px); padding: 22px 18px; }
+  .fin .fin-form { grid-template-columns: 1fr; }
+  .fin .fin-catadd { grid-template-columns: minmax(0, 1fr) 40px; }
+  .fin .fin-catadd__name { grid-column: 1 / -1; }
+  .fin .fin-catadd .fin-btn { grid-column: 1 / -1; width: 100%; }
+  .fin .fin-catlist__row { flex-wrap: wrap; }
+  .fin .fin-catlist__action { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fin *, .fin *::before, .fin *::after { animation: none !important; transition: none !important; }
+}

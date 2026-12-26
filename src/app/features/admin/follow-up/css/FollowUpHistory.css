@@ -2,7 +2,7 @@
 .sfh {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   width: 100%;
 }
 
@@ -16,7 +16,7 @@
 .sfh-header h2 {
   margin: 0 0 5px;
   color: var(--admin-navy);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -39,13 +39,14 @@
 .sfh-toolbar input {
   width: 100%;
   max-width: 360px;
-  padding: 11px 13px;
+  min-height: 38px;
+  padding: 8px 12px;
   border: 1px solid var(--admin-border);
   border-radius: 9px;
   outline: none;
   color: var(--admin-navy);
   background: var(--admin-background);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .sfh-toolbar input::placeholder {
@@ -67,8 +68,8 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 20px;
-  padding: 17px;
+  gap: 16px;
+  padding: 13px 16px;
   border: 1px solid var(--admin-border);
   border-radius: 11px;
   background: var(--admin-surface);
@@ -77,7 +78,7 @@
 .sfh-patient h3 {
   margin: 0 0 6px;
   color: var(--admin-navy);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -125,7 +126,7 @@
 
 .sfh-empty,
 .sfh-state {
-  padding: 45px 20px;
+  padding: 30px 18px;
   border: 1px dashed var(--admin-border);
   border-radius: 12px;
   color: var(--admin-muted);

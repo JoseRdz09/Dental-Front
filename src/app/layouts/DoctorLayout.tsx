@@ -2,15 +2,11 @@ import { Outlet, useMatch, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import PanelSubscriptionContent from "../features/plan-access/components/PanelSubscriptionContent";
 import { useAuth } from "../features/auth/hooks/useAuth";
-import { usePlanAccess } from "../features/plan-access/hooks/usePlanAccess";
 import { doctorChartPath, doctorPatientsPath } from "../features/auth/panelAccess";
-import { useDoctorAppointmentUpdates } from "../features/doctor/appointments/hooks/useDoctorAppointmentUpdates";
 import "./css/AdminLayout.css";
 
 export default function DoctorLayout() {
-  const { activeClinic, clinics, setActiveClinic, user } = useAuth();
-  const { data: access } = usePlanAccess();
-  const appointmentsLiveStatus = useDoctorAppointmentUpdates(user?.id, access?.subscription_active ? activeClinic?.id : undefined);
+  const { activeClinic, clinics, setActiveClinic } = useAuth();
   const navigate = useNavigate();
   const showAppointments = useMatch("/doctor/appointments");
   const chartDetail = useMatch(`${doctorChartPath}/:patientId`);
@@ -39,7 +35,7 @@ export default function DoctorLayout() {
           </label>
         )}
         <PanelSubscriptionContent>
-          <Outlet key={activeClinic?.id} context={appointmentsLiveStatus} />
+          <Outlet key={activeClinic?.id} />
         </PanelSubscriptionContent>
       </main>
     </div>

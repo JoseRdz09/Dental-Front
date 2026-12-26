@@ -12,6 +12,7 @@ import {
 } from "../hooks/usePatientAccount";
 
 import "../css/PaymentPage.css";
+import { usePaymentLiveStatus } from "../hooks/PaymentUpdatesProvider";
 
 /* ==========================================
    CONSTANTES Y UTILIDADES
@@ -53,6 +54,7 @@ const getInitials = (name: string) =>
 ========================================== */
 
 export default function PaymentsPage() {
+  const liveStatus = usePaymentLiveStatus();
   const {
     clinics,
     clinicId,
@@ -80,6 +82,7 @@ export default function PaymentsPage() {
     isLoading,
     isFetching,
     isError,
+    isPlaceholderData,
     refetch,
   } = useReceivables(clinicId, {
     page,
@@ -94,25 +97,16 @@ export default function PaymentsPage() {
   const lastPage = data?.meta.lastPage ?? 1;
   const currentPage = data?.meta.currentPage ?? page;
 
+  useEffect(() => {
+    if (!isPlaceholderData && data && page !== data.meta.currentPage) setPage(data.meta.currentPage);
+  }, [data, isPlaceholderData, page]);
+
   const pages = useMemo(
     () => Array.from({ length: lastPage }, (_, index) => index + 1),
     [lastPage],
   );
 
-  // Solo mostramos la antigüedad global cuando estamos viendo
-  // la primera página, sin búsqueda y ordenada por antigüedad.
-  const oldestDays = useMemo(() => {
-    if (
-      !data?.patients.length ||
-      page !== 1 ||
-      search.trim() !== "" ||
-      sortBy !== "oldest"
-    ) {
-      return null;
-    }
-
-    return daysSince(data.patients[0].oldestAt);
-  }, [data, page, search, sortBy]);
+  const oldestDays = data?.oldestAt ? daysSince(data.oldestAt) : null;
 
   /* ==========================================
      MANEJADORES
@@ -153,7 +147,7 @@ export default function PaymentsPage() {
     );
   }
 
-  if (isLoading) {
+  if (isLoading || (data === undefined && liveStatus === "connecting")) {
     return <LoadingScreen />;
   }
 
@@ -193,6 +187,9 @@ export default function PaymentsPage() {
       </header>
 
       {/* ERROR */}
+      {liveStatus === "unavailable" && !isError && (
+        <p role="status">Los adeudos se actualizan cada 30 segundos mientras vuelve la conexión en vivo.</p>
+      )}
 
       {isError && (
         <div className="pay-alert" role="alert">

@@ -30,6 +30,7 @@ type ApiPatientPayment = {
 };
 
 type ApiPatientAccount = {
+  appointment_balances?: { id: number; total: number | string; paid_total: number | string; balance: number | string }[];
   patient: { id: number; first_name: string; last_name: string };
   total_debt: number | string;
   appointments: ApiPatientDebt[];
@@ -62,6 +63,7 @@ export type PatientPayment = {
 };
 
 export type PatientAccount = {
+  appointmentBalances: { id: number; total: number; paidTotal: number; balance: number }[];
   patientId: number;
   patientName: string;
   totalDebt: number;
@@ -93,6 +95,7 @@ export type ReceivablePatient = {
 export type Receivables = {
   total: number;
   patientsCount: number;
+  oldestAt: string | null;
   patients: ReceivablePatient[];
   meta: {
     currentPage: number;
@@ -113,6 +116,7 @@ type ApiReceivablePatient = {
 type ApiReceivables = {
   total: number | string;
   patients_count: number;
+  oldest_at: string | null;
   patients: ApiReceivablePatient[];
   meta: {
     current_page: number;
@@ -127,6 +131,9 @@ type ApiReceivables = {
 
 function mapAccount(data: ApiPatientAccount): PatientAccount {
   return {
+    appointmentBalances: (data.appointment_balances ?? []).map((item) => ({
+      id: item.id, total: Number(item.total), paidTotal: Number(item.paid_total), balance: Number(item.balance),
+    })),
     patientId: data.patient.id,
     patientName: `${data.patient.first_name} ${data.patient.last_name}`.trim(),
     totalDebt: Number(data.total_debt),
@@ -162,6 +169,7 @@ function mapReceivables(data: ApiReceivables): Receivables {
   return {
     total: Number(data.total),
     patientsCount: data.patients_count,
+    oldestAt: data.oldest_at ?? null,
 
     patients: data.patients.map((p) => ({
       patientId: p.patient_id,
@@ -186,11 +194,11 @@ function mapReceivables(data: ApiReceivables): Receivables {
 export async function getPatientAccount(
   clinicId: number,
   patientId: number,
-  { signal }: { signal?: AbortSignal } = {},
+  { signal, appointmentIds }: { signal?: AbortSignal; appointmentIds?: number[] } = {},
 ): Promise<PatientAccount> {
   const response = await api.get<ApiEnvelope<ApiPatientAccount>>(
     `${base(clinicId, patientId)}/account`,
-    { signal },
+    { signal, params: appointmentIds?.length ? { appointment_ids: appointmentIds } : undefined },
   );
 
   return mapAccount(response.data.data);

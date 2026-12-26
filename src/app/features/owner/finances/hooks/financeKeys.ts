@@ -11,5 +11,6 @@ export const financeKeys = {
     clinicId: string;
     status: string;
     search: string;
+    page: number;
   }) => [...financeKeys.expenseLists, filters] as const,
 };

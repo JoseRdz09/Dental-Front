@@ -5,8 +5,28 @@
 
 .clinics-organizations {
   width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
   min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.5vh, 18px);
   box-sizing: border-box;
+}
+
+.clinics-organizations *,
+.clinics-organizations *::before,
+.clinics-organizations *::after {
+  box-sizing: border-box;
+}
+
+.clinics-content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  container: clinics-content / inline-size;
 }
 
 /* =========================================
@@ -18,7 +38,8 @@
   align-items: center;
   justify-content: space-between;
   min-width: 0;
-  margin-bottom: 28px;
+  flex-shrink: 0;
+  gap: 12px;
 }
 
 .clinics-header__heading {
@@ -27,7 +48,7 @@
 
 .clinics-header__heading h2 {
   margin: 0;
-  font-size: clamp(26px, 4vw, 34px);
+  font-size: clamp(22px, 2.5vw, 28px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.25;
@@ -44,7 +65,7 @@
 .clinics-header__description {
   margin: 6px 0 0;
   color: var(--owner-muted);
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -54,12 +75,11 @@
 
 .clinics-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(100%, 420px), 1fr)
-  );
+  height: 100%;
+  min-height: 0;
   align-items: stretch;
-  gap: 28px;
+  align-content: start;
+  gap: 12px;
 }
 
 /* =========================
@@ -70,10 +90,10 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 26px;
+  gap: 12px;
   min-width: 0;
-  min-height: 380px;
-  padding: 30px;
+  min-height: 0;
+  padding: 16px;
   box-sizing: border-box;
   color: var(--owner-primary);
   background: var(--owner-surface);
@@ -82,8 +102,8 @@
   box-shadow: 0 2px 8px color-mix(in srgb, var(--owner-primary) 4%, transparent);
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
-    background-color: 0.2s ease;
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .clinic-card:hover {
@@ -92,8 +112,7 @@
 }
 
 .clinic-card.selected {
-  border: 2px solid var(--owner-selection);
-  padding: 29px;
+  border-color: var(--owner-selection);
   background: var(--owner-surface-tinted);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--owner-primary) 12%, transparent);
 }
@@ -104,20 +123,20 @@
 
 .clinic-card-heading {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
 .clinic-card-icon {
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--owner-avatar-background);
   color: var(--owner-avatar-text);
 }
@@ -128,12 +147,16 @@
 }
 
 .clinic-card-title h3 {
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--owner-primary);
-  font-size: 21px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .clinic-card-title > span {
@@ -147,9 +170,9 @@
 
 .clinic-status {
   flex-shrink: 0;
-  padding: 7px 12px;
+  padding: 5px 8px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -171,7 +194,7 @@
 .clinic-card-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 20px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -179,23 +202,27 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 
 .clinic-detail-label {
   color: var(--owner-muted);
-  font-size: 14px;
+  font-size: 11px;
   font-weight: 500;
 }
 
 .clinic-detail-value {
   max-width: 100%;
   color: var(--owner-primary);
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
   word-break: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 /* =========================
@@ -207,7 +234,7 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-top: auto;
-  padding-top: 16px;
+  padding-top: 8px;
   border-top: 1px solid var(--owner-border);
 }
 
@@ -216,8 +243,8 @@
   flex: 1 1 120px;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 10px 14px;
+  min-height: 36px;
+  padding: 7px 12px;
   box-sizing: border-box;
   border: 1px solid var(--owner-primary);
   border-radius: 8px;
@@ -342,16 +369,16 @@
 
 @media (max-width: 600px) {
   .clinics-organizations {
-    padding: 16px;
+    padding: 0;
   }
 
   .clinics-header {
-    margin-bottom: 20px;
+    flex-wrap: wrap;
   }
 
   .clinics-header h2 {
-    margin: 0 0 10px;
-    font-size: 30px;
+    margin: 0;
+    font-size: 22px;
     font-weight: 700;
     color: var(--owner-primary);
   }
@@ -359,25 +386,21 @@
 
   .clinics-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 12px;
   }
 
   .clinic-card,
   .clinic-card.selected {
-    padding: 18px;
-  }
-
-  .clinic-card.selected {
-    padding: 17px;
+    padding: 12px;
   }
 
   .clinic-card-heading {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .clinic-card-details {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .clinic-card-actions {
@@ -388,5 +411,120 @@
   .clinic-edit-button {
     width: 100%;
     flex-basis: auto;
+  }
+}
+
+.clinics-pagination {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-height: 40px;
+  padding-top: 8px;
+  border-top: 1px solid var(--owner-border);
+  color: var(--owner-muted);
+  font-size: 12px;
+}
+
+.clinics-pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clinics-pagination button {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--owner-border);
+  border-radius: 8px;
+  background: var(--owner-surface);
+  color: var(--owner-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clinics-pagination button:hover:not(:disabled) {
+  background: var(--owner-accent);
+  border-color: var(--owner-selection);
+}
+
+.clinics-pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media screen {
+  .sidebar-layout--owner:has(> .sidebar-content > .clinics-organizations) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .sidebar-content:has(> .clinics-organizations) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: clamp(8px, 1.8vh, 20px);
+    gap: 10px;
+  }
+
+  .sidebar-content:has(> .clinics-organizations) > .panel-context-picker {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .clinics-content .loading-screen--section {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .clinics-empty {
+    max-height: 100%;
+    padding: clamp(12px, 3vh, 32px) 16px;
+  }
+}
+
+@container clinics-content (max-width: 399px) {
+  .clinic-card-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .clinic-card,
+  .clinic-card.selected {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .clinic-card-heading {
+    gap: 8px;
+  }
+
+  .clinic-card-title h3 {
+    font-size: 15px;
+  }
+}
+
+@media (max-height: 550px) {
+  .clinics-header__description {
+    margin-top: 2px;
+  }
+
+  .clinic-card,
+  .clinic-card.selected {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .clinic-card-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .clinic-card-actions {
+    padding-top: 6px;
   }
 }

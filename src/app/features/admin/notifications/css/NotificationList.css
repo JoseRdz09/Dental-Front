@@ -39,8 +39,8 @@
 @container (max-width: 840px) {
   .sg-row.nt-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
-    padding: 16px;
+    gap: 12px;
+    padding: 12px 14px;
   }
 
   .nt-row .sg-patient,
@@ -50,7 +50,7 @@
   }
 
   .nt-row .sg-actions {
-    padding-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid var(--admin-border);
   }
 
@@ -65,3 +65,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.nt-notifications .nt-row { padding: 10px 12px; gap: 12px; border-radius: 10px; }
+.nt-notifications .nt-row .sg-patient { gap: 8px; }
+.nt-notifications .nt-row .sg-patient-avatar { flex: 0 0 28px; width: 28px; height: 28px; font-size: 12px; }
+.nt-notifications .nt-row .sg-section { gap: 3px; }
+.nt-notifications .nt-row .sg-followup-status { padding: 3px 7px; }
+.nt-notifications .nt-row .sg-btn { padding-inline: 9px; }
+
+@container (max-width: 840px) {
+  .nt-notifications .nt-row { gap: 10px; }
+}
+
+.nt-notifications .nt-list { gap: 8px; }

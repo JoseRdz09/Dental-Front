@@ -22,6 +22,7 @@ export type ApiPatient = {
   id: number;
   first_name: string;
   last_name: string;
+  record_clinical?: string;
 };
 
 export type ApiDentist = {
@@ -107,6 +108,11 @@ export type AppointmentDetail = CalendarAppointment &
   PaymentSummary & {
     items: AppointmentItem[];
   };
+
+export type DoctorAppointmentDetail = CalendarAppointment & {
+  items: AppointmentItem[];
+  total: number;
+};
 
 /** Opciones comunes para poder cancelar peticiones (AbortController). */
 export type RequestOptions = {
@@ -274,8 +280,8 @@ function mapAppointmentDetail(appointment: ApiAppointment): AppointmentDetail {
 ========================================== */
 
 /**
- * El listado ya incluye los conceptos y el resumen de pagos de cada cita,
- * por lo que abrir el detalle no necesita otra petición.
+ * El listado incluye conceptos y resumen de pagos. Al abrir un detalle se
+ * consulta su versión actual: el canal de pagos se activa bajo demanda.
  */
 export async function getAppointments(
   clinicId: number,
@@ -318,6 +324,60 @@ export async function getAppointmentDetail(
   );
 
   return mapAppointmentDetail(response.data.data);
+}
+
+/** Solo la cita que cambió y sus estadísticas, con una única autorización HTTP. */
+export async function getAppointmentSnapshot(
+  appointmentId: string,
+  { signal }: RequestOptions = {},
+): Promise<{ appointment: AppointmentDetail; stats: ApiAppointmentStats }> {
+  const { data } = await api.get<ApiEnvelope<ApiAppointment> & { stats: ApiAppointmentStats }>(
+    `/api/appointments/${appointmentId}`,
+    { params: { include_stats: 1 }, signal },
+  );
+  return { appointment: mapAppointmentDetail(data.data), stats: data.stats };
+}
+
+function mapDoctorAppointmentDetail(appointment: ApiAppointment): DoctorAppointmentDetail {
+  const items = (appointment.items ?? []).map(mapAppointmentItem);
+  return {
+    ...mapAppointment(appointment),
+    items,
+    total: Number(appointment.total ?? items.reduce((sum, item) => sum + item.total, 0)),
+  };
+}
+
+export async function getDoctorAppointmentDetail(
+  appointmentId: string,
+  { signal }: RequestOptions = {},
+): Promise<DoctorAppointmentDetail> {
+  const { data } = await api.get<ApiEnvelope<ApiAppointment>>(
+    `/api/doctor/appointments/${appointmentId}`,
+    { signal },
+  );
+  return mapDoctorAppointmentDetail(data.data);
+}
+
+export async function getDoctorAppointmentOptions(
+  clinicId: number,
+  { signal }: RequestOptions = {},
+): Promise<ApiAppointmentOptions> {
+  const { data } = await api.get<ApiEnvelope<ApiAppointmentOptions>>(
+    "/api/doctor/appointments/options",
+    { params: { clinic_id: clinicId }, signal },
+  );
+  return data.data;
+}
+
+export async function addDoctorAppointmentItems(
+  appointmentId: string,
+  items: AppointmentItemPayload[],
+): Promise<DoctorAppointmentDetail> {
+  const { data } = await api.post<ApiEnvelope<ApiAppointment>>(
+    `/api/doctor/appointments/${appointmentId}/items`,
+    { items },
+  );
+  return mapDoctorAppointmentDetail(data.data);
 }
 
 /**

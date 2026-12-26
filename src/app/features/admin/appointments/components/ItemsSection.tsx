@@ -21,6 +21,8 @@ interface Props {
   onAdd: (item: AppointmentFormItem) => void;
   onRemove: (index: number) => void;
   onError: (message: string) => void;
+  canRemove?: (item: AppointmentFormItem) => boolean;
+  pageSize?: number;
 }
 
 export default function ItemsSection({
@@ -32,9 +34,17 @@ export default function ItemsSection({
   onAdd,
   onRemove,
   onError,
+  canRemove,
+  pageSize,
 }: Props) {
   const [extraDescription, setExtraDescription] = useState("");
   const [extraUnitPrice, setExtraUnitPrice] = useState("");
+  const [page, setPage] = useState(0);
+  const rowsPerPage = pageSize ? Math.max(1, Math.floor(pageSize)) : Math.max(1, rows.length);
+  const pageCount = Math.max(1, Math.ceil(rows.length / rowsPerPage));
+  const currentPage = Math.min(page, pageCount - 1);
+  const firstRow = currentPage * rowsPerPage;
+  const visibleRows = rows.slice(firstRow, firstRow + rowsPerPage);
 
   const available = treatments.filter((t) => t.is_active !== false);
   const hasUnavailable = rows.some(
@@ -50,6 +60,7 @@ export default function ItemsSection({
       return;
     }
     onAdd({ type: "treatment", treatmentId, quantity: 1 });
+    if (pageSize) setPage(Number.MAX_SAFE_INTEGER);
   };
 
   const handleAddExtra = () => {
@@ -70,6 +81,7 @@ export default function ItemsSection({
     }
 
     onAdd({ type: "extra", description, quantity: 1, unitPrice });
+    if (pageSize) setPage(Number.MAX_SAFE_INTEGER);
     setExtraDescription("");
     setExtraUnitPrice("");
   };
@@ -168,13 +180,13 @@ export default function ItemsSection({
           </div>
         ) : (
           <div className="appt-items__table">
-            {rows.map(({ item, description, unitPrice, total, inactive }, i) => (
+            {visibleRows.map(({ item, description, unitPrice, total, inactive }, i) => (
               <div
                 className="appt-items__item"
-                key={`${item.type}-${item.id ?? i}`}
+                key={`${item.type}-${item.id ?? firstRow + i}`}
               >
                 <div className="appt-items__item-info">
-                  <strong>{description}</strong>
+                  <strong title={description}>{description}</strong>
 
                   <div className="appt-items__item-meta">
                     <span
@@ -202,11 +214,11 @@ export default function ItemsSection({
                       : formatCurrency(total)}
                 </strong>
 
-                {!readOnly && (
+                {!readOnly && (!canRemove || canRemove(item)) && (
                   <button
                     type="button"
                     className="appt-items__remove"
-                    onClick={() => onRemove(i)}
+                    onClick={() => onRemove(firstRow + i)}
                     disabled={locked}
                     aria-label={`Eliminar ${description}`}
                     title="Eliminar concepto"
@@ -217,6 +229,13 @@ export default function ItemsSection({
               </div>
             ))}
           </div>
+        )}
+        {pageCount > 1 && (
+          <nav className="appt-items__pagination" aria-label="Páginas de conceptos">
+            <button type="button" className="appt-btn appt-btn--secondary" disabled={locked || currentPage === 0} onClick={() => setPage(currentPage - 1)} aria-label="Conceptos anteriores">‹</button>
+            <span role="status" aria-live="polite">{currentPage + 1} / {pageCount}</span>
+            <button type="button" className="appt-btn appt-btn--secondary" disabled={locked || currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)} aria-label="Conceptos siguientes">›</button>
+          </nav>
         )}
       </div>
 

@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { setImmediate } from "node:timers/promises";
+import { test } from "node:test";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import {
+  APPOINTMENT_STATS_INTERVAL,
+  appointmentListPolicy,
+  appointmentStatsPolicy,
+} from "../src/app/features/admin/appointments/cache/appointmentQueryPolicy.ts";
+import { appointmentKeys } from "../src/app/features/admin/appointments/queryKeys/appointmentKeys.ts";
+import { prepareRealtimeQueries, recoverRealtimeQueries } from "../src/lib/realtime/queryRecovery.ts";
+
+test("volver al calendario conectado reutiliza la caché incluso después de 30 segundos", async (t) => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const key = appointmentKeys.list(2, "2026-12-01", "2027-01-01");
+  let requests = 0;
+  const options = {
+    queryKey: key,
+    queryFn: async () => { requests++; return ["appointment"]; },
+    ...appointmentListPolicy(true),
+  };
+
+  await prepareRealtimeQueries(client, [appointmentKeys.clinic(2)]);
+  const first = new QueryObserver(client, options);
+  const leave = first.subscribe(() => {});
+  await setImmediate();
+  assert.equal(requests, 1);
+  leave();
+  client.setQueryData(key, ["appointment"], { updatedAt: Date.now() - 120_000 });
+
+  const returning = new QueryObserver(client, options);
+  returning.subscribe(() => {});
+  t.after(() => { returning.destroy(); client.clear(); });
+  await setImmediate();
+  assert.equal(requests, 1);
+  assert.deepEqual(returning.getCurrentResult().data, ["appointment"]);
+});
+
+test("un cambio recibido fuera de la pantalla se conserva al volver sin otra petición", async (t) => {
+  const client = new QueryClient();
+  const key = appointmentKeys.list(2, "2026-12-01", "2027-01-01");
+  client.setQueryData(key, ["before"]);
+  let requests = 0;
+  const options = {
+    queryKey: key,
+    queryFn: async () => { requests++; return ["server"]; },
+    ...appointmentListPolicy(true),
+  };
+  const first = new QueryObserver(client, options);
+  first.subscribe(() => {})();
+  client.setQueryData(key, ["changed while away"]);
+
+  const returning = new QueryObserver(client, options);
+  returning.subscribe(() => {});
+  t.after(() => { returning.destroy(); client.clear(); });
+  await setImmediate();
+  assert.equal(requests, 0);
+  assert.deepEqual(returning.getCurrentResult().data, ["changed while away"]);
+});
+
+test("reconectar invalida los rangos inactivos y los actualiza al volver", async (t) => {
+  const client = new QueryClient();
+  const key = appointmentKeys.list(2, "2026-12-01", "2027-01-01");
+  client.setQueryData(key, ["outdated"]);
+  await recoverRealtimeQueries(client, [appointmentKeys.clinic(2)], new AbortController().signal);
+  let requests = 0;
+  const observer = new QueryObserver(client, {
+    queryKey: key,
+    queryFn: async () => { requests++; return ["recovered"]; },
+    ...appointmentListPolicy(true),
+  });
+  observer.subscribe(() => {});
+  t.after(() => { observer.destroy(); client.clear(); });
+  await setImmediate();
+  assert.equal(requests, 1);
+  assert.deepEqual(observer.getCurrentResult().data, ["recovered"]);
+});
+
+test("otra clínica o un rango nuevo consulta sus propios datos", async (t) => {
+  const client = new QueryClient();
+  const observers: Array<{ destroy(): void }> = [];
+  t.after(() => {
+    for (const observer of observers) observer.destroy();
+    client.clear();
+  });
+  client.setQueryData(appointmentKeys.list(2, "2026-12-01", "2027-01-01"), ["clinic 2"]);
+  let requests = 0;
+  for (const key of [
+    appointmentKeys.list(3, "2026-12-01", "2027-01-01"),
+    appointmentKeys.list(2, "2027-01-01", "2027-02-01"),
+  ]) {
+    const observer = new QueryObserver(client, {
+      queryKey: key,
+      queryFn: async () => { requests++; return ["new range"]; },
+      ...appointmentListPolicy(true),
+    });
+    observers.push(observer);
+    observer.subscribe(() => {});
+    await setImmediate();
+    assert.deepEqual(observer.getCurrentResult().data, ["new range"]);
+  }
+  assert.equal(requests, 2);
+});
+
+test("sin conexión en vivo se vuelve a consultar una agenda vencida", async (t) => {
+  const client = new QueryClient();
+  const key = appointmentKeys.list(2, "2026-12-01", "2027-01-01");
+  client.setQueryData(key, [], { updatedAt: Date.now() - 60_000 });
+  let requests = 0;
+  const observer = new QueryObserver(client, {
+    queryKey: key,
+    queryFn: async () => { requests++; return ["updated"]; },
+    ...appointmentListPolicy(false),
+  });
+  observer.subscribe(() => {});
+  t.after(() => { observer.destroy(); client.clear(); });
+  await setImmediate();
+  assert.equal(requests, 1);
+});
+
+test("las estadísticas reutilizan datos recientes y renuevan los vencidos por tiempo", async (t) => {
+  const client = new QueryClient();
+  const key = appointmentKeys.stats(2);
+  client.setQueryData(key, { today: 1 });
+  let requests = 0;
+  const options = {
+    queryKey: key,
+    queryFn: async () => { requests++; return { today: 2 }; },
+    ...appointmentStatsPolicy,
+  };
+  const recent = new QueryObserver(client, options);
+  const leave = recent.subscribe(() => {});
+  await setImmediate();
+  assert.equal(requests, 0);
+  leave();
+  client.setQueryData(key, { today: 1 }, { updatedAt: Date.now() - APPOINTMENT_STATS_INTERVAL - 1 });
+
+  const expired = new QueryObserver(client, options);
+  expired.subscribe(() => {});
+  t.after(() => { expired.destroy(); client.clear(); });
+  await setImmediate();
+  assert.equal(requests, 1);
+  assert.deepEqual(expired.getCurrentResult().data, { today: 2 });
+});

@@ -3,9 +3,14 @@
 ========================================== */
 
 .treatments {
+  --treatment-row-height: 56px;
+  --treatment-card-height: 140px;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 24px;
+  min-height: 0;
+  min-width: 0;
+  gap: 10px;
   width: 100%;
   color: var(--owner-primary);
 }
@@ -16,8 +21,12 @@
 ========================================== */
 
 .treatments__table-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
   width: 100%;
-  overflow: hidden;
   border: 1px solid var(--owner-border);
   border-radius: 15px;
   background: var(--owner-surface);
@@ -25,13 +34,25 @@
 }
 
 .treatments__table-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
   width: 100%;
-  overflow-x: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  border-radius: 14px 14px 0 0;
+}
+
+.treatments__table-scroll:focus-visible {
+  outline: 2px solid var(--owner-metric-text);
+  outline-offset: -2px;
 }
 
 .treatments__table {
   width: 100%;
-  min-width: 700px;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 13px;
   text-align: left;
@@ -42,23 +63,30 @@
 }
 
 .treatments__table th {
-  padding: 16px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--owner-menu-logout);
+  height: 44px;
+  padding: 8px 12px;
   color: var(--owner-muted);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--owner-border);
 }
 
 .treatments__table td {
-  padding: 18px 24px;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--owner-border);
   vertical-align: middle;
 }
 
 .treatments__table tbody tr {
+  height: var(--treatment-row-height);
   transition: background 0.2s ease;
 }
 
@@ -75,6 +103,12 @@
 ========================================== */
 
 .treatments__name {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  line-height: 1.4;
   color: var(--owner-primary);
   font-size: 13px;
   font-weight: 650;
@@ -82,8 +116,8 @@
 
 .treatments__detail {
   display: block;
-  max-width: 280px;
-  margin-top: 5px;
+  max-width: 100%;
+  margin: 2px 0 0;
   overflow: hidden;
   color: var(--owner-muted);
   font-size: 12px;
@@ -106,7 +140,8 @@
 .treatments__price {
   color: var(--owner-metric-text);
   font-weight: 700;
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================
@@ -117,7 +152,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px;
+  padding: 5px 8px;
   border-radius: 30px;
   font-size: 11px;
   font-weight: 650;
@@ -538,7 +573,10 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 70px 20px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 12px;
   color: var(--owner-muted);
   font-size: 13px;
 }
@@ -630,10 +668,11 @@
 ========================================== */
 
 .treatments__toolbar {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -642,8 +681,8 @@
   align-items: center;
   gap: 11px;
   width: 100%;
-  max-width: 420px;
-  height: 44px;
+  max-width: 440px;
+  height: 40px;
   padding: 0 14px;
   border: 1px solid var(--owner-border);
   border-radius: 10px;
@@ -705,11 +744,12 @@
 
 .treatments__footer {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 14px 24px;
+  gap: 8px 12px;
+  padding: 10px 12px;
   border-top: 1px solid var(--owner-border);
   background: var(--owner-surface-tinted);
   color: var(--owner-muted);
@@ -788,11 +828,125 @@
   .treatments__footer {
     align-items: center;
     flex-direction: column;
-    padding: 14px;
+    padding: 8px 10px;
   }
 
   .treatments__pagination {
     justify-content: center;
     flex-wrap: wrap;
   }
+}
+
+.treatments__table th:nth-child(1) { width: 38%; }
+.treatments__table th:nth-child(2) { width: 15%; }
+.treatments__table th:nth-child(3) { width: 17%; }
+.treatments__table th:nth-child(4) { width: 16%; }
+.treatments__table th:nth-child(5) { width: 14%; }
+
+.treatments__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.treatments__actions-header {
+  text-align: right;
+}
+
+.treatments__actions :is(.treatments__action_edit_button, .treatments__action_delete_button) {
+  flex-shrink: 0;
+  width: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+}
+
+/* Cards preserve treatment details and actions in the available mobile width. */
+.treatments[data-compact="true"] .treatments__table-container {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 10px;
+}
+
+.treatments[data-compact="true"] .treatments__table {
+  display: block;
+}
+
+.treatments[data-compact="true"] thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.treatments[data-compact="true"] tbody {
+  display: grid;
+  grid-auto-rows: var(--treatment-card-height);
+  gap: 10px;
+}
+
+.treatments[data-compact="true"] tbody tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  align-items: start;
+  height: auto;
+  gap: 10px 8px;
+  padding: 10px;
+  border: 1px solid var(--owner-border);
+  border-radius: 12px;
+  background: var(--owner-surface);
+}
+
+.treatments[data-compact="true"] td {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font-size: 12px;
+}
+
+.treatments[data-compact="true"] td:first-child {
+  grid-column: 1 / -1;
+}
+
+.treatments[data-compact="true"] .treatments__name {
+  padding-right: 80px;
+  -webkit-line-clamp: 2;
+}
+
+.treatments[data-compact="true"] .treatments__member-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.treatments[data-compact="true"] td[data-label]::before {
+  display: block;
+  margin-bottom: 4px;
+  content: attr(data-label);
+  color: var(--owner-muted);
+  font-size: 10px;
+}
+
+.treatments[data-compact="true"] .treatments__duration {
+  gap: 4px;
+}
+
+.treatments[data-compact="true"] .treatments__status {
+  gap: 3px;
+  padding: 4px 6px;
+  font-size: 10px;
+}
+
+.treatments[data-compact="true"] .treatments__footer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding-inline: 0;
+  background: transparent;
 }

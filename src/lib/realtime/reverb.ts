@@ -3,6 +3,7 @@ import { api } from "../axios";
 
 let connection: Promise<Echo<"reverb">> | undefined;
 let authorization: AbortController | undefined;
+let socketInterceptor: number | undefined;
 
 export function getReverb() {
   const { VITE_REVERB_APP_KEY: key, VITE_REVERB_HOST: host, VITE_REVERB_PORT: port, VITE_REVERB_SCHEME: scheme } = import.meta.env;
@@ -38,6 +39,18 @@ export function getReverb() {
         },
       },
     }))
+    .then((echo) => {
+      if (!controller.signal.aborted) {
+        socketInterceptor = api.interceptors.request.use((config) => {
+          const socketId = echo.socketId();
+          if (socketId && config.method && !["get", "head", "options"].includes(config.method)) {
+            config.headers.set("X-Socket-ID", socketId);
+          }
+          return config;
+        });
+      }
+      return echo;
+    })
     .catch((error: unknown) => {
       if (connection === pending) {
         connection = undefined;
@@ -55,5 +68,9 @@ export function disconnectReverb() {
   connection = undefined;
   authorization?.abort();
   authorization = undefined;
+  if (socketInterceptor !== undefined) {
+    api.interceptors.request.eject(socketInterceptor);
+    socketInterceptor = undefined;
+  }
   void existing?.then((echo) => echo.disconnect()).catch(() => undefined);
 }

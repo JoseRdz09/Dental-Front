@@ -6,8 +6,13 @@
 .pay-page {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 10px;
   width: 100%;
+  font-size: 13px;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 0;
+  container: payments / inline-size;
   min-width: 0;
   color: var(--admin-navy);
 }
@@ -20,9 +25,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 12px;
   min-width: 0;
-  margin-bottom: 28px;
+  margin-bottom: 0;
 }
 
 .pay-page__heading {
@@ -32,16 +37,16 @@
 .pay-page__title {
   margin: 0;
   color: var(--admin-navy);
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.7px;
   line-height: 1.3;
 }
 
 .pay-page__description {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--admin-muted);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -52,22 +57,22 @@
 .pay-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .pay-card {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 9px;
+  gap: 3px;
   min-width: 0;
-  min-height: 108px;
-  padding: 17px 19px;
+  min-height: 76px;
+  padding: 10px 12px;
 
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-left: 3px solid var(--admin-border);
-  border-radius: 12px;
+  border-radius: 10px;
 
   transition:
     border-color 0.2s ease,
@@ -92,7 +97,7 @@
 
 .pay-card strong {
   color: var(--admin-navy);
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 750;
   letter-spacing: -0.035em;
   line-height: 1.3;
@@ -114,7 +119,7 @@
 .pay-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 
   color: var(--admin-muted);
@@ -126,8 +131,8 @@
 .pay-field select {
   box-sizing: border-box;
   width: 100%;
-  min-width: 200px;
-  min-height: 38px;
+  min-width: 160px;
+  min-height: 34px;
   padding: 0 11px;
 
   color: var(--admin-navy);
@@ -172,29 +177,29 @@
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
 
-  padding: 15px 17px;
+  padding: 10px 12px;
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .pay-filters .pay-field:first-child {
   flex: 1;
-  max-width: 380px;
-  min-width: 220px;
+  max-width: 340px;
+  min-width: 180px;
 }
 
 .pay-filters .pay-field:nth-child(2) {
-  width: 205px;
+  width: 190px;
 }
 
 .pay-filters__status {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 38px;
+  min-height: 34px;
 
   color: var(--admin-muted);
   font-size: 11px;
@@ -243,15 +248,15 @@
     auto;
 
   align-items: center;
-  gap: 20px;
+  gap: 12px;
 
   min-width: 0;
-  padding: 18px 20px;
+  padding: 10px 12px;
 
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
   border-left: 3px solid var(--admin-border);
-  border-radius: 12px;
+  border-radius: 10px;
 
   transition:
     border-color 0.2s ease,
@@ -278,12 +283,12 @@
 
 .pay-patient-avatar {
   display: flex;
-  flex: 0 0 40px;
+  flex: 0 0 28px;
   align-items: center;
   justify-content: center;
 
-  width: 40px;
-  height: 40px;
+  width: 28px;
+  height: 28px;
 
   color: var(--admin-navy);
   background: var(--admin-sky);
@@ -298,7 +303,7 @@
 .pay-patient-info {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -329,7 +334,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -364,7 +369,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -394,9 +399,10 @@
   justify-content: center;
   gap: 8px;
 
-  width: 150px;
-  min-height: 33px;
-  padding: 0 18px;
+  width: auto;
+  min-width: 104px;
+  min-height: 36px;
+  padding: 0 9px;
 
   border: 1px solid transparent;
   border-radius: 8px;
@@ -448,24 +454,24 @@
   align-items: center;
   justify-content: center;
 
-  min-height: 175px;
-  padding: 25px 18px;
+  min-height: 140px;
+  padding: 18px 16px;
 
   text-align: center;
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .pay-empty strong {
   color: var(--admin-navy);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 750;
 }
 
 .pay-empty p,
 .pay-alert p {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--admin-muted);
   font-size: 12px;
   line-height: 1.5;
@@ -518,26 +524,14 @@
    TABLET
 ========================================= */
 
-@media (max-width: 1100px) {
-  .pay-page {
-    padding: 19px;
-  }
-
-  .pay-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .pay-card:first-child {
-    grid-column: 1 / -1;
-  }
-
+@container payments (max-width: 960px) {
   .pay-patient-card {
     grid-template-columns:
       minmax(180px, 1.2fr)
       minmax(110px, 0.8fr)
       minmax(140px, 1fr);
 
-    gap: 17px;
+    gap: 12px;
   }
 
   .pay-patient-actions {
@@ -552,16 +546,11 @@
    MOBILE
 ========================================= */
 
-@media (max-width: 640px) {
-  .pay-page {
-    gap: 16px;
-    padding: 14px;
-  }
-
+@container payments (max-width: 620px) {
   .pay-page__header {
     align-items: stretch;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
   .pay-page__header h1 {
@@ -584,19 +573,19 @@
   }
 
   .pay-card {
-    min-height: 88px;
-    padding: 14px 16px;
+    min-height: 76px;
+    padding: 10px 12px;
   }
 
   .pay-card strong {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .pay-filters {
     align-items: stretch;
     flex-direction: column;
     gap: 12px;
-    padding: 14px;
+    padding: 10px 12px;
   }
 
   .pay-filters .pay-field:first-child,
@@ -621,20 +610,20 @@
 
   .pay-patient-card {
     grid-template-columns: 1fr 1fr;
-    gap: 15px 12px;
-    padding: 16px;
+    gap: 12px;
+    padding: 10px 12px;
   }
 
   .pay-patient {
     grid-column: 1 / -1;
-    padding-bottom: 13px;
+    padding-bottom: 10px;
     border-bottom: 1px solid var(--admin-border);
   }
 
   .pay-patient-avatar {
-    flex-basis: 38px;
-    width: 38px;
-    height: 38px;
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
   }
 
   .pay-patient-section {
@@ -674,11 +663,7 @@
    SMALL MOBILE
 ========================================= */
 
-@media (max-width: 360px) {
-  .pay-page {
-    padding: 11px;
-  }
-
+@container payments (max-width: 360px) {
   .pay-patient-card {
     grid-template-columns: 1fr;
     gap: 13px;
@@ -731,7 +716,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 28px 0 12px;
+  margin: 12px 0 4px;
 }
 
 .pay-pagination__pages {
@@ -739,20 +724,20 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 3px;
 }
 
 .pay-pagination__page,
 .pay-pagination__arrow {
-  min-width: 38px;
-  min-height: 38px;
-  padding: 8px 12px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 7px 10px;
   border: 1px solid var(--admin-border);
   border-radius: 8px;
   background: var(--admin-surface);
   color: var(--admin-navy);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease,
@@ -784,9 +769,9 @@
   text-align: center;
 }
 
-@media (max-width: 480px) {
+@container payments (max-width: 480px) {
   .pay-pagination {
-    gap: 6px;
+    gap: 3px;
   }
 
   .pay-pagination__page,
@@ -796,4 +781,31 @@
     padding: 7px 9px;
     font-size: 13px;
   }
+}
+
+.pay-page, .pay-page *, .pay-page *::before, .pay-page *::after { box-sizing: border-box; }
+.pay-card strong, .pay-detail-value { overflow-wrap: anywhere; }
+.pay-patient-debt strong { white-space: normal; overflow-wrap: anywhere; }
+
+@container payments (max-width: 620px) {
+  .pay-field input, .pay-field select,
+  .pay-pagination__page, .pay-pagination__arrow { min-height: 40px; }
+}
+
+.pay-patients-list { gap: 8px; }
+.pay-card { gap: 6px; }
+.pay-card strong { font-size: 23px; }
+.pay-patient { gap: 8px; }
+.pay-patient-avatar { font-size: 12px; }
+.pay-empty, .pay-alert { min-height: 160px; padding: 20px 16px; }
+.pay-pagination { min-height: 48px; margin: 10px 0 0; padding: 8px 12px; gap: 6px; }
+.pay-pagination__page, .pay-pagination__arrow { min-width: 34px; min-height: 34px; font-size: 12px; }
+
+@container payments (max-width: 840px) {
+  .pay-patient-card { gap: 10px; }
+}
+
+@container payments (max-width: 620px) {
+  .pay-field input, .pay-field select,
+  .pay-pagination__page, .pay-pagination__arrow { min-height: 40px; }
 }

@@ -1,12 +1,12 @@
 
 .nt-pagination {
   width: 100%;
-  min-height: 64px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 20px;
+  gap: 12px;
+  padding: 8px 12px;
   background: var(--admin-surface);
   border-top: 1px solid var(--admin-border);
   box-sizing: border-box;
@@ -107,7 +107,7 @@
   .nt-pagination {
     flex-direction: column;
     align-items: center;
-    padding: 14px 10px;
+    padding: 12px 10px;
   }
 
   .nt-pagination__info {
@@ -125,4 +125,8 @@
   .nt-pagination__page {
     transition: none;
   }
+}
+
+@media (max-width: 520px) {
+  .nt-pagination__button, .nt-pagination__page { width: 40px; height: 40px; }
 }

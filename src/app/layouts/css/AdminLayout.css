@@ -56,6 +56,12 @@
    SIDEBAR
 ================================ */
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
   width: 260px;
   min-width: 260px;
   flex-shrink: 0;
@@ -64,7 +70,7 @@
   padding: 24px 16px;
   background: var(--admin-navy, #172554);
   color: var(--admin-background, #f8fafc);
-  overflow-x: hidden;
+  overflow: hidden;
   transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease;
 }
 
@@ -72,6 +78,7 @@
    MARCA / LOGO
 ================================ */
 .sidebar-brand {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -132,6 +139,7 @@
    BOTÓN CONTRAER
 ================================ */
 .sidebar-toggle {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -175,8 +183,15 @@
 ================================ */
 .sidebar-nav {
   display: flex;
+  flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: 6px;
+  overflow: clip;
+}
+
+.sidebar-group {
+  flex-shrink: 0;
 }
 
 .sidebar-link {
@@ -230,6 +245,7 @@
    CERRAR SESIÓN
 ================================ */
 .sidebar-bottom {
+  flex-shrink: 0;
   width: 100%;
   margin-top: auto;
   padding-top: 18px;
@@ -358,5 +374,73 @@
     width: 40px;
     height: 40px;
     min-width: 40px;
+  }
+}
+
+/* Reduce vertical spacing so the menu fits without internal scrolling. */
+@media (max-height: 800px) {
+  .sidebar,
+  .sidebar.collapsed {
+    padding-block: 12px;
+  }
+
+  .sidebar-brand {
+    margin-bottom: 12px;
+  }
+
+  .sidebar-toggle,
+  .sidebar.collapsed .sidebar-toggle {
+    padding-block: 7px;
+    margin-bottom: 12px;
+  }
+
+  .sidebar-section-title {
+    margin-bottom: 6px;
+  }
+
+  .sidebar-link,
+  .sidebar.collapsed .sidebar-link {
+    padding-block: 7px;
+  }
+
+  .sidebar-bottom {
+    padding-top: 10px;
+  }
+}
+
+@media (max-height: 600px) {
+  .sidebar,
+  .sidebar.collapsed {
+    padding-block: 8px;
+  }
+
+  .sidebar-brand,
+  .sidebar-toggle {
+    margin-bottom: 6px;
+  }
+
+  .sidebar .sidebar-logo {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .sidebar-section-title {
+    display: none;
+  }
+
+  .sidebar-nav {
+    gap: 2px;
+  }
+
+  .sidebar-link,
+  .sidebar.collapsed .sidebar-link,
+  .sidebar-toggle,
+  .sidebar.collapsed .sidebar-toggle {
+    padding-block: 4px;
+  }
+
+  .sidebar-bottom {
+    padding-top: 6px;
   }
 }

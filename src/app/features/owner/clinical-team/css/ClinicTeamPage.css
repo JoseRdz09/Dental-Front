@@ -1,6 +1,156 @@
 .clinic-team-page {
+  container: clinical-team / inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1160px;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
+  gap: clamp(10px, 1.6vh, 18px);
   color: var(--owner-primary);
   accent-color: var(--owner-primary);
+}
+
+.clinic-team-page *,
+.clinic-team-page *::before,
+.clinic-team-page *::after {
+  box-sizing: border-box;
+}
+
+.clinic-team-page > .clinic-team {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  gap: 12px;
+}
+
+.clinic-team-page > .clinic-team__header {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.clinic-team-page > .clinic-team__header h1 {
+  margin: 0;
+  font-size: clamp(22px, 2.5vw, 28px);
+}
+
+.clinic-team-page .clinic-team__description {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.clinic-team-page .clinic-team__toolbar {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+  background: var(--owner-surface);
+  gap: 12px;
+}
+
+.clinic-team-page .clinic-team__toolbar .clinic-team__selector {
+  flex: 0 1 360px;
+  max-width: 360px;
+}
+
+.clinic-team-page .clinic-team__selector-label {
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.clinic-team-page .clinic-team__selector-trigger {
+  min-height: 48px;
+  padding: 7px 10px;
+  gap: 10px;
+}
+
+.clinic-team-page .clinic-team__selector-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.clinic-team-page .clinic-team__selector-content {
+  gap: 2px;
+}
+
+.clinic-team-page .clinic-team__selector-name {
+  font-size: 13px;
+}
+
+.clinic-team-page .clinic-team__selector-caption {
+  font-size: 10px;
+}
+
+.clinic-team-page .clinic-team__add-button {
+  min-height: 40px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+.clinic-team-page .clinic-team__empty-card {
+  min-height: 0;
+  padding: clamp(12px, 3vh, 32px) 16px;
+}
+
+@media screen {
+  .sidebar-layout--owner:has(> .sidebar-content > .clinic-team-page) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .sidebar-content:has(> .clinic-team-page) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: clamp(8px, 1.8vh, 20px);
+    gap: 10px;
+  }
+
+  .sidebar-content:has(> .clinic-team-page) > .panel-context-picker {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .clinic-team-page .loading-screen--section {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+}
+
+@container clinical-team (max-width: 520px) {
+  .clinic-team-page .clinic-team__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .clinic-team-page .clinic-team__toolbar .clinic-team__selector {
+    flex: none;
+    max-width: none;
+  }
+
+  .clinic-team-page .clinic-team__add-action {
+    justify-content: stretch;
+  }
+
+  .clinic-team-page .clinic-team__add-action .clinic-team__add-button {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 10px;
+  }
+
+  .clinic-team-page .clinic-team__selector-label {
+    font-size: 10px;
+  }
 }
 
 .clinic-team-page :where(a, button, input, select):focus-visible {

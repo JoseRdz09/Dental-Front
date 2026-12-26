@@ -6,6 +6,9 @@ type ReceivablesParams = {
 };
 
 export const patientAccountKeys = {
+  accounts: (clinicId: number | null) => ["patient-account", clinicId] as const,
+  sync: (clinicId: number, patientId?: number) =>
+    ["payment-sync", clinicId, ...(patientId === undefined ? [] : [patientId])] as const,
   account: (
     clinicId: number | null,
     patientId: number | null,
@@ -14,5 +17,5 @@ export const patientAccountKeys = {
   receivables: (
     clinicId: number | null,
     params?: ReceivablesParams,
-  ) => ["receivables", clinicId, params ?? {}] as const,
+  ) => params ? ["receivables", clinicId, params] as const : ["receivables", clinicId] as const,
 };

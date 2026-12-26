@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { Users, UserRound } from "lucide-react";
 
 import type {
@@ -24,6 +25,12 @@ const DashboardTeamCard = ({
   clinics,
   team,
 }: Props) => {
+  const [page, setPage] = useState(0);
+  const members = team.filter((member) => member.clinic_id === clinicId);
+  const pageCount = Math.max(1, Math.ceil((clinicId === null ? clinics.length : members.length) / 2));
+  const currentPage = Math.min(page, pageCount - 1);
+  const start = currentPage * 2;
+
   return (
     <article className="dashboard-team-card">
       <div className="dashboard-card__header">
@@ -43,7 +50,7 @@ const DashboardTeamCard = ({
 
       {clinicId === null ? (
         <div className="dashboard-team-card__clinics">
-          {clinics.map((clinic) => {
+          {clinics.slice(start, start + 2).map((clinic) => {
             const memberCount = team.filter(
               (member) => member.clinic_id === clinic.id
             ).length;
@@ -75,8 +82,8 @@ const DashboardTeamCard = ({
         </div>
       ) : (
         <div className="dashboard-team-card__members">
-          {team
-            .filter((member) => member.clinic_id === clinicId)
+          {members
+            .slice(start, start + 2)
             .map((member) => (
               <div
                 className="dashboard-team-card__member"
@@ -98,14 +105,19 @@ const DashboardTeamCard = ({
               </div>
             ))}
 
-          {team.filter(
-            (member) => member.clinic_id === clinicId
-          ).length === 0 && (
+          {members.length === 0 && (
             <p className="dashboard-team-card__empty">
               No hay integrantes registrados en esta clínica.
             </p>
           )}
         </div>
+      )}
+      {pageCount > 1 && (
+        <nav className="dashboard-team-card__pagination" aria-label="Páginas del equipo">
+          <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Anterior</button>
+          <span aria-live="polite">{currentPage + 1} / {pageCount}</span>
+          <button type="button" disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)}>Siguiente</button>
+        </nav>
       )}
     </article>
   );

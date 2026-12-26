@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { CalendarDays, Clock3, FileText, X } from "lucide-react";
-import { useOutletContext } from "react-router-dom";
 import AppointmentCalendar from "../../../admin/appointments/components/AppoinmentCalendar";
 import { getStatusStyle } from "../../../admin/appointments/constants/Appointmentstatus";
 import { getDoctorAppointments } from "../../../admin/appointments/services/appointmentService";
 import type { Appointment, AppointmentRange } from "../../../admin/appointments/types/appointment";
 import { useAuth } from "../../../auth/hooks/useAuth";
-import { doctorAppointmentsKey } from "../hooks/useDoctorAppointmentUpdates";
-import type { AppointmentsLiveStatus } from "../hooks/useDoctorAppointmentUpdates";
+import { doctorAppointmentsKey, useDoctorAppointmentUpdates } from "../hooks/useDoctorAppointmentUpdates";
+import DoctorAppointmentItems from "../components/DoctorAppointmentItems";
 import "../css/DoctorAppointmentsPage.css";
 
 function isAccessError(error: unknown) {
@@ -78,16 +77,19 @@ function AppointmentDetails({ appointment, onClose }: { appointment: Appointment
         </div>
       </header>
       <div className="doctor-appointment-details__body">
-        <dl className="doctor-appointment-details__schedule">
-          <AppointmentTime label="Inicio" value={appointment.start} />
-          <AppointmentTime label="Fin" value={appointment.end} />
-        </dl>
-        {appointment.details.trim() && (
-          <section className="doctor-appointment-details__notes" aria-labelledby="doctor-appointment-notes">
-            <h3 id="doctor-appointment-notes"><FileText size={17} aria-hidden="true" />Notas de la cita</h3>
-            <p>{appointment.details}</p>
-          </section>
-        )}
+        <div className="doctor-appointment-details__overview">
+          <dl className="doctor-appointment-details__schedule">
+            <AppointmentTime label="Inicio" value={appointment.start} />
+            <AppointmentTime label="Fin" value={appointment.end} />
+          </dl>
+          {appointment.details.trim() && (
+            <details className="doctor-appointment-details__notes">
+              <summary><FileText size={17} aria-hidden="true" />Notas de la cita</summary>
+              <p>{appointment.details}</p>
+            </details>
+          )}
+        </div>
+        <DoctorAppointmentItems appointmentId={appointment.id} />
       </div>
       <footer className="doctor-appointment-details__footer">
         <form method="dialog">
@@ -101,7 +103,7 @@ function AppointmentDetails({ appointment, onClose }: { appointment: Appointment
 export default function DoctorAppointmentsPage() {
   const { activeClinic, user } = useAuth();
   const clinicId = activeClinic?.id;
-  const liveStatus = useOutletContext<AppointmentsLiveStatus>();
+  const liveStatus = useDoctorAppointmentUpdates(user?.id, clinicId);
   const [range, setRange] = useState<AppointmentRange>();
   const [selectedId, setSelectedId] = useState<string>();
   const appointments = useQuery({
@@ -109,9 +111,10 @@ export default function DoctorAppointmentsPage() {
     queryFn: user && clinicId && range
       ? ({ signal }) => getDoctorAppointments(clinicId, range.start, range.end, { signal })
       : skipToken,
+    enabled: liveStatus !== "connecting",
     staleTime: 30_000,
     refetchOnWindowFocus: (query) => !isAccessError(query.state.error),
-    refetchOnReconnect: (query) => !isAccessError(query.state.error),
+    refetchOnReconnect: false,
     refetchInterval: (query) =>
       liveStatus === "unavailable" && !isAccessError(query.state.error) ? 30_000 : false,
     retry: (count, error) => count < 1 && !isAccessError(error),
@@ -129,7 +132,7 @@ export default function DoctorAppointmentsPage() {
 
   return (
     <>
-      {appointments.isLoading && (
+      {(appointments.isLoading || liveStatus === "connecting") && (
         <p className="doctor-appointments__notice" role="status">Cargando tus citas…</p>
       )}
       {liveStatus === "unavailable" && appointments.isSuccess && (
@@ -155,7 +158,7 @@ export default function DoctorAppointmentsPage() {
         )}
         onSelectAppointment={({ id }) => setSelectedId(id)}
       />
-      {selected && <AppointmentDetails appointment={selected} onClose={() => setSelectedId(undefined)} />}
+      {selected && <AppointmentDetails key={selected.id} appointment={selected} onClose={() => setSelectedId(undefined)} />}
     </>
   );
 }

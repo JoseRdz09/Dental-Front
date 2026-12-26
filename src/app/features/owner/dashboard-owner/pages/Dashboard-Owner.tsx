@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardHeader from "../components/DashboardHeader";
 import DashboardFilters from "../components/DashboardFilters";
@@ -12,6 +13,7 @@ import "../css/DashboardPage.css";
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 
 const DashboardPage = () => {
+  const [activePanel, setActivePanel] = useState("performance");
   const {
     clinics,
     organizationName,
@@ -68,13 +70,23 @@ const DashboardPage = () => {
           <>
             <DashboardStats stats={stats} date={date} />
 
-            <section className="dashboard-page__bottom">
+            <section className="dashboard-page__bottom" data-active-panel={activePanel}>
+              <div className="dashboard-page__panel-picker" role="group" aria-label="Sección del dashboard">
+                {[
+                  ["performance", "Rendimiento"],
+                  ["sales", "Ventas"],
+                  ["team", "Equipo"],
+                ].map(([value, label]) => (
+                  <button key={value} type="button" aria-pressed={activePanel === value} onClick={() => setActivePanel(value)}>{label}</button>
+                ))}
+              </div>
               <DashboardPerformance stats={stats} />
 
               <div className="dashboard-page__sidebar">
                 <DashboardSalesCard sales={stats.todaySales} />
 
                 <DashboardTeamCard
+                  key={clinicId ?? "all"}
                   clinicId={clinicId}
                   clinics={clinics}
                   team={team} // pendiente: ver nota abajo

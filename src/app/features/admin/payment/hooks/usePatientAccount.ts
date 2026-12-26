@@ -1,7 +1,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { appointmentKeys } from "../../../admin/appointments";
+import { isAxiosError } from "axios";
+import { applyPatientAccount } from "../cache/paymentCache";
+import { usePaymentSubscription } from "./PaymentUpdatesProvider";
+import { paymentQueryPolicy, PAYMENT_POLL_INTERVAL, PAYMENT_SEARCH_DELAY } from "../cache/paymentQueryPolicy";
+import { useDebouncedValue } from "../../appointments/hooks/useDebouncedValue";
 
 import {
   cancelPatientPayment,
@@ -14,13 +18,16 @@ import {
 
 import { patientAccountKeys } from "../../patients/queryKeys/patientAccountKeys";
 
-const STALE_TIME = 15 * 1000;
+function canRefresh(error: unknown) {
+  return !isAxiosError(error) || ![401, 403, 419].includes(error.response?.status ?? 0);
+}
 
 /** Adeudo y desglose por cita de un paciente. */
 export function usePatientAccount(
   clinicId: number | null,
   patientId: number | null,
 ) {
+  const liveStatus = usePaymentSubscription(clinicId, patientId !== null);
   return useQuery({
     queryKey: patientAccountKeys.account(clinicId, patientId),
 
@@ -31,14 +38,16 @@ export function usePatientAccount(
         { signal },
       ),
 
-    enabled: clinicId !== null && patientId !== null,
-    staleTime: STALE_TIME,
+    enabled: clinicId !== null && patientId !== null && liveStatus !== "connecting",
+    ...paymentQueryPolicy(liveStatus === "connected"),
+    refetchInterval: (query) => liveStatus === "unavailable" && canRefresh(query.state.error) ? PAYMENT_POLL_INTERVAL : false,
+    retry: (count, error) => count < 1 && canRefresh(error),
   });
 }
 
 /**
  * Abonos y cancelaciones.
- * Guarda la cuenta actualizada e invalida las citas y los adeudos.
+ * Reutiliza los saldos de la respuesta y actualiza los adeudos visibles.
  */
 export function usePatientPaymentActions(
   clinicId: number,
@@ -47,27 +56,9 @@ export function usePatientPaymentActions(
   const queryClient = useQueryClient();
 
   const onSuccess = async (account: PatientAccount) => {
-    queryClient.setQueryData(
-      patientAccountKeys.account(clinicId, patientId),
-      account,
-    );
-
-    await Promise.all([
-      // Actualiza las listas de citas.
-      queryClient.invalidateQueries({
-        queryKey: appointmentKeys.all,
-      }),
-
-      // Actualiza los detalles de las citas.
-      queryClient.invalidateQueries({
-        queryKey: appointmentKeys.detailAll,
-      }),
-
-      // Actualiza la lista de pacientes con adeudos.
-      queryClient.invalidateQueries({
-        queryKey: patientAccountKeys.receivables(clinicId),
-      }),
-    ]);
+    await queryClient.cancelQueries({ queryKey: patientAccountKeys.sync(clinicId, patientId) });
+    await applyPatientAccount(queryClient, clinicId, account);
+    void queryClient.invalidateQueries({ queryKey: patientAccountKeys.receivables(clinicId) });
   };
 
   const pay = useMutation<
@@ -109,19 +100,25 @@ export function useReceivables(
   clinicId: number | null,
   params: ReceivablesParams,
 ) {
+  const liveStatus = usePaymentSubscription(clinicId);
+  const search = useDebouncedValue(params.search.trim(), PAYMENT_SEARCH_DELAY);
+  const queryParams = { ...params, search };
   return useQuery({
-    queryKey: patientAccountKeys.receivables(clinicId, params),
+    queryKey: patientAccountKeys.receivables(clinicId, queryParams),
 
     queryFn: ({ signal }) => {
       if (clinicId === null) {
         throw new Error("No hay una clínica seleccionada.");
       }
 
-      return getReceivables(clinicId, params, { signal });
+      return getReceivables(clinicId, queryParams, { signal });
     },
 
-    enabled: clinicId !== null,
-    staleTime: STALE_TIME,
-    placeholderData: (previousData) => previousData,
+    enabled: clinicId !== null && liveStatus !== "connecting",
+    ...paymentQueryPolicy(liveStatus === "connected"),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === clinicId ? previousData : undefined,
+    refetchInterval: (query) => liveStatus === "unavailable" && canRefresh(query.state.error) ? PAYMENT_POLL_INTERVAL : false,
+    retry: (count, error) => count < 1 && canRefresh(error),
   });
 }

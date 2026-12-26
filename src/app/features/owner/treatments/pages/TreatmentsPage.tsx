@@ -24,8 +24,11 @@ export default function TreatmentsPage() {
   const showEmptyCatalog =
     clinicId !== null &&
     !treatmentList.loading &&
+    !treatmentList.fetching &&
     !treatmentList.error &&
-    treatmentList.treatments.length === 0;
+    !treatmentList.searchTerm &&
+    !treatmentList.isSearching &&
+    treatmentList.pagination?.total === 0;
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isClinicMenuOpen, setIsClinicMenuOpen] = useState(false);
@@ -263,7 +266,7 @@ export default function TreatmentsPage() {
         </section>
       ) : clinicId && (
         <div className="treatments-page__content">
-          <Treatments treatmentList={treatmentList} />
+          <Treatments key={clinicId} treatmentList={treatmentList} />
         </div>
       )}
 

@@ -24,6 +24,9 @@ export const appointmentKeys = {
 
   detailAll: ["appointment-detail"] as const,
 
+  sync: (clinicId: number | null, appointmentId?: string) =>
+    ["appointment-sync", clinicId, ...(appointmentId ? [appointmentId] : [])] as const,
+
   detail: (
     clinicId: number | null,
     appointmentId: string | null,

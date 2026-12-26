@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Pencil,
   Trash2,
@@ -50,6 +50,12 @@ export default function TreatmentsPage({
 }: TreatmentsPageProps) {
   const {
     treatments,
+    pagination,
+    searchTerm,
+    setSearchTerm,
+    setPage,
+    fetching,
+    isSearching,
     loading,
     error,
     updateTreatment,
@@ -105,7 +111,7 @@ export default function TreatmentsPage({
       !Number.isFinite(payload.price) ||
       payload.price! < 0
     ) {
-      toast.error("Please enter valid treatment information.");
+      toast.error("Ingresa información válida para el tratamiento.");
       return;
     }
 
@@ -115,20 +121,20 @@ export default function TreatmentsPage({
         payload,
       });
 
-      toast.success("Treatment updated successfully.");
+      toast.success("Tratamiento actualizado correctamente.");
       closeModal();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Error updating treatment."
+          : "No se pudo actualizar el tratamiento."
       );
     }
   };
 
   const handleDelete = async (treatment: Treatment) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${treatment.name}"?`
+      `¿Deseas eliminar el tratamiento "${treatment.name}"?`
     );
 
     if (!confirmed) return;
@@ -137,72 +143,46 @@ export default function TreatmentsPage({
 
     try {
       await deleteTreatment(treatment.id);
-      toast.success("Treatment deleted successfully.");
+      toast.success("Tratamiento eliminado correctamente.");
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Error deleting treatment."
+          : "No se pudo eliminar el tratamiento."
       );
     } finally {
       setDeletingId(null);
     }
   };
 
-  // Search and pagination
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  // Search and responsive layout
+  const tableRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState({ compact: false, columns: 1 });
 
-  const ITEMS_PER_PAGE = 8;
-
-  // Normalize text (ignore accents and uppercase)
-  const normalizeSearch = (value: string) => {
-    return value
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim();
-  };
-
-  // Filter treatments (accent-insensitive search)
-  const filteredTreatments = treatments.filter((treatment) => {
-    const search = normalizeSearch(searchTerm);
-
-    const name = normalizeSearch(treatment.name);
-    const description = normalizeSearch(
-      treatment.description ?? ""
-    );
-
-    return (
-      name.includes(search) ||
-      description.includes(search)
-    );
-  });
-
-  // Pagination
-  const totalPages = Math.ceil(
-    filteredTreatments.length / ITEMS_PER_PAGE
-  );
-
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-
-  const paginatedTreatments = filteredTreatments.slice(
-    startIndex,
-    startIndex + ITEMS_PER_PAGE
-  );
-
-  // Reset pagination when searching
   const handleSearch = (value: string) => {
     setSearchTerm(value);
-    setCurrentPage(1);
+    tableRef.current?.scrollTo({ top: 0 });
   };
 
-  // Ensure current page is valid
+  const hasResults = treatments.length > 0;
+
+  // Adapt the catalog to the available width; the list scrolls vertically.
   useEffect(() => {
-    if (totalPages > 0 && currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
+    const table = tableRef.current;
+    if (!table) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const { width } = entry.contentRect;
+      const compact = width < 720;
+      const columns = compact && width >= 520 ? 2 : 1;
+      setLayout((previous) => previous.compact === compact && previous.columns === columns
+        ? previous
+        : { compact, columns });
+    });
+
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [loading, error, hasResults]);
 
   
 
@@ -216,7 +196,7 @@ export default function TreatmentsPage({
   if (loading) {
     return (
       <div className="treatments-loading">
-        <LoadingScreen />
+        <LoadingScreen variant="section" />
       </div>
     );
   }
@@ -228,39 +208,14 @@ export default function TreatmentsPage({
         <p>
           {error instanceof Error
             ? error.message
-            : "Error loading treatments."}
+            : "No se pudieron cargar los tratamientos."}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="treatments">
-
-      {/* Header */}
-      {/* <div className="treatments__header">
-        <div>
-          <div className="treatments__heading">
-            <div className="treatments__icon">
-              <Stethoscope size={21} />
-            </div>
-
-            <h1 className="treatments__title">
-              <span className="treatments__title-primary">Trata</span>
-              <span className="treatments__title-accent">mientos</span>
-            </h1>
-          </div>
-
-          <p className="treatments__description">
-            Gestiona los tratamientos y precios de tu clínica.
-          </p>
-        </div>
-
-        <div className="treatments__count">
-          <span className="treatments__dot" />
-          <span>{treatments.length} Tratamientos</span>
-        </div>
-      </div> */}
+    <div className="treatments" data-compact={layout.compact}>
 
       {/* Search */}
       <div className="treatments__toolbar">
@@ -268,7 +223,8 @@ export default function TreatmentsPage({
           <Search size={18} />
 
           <input
-            type="text"
+            type="search"
+            aria-label="Buscar tratamiento por nombre o descripción"
             placeholder="Buscar tratamiento por nombre o descripción..."
             value={searchTerm}
             onChange={(e) => handleSearch(e.target.value)}
@@ -286,12 +242,12 @@ export default function TreatmentsPage({
         </div>
 
         <span className="treatments__results">
-          {filteredTreatments.length} resultados
+          {fetching || isSearching ? "Consultando tratamientos..." : `${pagination?.total ?? 0} resultados`}
         </span>
       </div>
 
       
-      {filteredTreatments.length === 0 ? (
+      {treatments.length === 0 ? (
         <section
           className="treatments__empty"
           aria-labelledby="treatments-search-empty-title"
@@ -310,50 +266,50 @@ export default function TreatmentsPage({
           </button>
         </section>
       ) : (
-        <div className="treatments__table-container">
-          <div className="treatments__table-scroll">
-            <table className="treatments__table">
+        <div className="treatments__table-container" aria-busy={fetching || isSearching}>
+          <div className="treatments__table-scroll" ref={tableRef} tabIndex={0} role="region" aria-label="Lista de tratamientos desplazable">
+            <table className="treatments__table" aria-label="Catálogo de tratamientos">
               <thead>
                 <tr>
-                  <th>Tratamiento</th>
-                  <th>Duración</th>
-                  <th>Precio</th>
-                  <th>Status</th>
-                  <th className="treatments__actions-header">
+                  <th scope="col">Tratamiento</th>
+                  <th scope="col">Duración</th>
+                  <th scope="col">Precio</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" className="treatments__actions-header">
                     Acciones
                   </th>
                 </tr>
               </thead>
 
-              <tbody>
-                {paginatedTreatments.map((treatment) => (
+              <tbody style={layout.compact ? { gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))` } : undefined}>
+                {treatments.map((treatment) => (
                   <tr key={treatment.id}>
                     <td>
                       <div className="treatments__info">
-                        <p className="treatments__name">
+                        <p className="treatments__name" title={treatment.name}>
                           {treatment.name}
                         </p>
 
-                        <p className="treatments__detail">
+                        <p className="treatments__detail" title={treatment.description ?? undefined}>
                           {treatment.description || "Sin descripción"}
                         </p>
                       </div>
                     </td>
 
-                    <td>
+                    <td data-label="Duración">
                       <div className="treatments__duration">
                         <Clock size={16} />
                         <span>{treatment.duration} min</span>
                       </div>
                     </td>
 
-                    <td>
+                    <td data-label="Precio">
                       <span className="treatments__price">
                         {formatPrice(treatment.price)}
                       </span>
                     </td>
 
-                    <td>
+                    <td data-label="Estado">
                       {treatment.is_active ? (
                         <span className="treatments__status treatments__status--active">
                           <CheckCircle size={13} />
@@ -367,12 +323,13 @@ export default function TreatmentsPage({
                       )}
                     </td>
 
-                    <td>
+                    <td className="treatments__member-actions">
                       <div className="treatments__actions">
                         <button
                           type="button"
                           onClick={() => openEditModal(treatment)}
                           title="Editar tratamiento"
+                          aria-label={`Editar ${treatment.name}`}
                           className="treatments__action_edit_button"
                         >
                           <Pencil size={16} />
@@ -385,6 +342,7 @@ export default function TreatmentsPage({
                             deletingId === treatment.id || deleting
                           }
                           title="Eliminar tratamiento"
+                          aria-label={`Eliminar ${treatment.name}`}
                           className="treatments__action_delete_button"
                         >
                           {deletingId === treatment.id ? (
@@ -401,63 +359,22 @@ export default function TreatmentsPage({
             </table>
           </div>
 
-          {/* Pagination Footer */}
+          {/* Catalog count */}
           <div className="treatments__footer">
-            <p>
-              Mostrando{" "}
-              <strong>{startIndex + 1}</strong>
-              {" - "}
-              <strong>
-                {Math.min(
-                  startIndex + ITEMS_PER_PAGE,
-                  filteredTreatments.length
-                )}
-              </strong>
-              {" de "}
-              <strong>{filteredTreatments.length}</strong>
-              {" tratamientos"}
+            <p aria-live="polite">
+              <strong>{pagination?.from ?? 0}–{pagination?.to ?? 0}</strong>
+              {" de "}<strong>{pagination?.total ?? 0}</strong>{" tratamientos"}
             </p>
-
-            {totalPages > 1 && (
-              <div className="treatments__pagination">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => prev - 1)}
-                  disabled={currentPage === 1}
-                  className="treatments__page-btn"
-                  aria-label="Página anterior"
-                >
+            {pagination && pagination.last_page > 1 && (
+              <nav className="treatments__pagination" aria-label="Páginas de tratamientos">
+                <button type="button" className="treatments__page-btn" aria-label="Página anterior" disabled={fetching || isSearching || pagination.current_page <= 1} onClick={() => { setPage(pagination.current_page - 1); tableRef.current?.scrollTo({ top: 0 }); }}>
                   <ChevronLeft size={17} />
                 </button>
-
-                {Array.from(
-                  { length: totalPages },
-                  (_, index) => index + 1
-                ).map((page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => setCurrentPage(page)}
-                    className={`treatments__page-btn ${
-                      currentPage === page
-                        ? "treatments__page-btn--active"
-                        : ""
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => prev + 1)}
-                  disabled={currentPage === totalPages}
-                  className="treatments__page-btn"
-                  aria-label="Página siguiente"
-                >
+                <span>Página {pagination.current_page} de {pagination.last_page}</span>
+                <button type="button" className="treatments__page-btn" aria-label="Página siguiente" disabled={fetching || isSearching || pagination.current_page >= pagination.last_page} onClick={() => { setPage(pagination.current_page + 1); tableRef.current?.scrollTo({ top: 0 }); }}>
                   <ChevronRight size={17} />
                 </button>
-              </div>
+              </nav>
             )}
           </div>
         </div>
@@ -478,11 +395,11 @@ export default function TreatmentsPage({
 
                 <div>
                   <h3 className="treatment-modal__title">
-                    Edit treatment
+                    Editar tratamiento
                   </h3>
 
                   <p className="treatment-modal__subtitle">
-                    Update treatment information
+                    Actualiza los datos del tratamiento.
                   </p>
                 </div>
               </div>
@@ -492,7 +409,8 @@ export default function TreatmentsPage({
                 onClick={closeModal}
                 disabled={updating}
                 className="treatment-modal__close"
-                title="Close"
+                title="Cerrar"
+                aria-label="Cerrar edición del tratamiento"
               >
                 <X size={19} />
               </button>
@@ -504,7 +422,7 @@ export default function TreatmentsPage({
               {/* Name */}
               <div className="treatment-form__group">
                 <label className="treatment-form__label">
-                  Treatment name
+                  Nombre del tratamiento
                 </label>
 
                 <input
@@ -515,7 +433,7 @@ export default function TreatmentsPage({
                   onChange={(e) =>
                     setForm({ ...form, name: e.target.value })
                   }
-                  placeholder="e.g. Dental cleaning"
+                  placeholder="Ej. Limpieza dental"
                   className="treatment-form__input"
                 />
               </div>
@@ -523,7 +441,7 @@ export default function TreatmentsPage({
               {/* Description */}
               <div className="treatment-form__group">
                 <label className="treatment-form__label">
-                  Description
+                  Descripción
                 </label>
 
                 <textarea
@@ -532,7 +450,7 @@ export default function TreatmentsPage({
                   onChange={(e) =>
                     setForm({ ...form, description: e.target.value })
                   }
-                  placeholder="Describe the treatment..."
+                  placeholder="Describe el tratamiento..."
                   className="treatment-form__textarea"
                 />
               </div>
@@ -543,7 +461,7 @@ export default function TreatmentsPage({
                 <div className="treatment-form__group">
                   <label className="treatment-form__label">
                     <Timer size={15} />
-                    Duration (min)
+                    Duración (min)
                   </label>
 
                   <input
@@ -561,7 +479,7 @@ export default function TreatmentsPage({
                 <div className="treatment-form__group">
                   <label className="treatment-form__label">
                     <DollarSign size={15} />
-                    Price (MXN)
+                    Precio (MXN)
                   </label>
 
                   <input
@@ -583,11 +501,11 @@ export default function TreatmentsPage({
               <label className="treatment-form__active">
                 <div>
                   <p className="treatment-form__active-title">
-                    Active treatment
+                    Tratamiento activo
                   </p>
 
                   <p className="treatment-form__active-description">
-                    Allow this treatment to be used in appointments.
+                    Permite utilizar este tratamiento en las citas.
                   </p>
                 </div>
 
@@ -613,7 +531,7 @@ export default function TreatmentsPage({
                   disabled={updating}
                   className="treatment-btn treatment-btn--cancel"
                 >
-                  Cancel
+                  Cancelar
                 </button>
 
                 <button
@@ -625,7 +543,7 @@ export default function TreatmentsPage({
                     <Loader2 size={16} />
                   )}
 
-                  {updating ? "Saving..." : "Save changes"}
+                  {updating ? "Guardando..." : "Guardar cambios"}
                 </button>
 
               </div>

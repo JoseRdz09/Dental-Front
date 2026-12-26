@@ -11,11 +11,15 @@ import type {
 } from "../types/treatment";
 
 export async function getTreatments(
-  clinicId: number
+  clinicId: number,
+  page = 1,
+  search = "",
+  signal?: AbortSignal
 ): Promise<TreatmentsResponse> {
   try {
     const { data } = await api.get<TreatmentsResponse>(
-      `/api/clinics/${clinicId}/treatments`
+      `/api/clinics/${clinicId}/treatments`,
+      { params: { page, search: search || undefined }, signal }
     );
 
     return data;

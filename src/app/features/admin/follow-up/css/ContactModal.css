@@ -25,9 +25,9 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 590px;
-  max-height: calc(100vh - 40px);
-  padding: 24px;
+  max-width: 600px;
+  max-height: calc(100dvh - 40px);
+  padding: 20px;
   overflow-y: auto;
   background: var(--admin-surface);
   border: 1px solid var(--admin-border);
@@ -73,7 +73,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 20px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--admin-border);
 }
 
@@ -89,7 +89,7 @@
 .sg-modal-header h2 {
   margin: 0;
   color: var(--admin-navy);
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 750;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -137,8 +137,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 18px;
-  padding: 15px;
+  margin-top: 14px;
+  padding: 12px;
   background: var(--admin-background);
   border: 1px solid var(--admin-border);
   border-radius: 11px;
@@ -171,8 +171,8 @@
 .sg-form-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 21px 0;
+  gap: 12px;
+  padding: 16px 0;
   border-bottom: 1px solid var(--admin-border);
 }
 
@@ -218,7 +218,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 11px 12px;
+  padding: 9px 11px;
   color: var(--admin-navy);
   background-color: var(--admin-background);
   border: 1px solid var(--admin-border);
@@ -252,7 +252,7 @@
 }
 
 .sg-field textarea {
-  min-height: 105px;
+  min-height: 85px;
   resize: vertical;
   line-height: 1.6;
 }
@@ -291,7 +291,7 @@
    ========================================= */
 
 .sg-contact-warning {
-  margin-top: 18px;
+  margin-top: 14px;
   padding: 14px;
   background: #fff7ed;
   border: 1px solid #fed7aa;
@@ -366,7 +366,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
-  padding: 20px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--admin-border);
 }
 
@@ -416,7 +416,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-top: 20px;
+  padding-top: 16px;
 }
 
 .sg-history-header {
@@ -446,7 +446,7 @@
 /* Historial vacío */
 
 .sg-history-empty {
-  padding: 22px 15px;
+  padding: 18px 14px;
   text-align: center;
   background: var(--admin-background);
   border: 1px dashed var(--admin-border);
@@ -473,7 +473,7 @@
 
 .sg-history-item {
   position: relative;
-  padding: 13px 0 13px 16px;
+  padding: 10px 0 10px 14px;
   border-left: 2px solid var(--admin-border);
   border-bottom: 1px solid var(--admin-border);
 }
@@ -562,8 +562,8 @@
   }
 
   .sg-form-section {
-    gap: 14px;
-    padding: 17px 0;
+    gap: 12px;
+    padding: 14px 0;
   }
 
   .sg-modal-actions {
@@ -616,4 +616,13 @@
   .sg-overlay {
     transition: none !important;
   }
+}
+
+.sg-overlay, .sg-modal, .sg-modal *, .sg-modal *::before, .sg-modal *::after { box-sizing: border-box; }
+.sg-modal > * { flex-shrink: 0; }
+.sg-field input, .sg-field select { min-height: 38px; }
+
+@media (max-width: 600px) {
+  .sg-field input, .sg-field select { min-height: 40px; }
+  .sg-modal-actions button { min-height: 40px; }
 }

@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { AppointmentDetail } from "../services/appointmentService";
-import { appointmentKeys  } from "../queryKeys/appointmentKeys";
-import { sortByStart, toTime } from "../utils/appointmentUtils";
+import { appointmentKeys  } from "../queryKeys/appointmentKeys.ts";
+import { sortByStart, toTime } from "../utils/appointmentUtils.ts";
 
 function overlapsRange(
   appointment: Pick<AppointmentDetail, "start" | "end">,

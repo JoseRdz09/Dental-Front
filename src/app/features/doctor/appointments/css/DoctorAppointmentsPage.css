@@ -51,7 +51,7 @@
 
 .doctor-appointment-details {
   box-sizing: border-box;
-  width: min(35rem, calc(100% - 2rem));
+  width: min(74rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   margin: auto;
   padding: 0;
@@ -85,7 +85,11 @@
 }
 
 .doctor-appointment-details__header {
-  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--admin-border);
   background: var(--admin-background);
 }
@@ -96,6 +100,15 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.75rem;
+}
+
+.doctor-appointment-details__top {
+  display: contents;
+}
+
+.doctor-appointment-details__top > form {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 .doctor-appointment-details__label {
@@ -135,14 +148,18 @@
 }
 
 .doctor-appointment-details__identity {
+  grid-column: 2;
+  grid-row: 1;
+  align-items: center;
+  min-width: 0;
   flex-wrap: wrap;
-  margin-top: 1rem;
+  margin: 0;
 }
 
 .doctor-appointment-details__identity h2 {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(1.4rem, 4vw, 1.85rem);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
@@ -151,6 +168,7 @@
   margin: 0.375rem 0 0;
   overflow-wrap: anywhere;
   color: var(--admin-muted);
+  font-size: 0.8125rem;
 }
 
 .doctor-appointment-details__status {
@@ -172,12 +190,33 @@
 }
 
 .doctor-appointment-details__body {
-  padding: 1.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(10rem, 0.65fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.doctor-appointment-details__overview {
+  min-width: 0;
+}
+
+.doctor-appointment-items {
+  min-width: 0;
+}
+
+.doctor-appointment-items__save {
+  width: 100%;
+  margin-top: 0.625rem;
+}
+
+.doctor-appointment-items .appt-section__number {
+  display: none;
 }
 
 .doctor-appointment-details__schedule {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   margin: 0;
 }
@@ -191,7 +230,7 @@
 }
 
 .doctor-appointment-details__time-card dt,
-.doctor-appointment-details__notes h3 {
+.doctor-appointment-details__notes summary {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -202,7 +241,7 @@
 }
 
 .doctor-appointment-details__time-card dt svg,
-.doctor-appointment-details__notes h3 svg {
+.doctor-appointment-details__notes summary svg {
   color: var(--admin-blue);
 }
 
@@ -236,12 +275,28 @@
   overflow-wrap: anywhere;
   color: var(--admin-navy);
   white-space: pre-wrap;
+  max-height: 10rem;
+  overflow-y: auto;
+  font-size: 0.8125rem;
+}
+
+.doctor-appointment-details__notes summary {
+  cursor: pointer;
+}
+
+.doctor-appointment-details__notes summary::after {
+  content: "+";
+  margin-left: auto;
+}
+
+.doctor-appointment-details__notes[open] summary::after {
+  content: "−";
 }
 
 .doctor-appointment-details__footer {
   display: flex;
   justify-content: flex-end;
-  padding: 0.875rem 1.5rem;
+  padding: 0.625rem 1.25rem;
   border-top: 1px solid var(--admin-border);
 }
 
@@ -266,14 +321,204 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 420px) {
-  .doctor-appointment-details__header,
-  .doctor-appointment-details__body,
-  .doctor-appointment-details__footer {
-    padding-inline: 1rem;
+.doctor-appointment-items .appt-section--items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px 14px;
+  padding: 12px;
+}
+
+.doctor-appointment-items :is(.appt-section__heading, .appt-items__summary, .appt-inline-warning) {
+  grid-column: 1 / -1;
+}
+
+.doctor-appointment-items .appt-section__heading {
+  padding-bottom: 8px;
+}
+
+.doctor-appointment-items .appt-section--items > .appt-field {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.doctor-appointment-items .appt-extra-box {
+  grid-column: 1;
+  grid-row: 3;
+  gap: 8px;
+  padding: 10px;
+}
+
+.doctor-appointment-items .appt-extra-grid {
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 8px;
+}
+
+.doctor-appointment-items .appt-field {
+  gap: 4px;
+  font-size: 12px;
+}
+
+.doctor-appointment-items :is(.appt-field input, .appt-field select) {
+  min-height: 38px;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+
+.doctor-appointment-items .appt-btn {
+  min-height: 36px;
+  padding: 7px 12px;
+}
+
+.doctor-appointment-items .appt-add-extra {
+  align-self: stretch;
+}
+
+.doctor-appointment-items .appt-items__list {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  gap: 8px;
+}
+
+.doctor-appointment-items .appt-items__item {
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  gap: 6px;
+  padding: 10px;
+}
+
+.doctor-appointment-items .appt-items__item-info > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.doctor-appointment-items .appt-items__item-meta {
+  gap: 4px;
+}
+
+.doctor-appointment-items .appt-item-badge {
+  padding: 2px 5px;
+}
+
+.doctor-appointment-items .appt-items__summary {
+  padding: 10px 12px;
+}
+
+.doctor-appointment-items .appt-items__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--admin-muted);
+  font-size: 12px;
+}
+
+.doctor-appointment-items .appt-items__pagination button {
+  min-width: 36px;
+  font-size: 18px;
+}
+
+@media (max-width: 900px) {
+  .doctor-appointment-details__header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .doctor-appointment-details__label {
+    display: none;
+  }
+
+  .doctor-appointment-details__identity {
+    grid-column: 1;
+  }
+
+  .doctor-appointment-details__top > form {
+    grid-column: 2;
+  }
+
+  .doctor-appointment-details__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   .doctor-appointment-details__schedule {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .doctor-appointment-details__time-card {
+    padding: 8px 10px;
+  }
+
+  .doctor-appointment-details__time-card time strong {
+    font-size: 1.1rem;
+  }
+
+  .doctor-appointment-details__notes {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .doctor-appointment-details {
+    width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 14px;
+  }
+
+  .doctor-appointment-details__header,
+  .doctor-appointment-details__body,
+  .doctor-appointment-details__footer {
+    padding: 10px;
+  }
+
+  .doctor-appointment-items .appt-section--items {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .doctor-appointment-items .appt-section--items > * {
+    width: 100%;
+  }
+
+  .doctor-appointment-items .appt-extra-box__heading span,
+  .doctor-appointment-items .appt-section__heading p,
+  .doctor-appointment-items .appt-items__summary small {
+    display: none;
+  }
+
+  .doctor-appointment-items .appt-items__item {
+    padding: 7px;
+  }
+
+  .doctor-appointment-items .appt-items__item-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .doctor-appointment-items .appt-items__item-meta {
+    display: none;
+  }
+
+  .doctor-appointment-details__footer {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 901px) {
+  .doctor-appointment-details__header,
+  .doctor-appointment-details__body {
+    padding-block: 10px;
+  }
+
+  .doctor-appointment-details__footer {
+    padding-block: 6px;
+  }
+
+  .doctor-appointment-items .appt-extra-box__heading span {
+    display: none;
   }
 }
