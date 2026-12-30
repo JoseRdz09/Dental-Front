@@ -17,17 +17,18 @@ export default function DoctorLayout() {
     <div className="sidebar-layout admin-theme">
       <Sidebar role="doctor" name={activeClinic?.name} logo={activeClinic?.logo} />
       <main className={showAppointments ? "sidebar-content doctor-appointments" : "sidebar-content"}>
-        {doctorClinics.length > 1 && (
+        {(doctorClinics.length > 1 || (!activeClinic && doctorClinics.length > 0)) && (
           <label className="panel-context-picker">
             Clínica activa
             <select
-              value={activeClinic?.id}
+              value={activeClinic?.id ?? ""}
               onChange={(event) => {
                 setActiveClinic(Number(event.target.value));
                 if (patientChart) navigate(doctorPatientsPath);
                 else if (chartDetail) navigate(doctorChartPath);
               }}
             >
+              {!activeClinic && <option value="" disabled>Selecciona una clínica</option>}
               {doctorClinics.map(({ id, name }) => (
                 <option key={id} value={id}>{name}</option>
               ))}

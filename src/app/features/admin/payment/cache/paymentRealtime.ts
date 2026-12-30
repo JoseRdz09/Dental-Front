@@ -1,6 +1,6 @@
 import { isCancelledError, type QueryClient } from "@tanstack/react-query";
 import type { PatientAccount } from "../services/patientAccountService";
-import type { AppointmentDetail } from "../../appointments/services/appointmentService";
+import type { CalendarAppointment } from "../../appointments/services/appointmentService";
 import { patientAccountKeys } from "../../patients/queryKeys/patientAccountKeys.ts";
 import { appointmentKeys } from "../../appointments/queryKeys/appointmentKeys.ts";
 import { applyPatientAccount } from "./paymentCache.ts";
@@ -34,7 +34,7 @@ export function createPaymentRealtimeSync(queryClient: QueryClient, clinicId: nu
       const activeAccount = queryClient.getQueryCache().find({ queryKey, exact: true })?.isActive();
       const balanceIds = new Set<number>();
       if (state.refreshAppointments) {
-        for (const [, list] of queryClient.getQueriesData<AppointmentDetail[]>({ queryKey: appointmentKeys.clinic(clinicId) })) {
+        for (const [, list] of queryClient.getQueriesData<CalendarAppointment[]>({ queryKey: appointmentKeys.clinic(clinicId) })) {
           for (const item of list ?? []) {
             if (item.patientId === patientId && state.ids.has(Number(item.id))) balanceIds.add(Number(item.id));
           }

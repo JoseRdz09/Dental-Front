@@ -229,6 +229,7 @@ export default function PatientModal({
                 Notas
                 <textarea
                   rows={3}
+                  placeholder="Indica si el paciente tiene alguna enfermedad crónica o alergias."
                   value={form.notes ?? ""}
                   onChange={(e) =>
                     changeField("notes", e.target.value)

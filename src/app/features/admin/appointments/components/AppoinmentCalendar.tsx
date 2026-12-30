@@ -52,7 +52,7 @@ interface Props {
   appointments: Appointment[];
   stats?: ApiAppointmentStats;
   onMonthChange: (start: string, end: string) => void;
-  onSelectAppointment: (appointment: Appointment) => void;
+  onSelectAppointment?: (appointment: Appointment) => void;
   onSlotClick?: (dateStr: string, allDay: boolean) => void;
   onMoveAppointment?: (
     appointment: Appointment,
@@ -73,7 +73,7 @@ const VIEWS: readonly [CalendarView, string][] = [
 ];
 
 const STAT_CARDS: readonly [
-  keyof ApiAppointmentStats,
+  keyof Pick<ApiAppointmentStats, "today" | "pending" | "upcoming" | "cancelled">,
   string,
   string,
 ][] = [
@@ -234,7 +234,7 @@ export default function AppointmentCalendar({
   /* ---------- Handlers ---------- */
 
   const handleEventClick = (info: EventClickInfo) =>
-    onSelectAppointment(getAppointment(info.event.extendedProps));
+    onSelectAppointment?.(getAppointment(info.event.extendedProps));
 
   const handleDateClick = (info: DateClickInfo) =>
     onSlotClick?.(info.dateStr, info.allDay);
@@ -389,7 +389,7 @@ export default function AppointmentCalendar({
           events={events}
           datesSet={handleDatesSet}
           eventContent={renderEventContent}
-          eventClick={handleEventClick}
+          eventClick={onSelectAppointment ? handleEventClick : undefined}
           dateClick={onSlotClick ? handleDateClick : undefined}
           editable={canMove}
           eventDrop={canMove ? handleMove : undefined}

@@ -1,146 +1,124 @@
 import { useQuery } from "@tanstack/react-query";
+import { CalendarCheck2, CalendarDays, Layers3 } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useAuth } from "../../auth/hooks/useAuth";
+import StripeRenewalNotice from "../../plan-access/components/StripeRenewalNotice";
+import { usePlanAccess } from "../../plan-access/hooks/usePlanAccess";
+import StripeSubscriptionActions from "./StripeSubscriptionActions";
+import SubscriptionMovements from "./SubscriptionMovements";
+import { subscriptionSettingsKeys, subscriptionSettingsQuery } from "../queries/subscriptionSettingsQuery";
 import { getOrganization } from "../services/organizationService";
 import type { OrganizationSubscription } from "../types/organization";
 import "../css/OrganizationSection.css";
 
-const subscriptionStatusLabels: Record<OrganizationSubscription["status"], string> = {
+const statusLabels: Record<OrganizationSubscription["status"], string> = {
+  draft: "Borrador",
   scheduled: "Programada",
   active: "Activa",
   expired: "Vencida",
   cancelled: "Cancelada",
 };
 
-const subscriptionDateFormat = new Intl.DateTimeFormat("es-MX", {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
-
+const calendarDate = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "UTC" });
+const localDate = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" });
+const localTime = new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 const periodDates = [
-  { key: "starts_on", label: "Inicio de la vigencia" },
-  { key: "ends_on", label: "Vencimiento" },
+  { key: "starts_on", exact: "starts_at", label: "Inicio de vigencia", Icon: CalendarDays },
+  { key: "ends_on", exact: "ends_at", label: "Vencimiento", Icon: CalendarCheck2 },
 ] as const;
 
-export default function SubscriptionSection({ organizationId, isVisible = true }: { organizationId: number; isVisible?: boolean }) {
-  const subscriptionQuery = useQuery({
-    queryKey: ["settings", "organization", organizationId],
-    queryFn: ({ signal }) => getOrganization(organizationId, signal),
-    enabled: isVisible,
-  });
-  const subscription = subscriptionQuery.data?.subscription;
-  const checkoutUrl = subscriptionQuery.isSuccess ? subscriptionQuery.data.checkout_url : null;
+function PlanSummary({ subscription }: { subscription: OrganizationSubscription | null }) {
+  const active = subscription?.status === "active" && !!subscription.plan;
+  const draft = subscription?.status === "draft";
+  const status = subscription?.status === "active" && !active ? "Acceso suspendido"
+    : subscription ? statusLabels[subscription.status] : null;
 
   return (
-    <article id="suscripcion" className="settings-card subscription-card">
-
-      <div className="subscription-card__top">
-        <div className="subscription-card__heading">
-          <div className="subscription-card__icon">
-            <svg viewBox="0 0 24 24" fill="none">
-              <rect x="2" y="5" width="20" height="14" rx="2" />
-              <path d="M2 10h20M6 15h4" />
-            </svg>
-          </div>
-
-          <div>
-            <h2>Suscripción y pagos</h2>
-            <p>
-              Consulta y administra tu plan de servicio.
-            </p>
-          </div>
-        </div>
-
-        {subscription && (
-          <span
-            className={`subscription-card__badge ${
-              subscription.status === "active" ? "is-active" : "is-pending"
-            }`}
-          >
-            <span aria-hidden="true" />
-            {subscriptionStatusLabels[subscription.status]}
-          </span>
-        )}
+    <div className="subscription-plan">
+      <svg className="subscription-plan__art" viewBox="0 0 340 190" fill="none" aria-hidden="true">
+        {Array.from({ length: 24 }, (_, i) => (
+          <path key={i} d={`M ${i * 6} -14 C ${130 + i * 4} 2, ${90 + i * 3} ${165 - i * 4}, 202 ${166 - i * 4} S 306 ${45 + i * 5}, 365 ${96 + i * 4}`} />
+        ))}
+      </svg>
+      <div className="subscription-plan__top">
+        <span><Layers3 size={17} aria-hidden="true" /> {active ? "Plan actual" : "Plan de servicio"}</span>
+        {status && <span className={`subscription-plan__badge ${active ? "is-active" : ""}`}>{status}</span>}
       </div>
 
-      {subscriptionQuery.isPending && (
-        <div className="subscription-card__plan" role="status">
-          <p>Cargando suscripción…</p>
-        </div>
-      )}
-      {subscriptionQuery.isError && (
-        <div className="subscription-card__plan">
-          <p role="alert">No pudimos consultar la suscripción.</p>
-          <button
-            className="subscription-card__retry"
-            type="button"
-            disabled={subscriptionQuery.isFetching}
-            onClick={() => void subscriptionQuery.refetch()}
-          >
-            Reintentar
-          </button>
-        </div>
-      )}
-      {subscriptionQuery.isSuccess && !subscription && (
-        <div className="subscription-card__plan">
-          <h3>Sin suscripción registrada</h3>
-        </div>
-      )}
-      {subscription && (
-        <>
-          <div className="subscription-card__plan">
-            <span>{subscription.status === "active" ? "PLAN ACTUAL" : "PLAN DE LA VIGENCIA"}</span>
-            <h3>{subscription.plan?.name ?? "Sin plan asignado"}</h3>
-          </div>
+      <div className="subscription-plan__name">
+        <h3>{draft ? "Por confirmar" : subscription?.plan?.name ?? "Sin plan asignado"}</h3>
+        {draft && <p>Puedes contratar un plan en línea mientras la vigencia esté en borrador.</p>}
+        {subscription?.manual_kind === "courtesy" && <p>Vigencia de cortesía</p>}
+        {subscription?.manual_kind === "external_payment" && <p>Pago externo confirmado</p>}
+      </div>
 
-          <div className="subscription-card__details">
-            {periodDates.map(({ key, label }) => (
-              <div className="subscription-card__detail" key={key}>
-                <div className="subscription-card__detail-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <rect x="3" y="5" width="18" height="16" rx="2" />
-                    <path d="M16 3v4M8 3v4M3 10h18" />
-                  </svg>
-                </div>
-                <div>
-                  <span>{label}</span>
-                  <strong>
-                    <time dateTime={subscription[key]}>
-                      {subscriptionDateFormat.format(new Date(subscription[key]))}
-                    </time>
-                  </strong>
-                </div>
+      {subscription && !draft && (
+        <dl className="subscription-plan__dates">
+          {periodDates.map(({ key, exact, label, Icon }) => {
+            const instant = subscription[exact];
+            const date = new Date(instant ?? subscription[key]);
+            return (
+              <div key={key}>
+                <dt><Icon size={15} aria-hidden="true" /> {label}</dt>
+                <dd>
+                  <time dateTime={instant ?? subscription[key]}>
+                    {instant ? localDate.format(date) : calendarDate.format(date)}
+                    {instant && <small>{localTime.format(date)}</small>}
+                  </time>
+                </dd>
               </div>
-            ))}
-          </div>
-        </>
+            );
+          })}
+        </dl>
       )}
+    </div>
+  );
+}
 
-      <div className="subscription-card__footer">
-        <div>
-          <strong>Gestiona tu suscripción</strong>
-          <p>
-            {checkoutUrl
-              ? "Abre el enlace de pago para activar o renovar tu servicio."
-              : "Consulta el estado y la vigencia de tu plan."}
-          </p>
-        </div>
+export default function SubscriptionSection({ organizationId, isVisible = true }: { organizationId: number; isVisible?: boolean }) {
+  const [params] = useSearchParams();
+  const returnedFromCheckout = params.get("stripe") === "success" && params.get("billing_org") === String(organizationId);
+  const { planOrganizationId } = useAuth();
+  const access = usePlanAccess();
+  const renewal = planOrganizationId === organizationId ? access.data?.renewal : undefined;
+  const subscriptionQuery = useQuery(subscriptionSettingsQuery(
+    subscriptionSettingsKeys.organization(organizationId), isVisible, returnedFromCheckout,
+    (signal) => getOrganization(organizationId, signal),
+  ));
+  const checkoutUrl = subscriptionQuery.isSuccess ? subscriptionQuery.data.checkout_url : null;
 
-        {checkoutUrl ? (
-          <a className="subscription-card__pay" href={checkoutUrl} target="_blank" rel="noopener noreferrer">
-            Pagar suscripción
-            <span aria-hidden="true">→</span>
-          </a>
+  async function retrySubscription() {
+    const toastId = toast.loading("Consultando suscripción…");
+    const result = await subscriptionQuery.refetch({ cancelRefetch: false });
+    if (result.isError) {
+      toast.error("No pudimos consultar la suscripción.", { id: toastId });
+      return;
+    }
+    toast.success("Información de la suscripción actualizada.", { id: toastId });
+  }
+
+  return (
+    <section id="suscripcion" className="subscription-card" aria-labelledby="subscription-heading">
+      <h2 id="subscription-heading">Suscripción y pagos</h2>
+      {renewal && <StripeRenewalNotice renewal={renewal} />}
+      <div className="subscription-card__overview">
+        {subscriptionQuery.isSuccess ? (
+          <PlanSummary subscription={subscriptionQuery.data.subscription} />
         ) : (
-          <button type="button" className="subscription-card__pay" disabled>Pagar suscripción</button>
+          <div className="subscription-plan">
+            {subscriptionQuery.isPending ? <p role="status">Cargando suscripción…</p> : (
+              <>
+                <p role="alert">No pudimos consultar la suscripción.</p>
+                <button className="subscription-card__retry" type="button" disabled={subscriptionQuery.isFetching}
+                  onClick={() => void retrySubscription()}>Reintentar</button>
+              </>
+            )}
+          </div>
         )}
+        <StripeSubscriptionActions key={organizationId} organizationId={organizationId} isVisible={isVisible} legacyCheckoutUrl={checkoutUrl} />
       </div>
-
-      {subscriptionQuery.isSuccess && !checkoutUrl && (
-        <small className="subscription-card__notice">
-          El pago en línea todavía no está disponible. Contacta al administrador de tu suscripción.
-        </small>
-      )}
-
-    </article>
-
+      <SubscriptionMovements key={`history-${organizationId}`} organizationId={organizationId} isVisible={isVisible} />
+    </section>
   );
 }

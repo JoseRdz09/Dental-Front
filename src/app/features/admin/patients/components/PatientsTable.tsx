@@ -1,4 +1,4 @@
-import { Eye, FileText, Grid2X2, Pencil, Trash2 } from "lucide-react";
+import { ClipboardList, Eye, FileText, Grid2X2, Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 import type { Patient } from "../types/patient";
@@ -10,6 +10,7 @@ interface Props {
   searching: boolean;
   onRetry: () => void;
   clinical: boolean;
+  followupOnly: boolean;
   showOdontogram: boolean;
   onCreate?: () => void;
   onView: (id: number) => void;
@@ -25,7 +26,7 @@ export default function PatientsTable(props: Props) {
 
   const message = loading ? (
     <td colSpan={5} className="patients-page__loading">
-      <LoadingScreen />
+      <LoadingScreen variant="section" label="Cargando pacientes…" />
     </td>
   ) : failed ? (
     <td colSpan={5} className="patients-page__empty">
@@ -66,7 +67,9 @@ export default function PatientsTable(props: Props) {
             <tr>{message}</tr>
           ) : (
             rows.map((patient) => {
-              const actions = [
+              const actions = props.followupOnly ? [
+                { label: "Ver seguimiento", Icon: ClipboardList, run: () => props.onRecord(patient.id), className: "patients-page__followup-action" },
+              ] : [
                 { label: "Ver expediente", Icon: FileText, run: () => props.onRecord(patient.id) },
                 ...(props.clinical
                   ? [{ label: "Información del paciente", Icon: Eye, run: () => props.onView(patient.id) }]
@@ -119,6 +122,7 @@ export default function PatientsTable(props: Props) {
                           onClick={run}
                         >
                           <Icon size={18} aria-hidden="true" />
+                          {props.followupOnly && <span>{label}</span>}
                         </button>
                       ))}
                     </div>

@@ -1,10 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { AppointmentDetail } from "../services/appointmentService";
-import { appointmentKeys  } from "../queryKeys/appointmentKeys.ts";
+import type { CalendarAppointment } from "../services/appointmentService";
+import { appointmentKeys } from "../queryKeys/appointmentKeys.ts";
 import { sortByStart, toTime } from "../utils/appointmentUtils.ts";
 
 function overlapsRange(
-  appointment: Pick<AppointmentDetail, "start" | "end">,
+  appointment: Pick<CalendarAppointment, "start" | "end">,
   rangeStart: string | null,
   rangeEnd: string | null,
 ): boolean {
@@ -23,9 +23,9 @@ function overlapsRange(
 export function upsertAppointmentInCache(
   queryClient: QueryClient,
   clinicId: number,
-  appointment: AppointmentDetail,
+  appointment: CalendarAppointment,
 ): void {
-  const entries = queryClient.getQueriesData<AppointmentDetail[]>({
+  const entries = queryClient.getQueriesData<CalendarAppointment[]>({
     queryKey: appointmentKeys.clinic(clinicId),
   });
 
@@ -42,7 +42,7 @@ export function upsertAppointmentInCache(
     const exists = list.some((item) => item.id === appointment.id);
 
     if (overlapsRange(appointment, rangeStart, rangeEnd)) {
-      queryClient.setQueryData<AppointmentDetail[]>(
+      queryClient.setQueryData<CalendarAppointment[]>(
         key,
         sortByStart(
           exists
@@ -51,31 +51,10 @@ export function upsertAppointmentInCache(
         ),
       );
     } else if (exists) {
-      queryClient.setQueryData<AppointmentDetail[]>(
+      queryClient.setQueryData<CalendarAppointment[]>(
         key,
         list.filter((item) => item.id !== appointment.id),
       );
     }
   }
-}
-
-export function findAppointmentInCache(
-  queryClient: QueryClient,
-  clinicId: number,
-  appointmentId: string,
-): AppointmentDetail | null {
-  const entries = queryClient.getQueriesData<AppointmentDetail[]>({
-    queryKey: appointmentKeys.clinic(clinicId),
-  });
-
-  for (const [, list] of entries) {
-    const found = list?.find((item) => item.id === appointmentId);
-    if (found) return found;
-  }
-
-  return (
-    queryClient.getQueryData<AppointmentDetail>(
-      appointmentKeys.detail(clinicId, appointmentId)
-    ) ?? null
-  );
 }

@@ -32,19 +32,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [activeOrganization, setActiveOrganizationState] =
     useState<Organization | null>(null);
 
-  const [activeClinic, setActiveClinicState] =
+  const [selectedClinic, setActiveClinicState] =
     useState<Clinic | null>(null);
 
   // Datos disponibles
   const organizations = user?.organizations ?? [];
-  const clinics = user?.clinics ?? [];
+  const assignedClinics = user?.clinics ?? [];
+  const clinics = assignedClinics.filter((clinic) => !clinic.plan_suspended && !clinic.admin_suspended);
 
   // Identificar roles
   const isOwner = organizations.some(
     (organization) => organization.role === "owner"
   );
 
-  const isClinicAdmin = clinics.some(
+  const isClinicAdmin = assignedClinics.some(
     (clinic) => clinic.role === "clinic_admin"
   );
 
@@ -59,7 +60,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       )
     : clinics;
 
-  const role = getPanelRole(organizations, clinics);
+  const role = getPanelRole(organizations, assignedClinics);
+  const panelClinics = availableClinics.filter((clinic) => role === "owner" || clinic.role === role);
+  const activeClinic = panelClinics.find((clinic) => clinic.id === selectedClinic?.id)
+    ?? panelClinics.find((clinic) => clinic.organization_id === selectedClinic?.organization_id)
+    ?? (role === "owner" ? panelClinics[0] : null)
+    ?? null;
+  const planOrganizationId = role === "owner"
+    ? activeOrganization?.id
+    : (activeClinic ?? selectedClinic)?.organization_id;
 
   // Inicializar contexto después de autenticarse
   const initializeUser = useCallback((authenticatedUser: User) => {
@@ -82,8 +91,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActiveClinicState(firstClinic);
     } else {
       const panelRole = getPanelRole(authenticatedUser.organizations, authenticatedUser.clinics);
+      const roleClinics = authenticatedUser.clinics.filter((clinic) => clinic.role === panelRole);
       setActiveClinicState(
-        authenticatedUser.clinics.find((clinic) => clinic.role === panelRole) ?? null
+        roleClinics.find((clinic) => !clinic.plan_suspended && !clinic.admin_suspended) ?? roleClinics[0] ?? null
       );
     }
   }, []);
@@ -96,8 +106,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear();
   }, [queryClient]);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) return;
+    if (userId === undefined) return;
     let expired = false;
     const interceptor = api.interceptors.response.use(undefined, (error) => {
       if (!expired && [401, 419].includes(error.response?.status)) {
@@ -105,7 +116,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         clearSession();
         toast.error("La sesión terminó o se abrió en otra ventana. Inicia sesión de nuevo.");
       }
-      if (!expired && error.response?.status === 403 && error.response.data?.code === "SUBSCRIPTION_INACTIVE") {
+      if (!expired && error.response?.status === 403
+        && ["SUBSCRIPTION_INACTIVE", "CLINIC_SUSPENDED_BY_PLAN", "CLINIC_SUSPENDED_BY_ADMIN"].includes(error.response.data?.code)) {
         void queryClient.invalidateQueries({ queryKey: planAccessKey }, { cancelRefetch: false });
       }
       return Promise.reject(error);
@@ -152,7 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       channel.close();
       window.removeEventListener("pageshow", onRestore);
     };
-  }, [user, clearSession, queryClient]);
+  }, [userId, clearSession, queryClient]);
 
   // Recuperar sesión
   useEffect(() => {
@@ -241,6 +253,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [availableClinics, role]
   );
 
+  const updateOrganizationName = useCallback((id: number, name: string) => {
+    const rename = (organization: Organization) => organization.id === id ? { ...organization, name } : organization;
+    setUser((current) => current && { ...current, organizations: current.organizations.map(rename) });
+    setActiveOrganizationState((current) => current && rename(current));
+  }, []);
+
+  const setClinicPlanAccess = useCallback((organizationId: number, allowedClinicIds: number[] | null, adminSuspendedIds: number[]) => {
+    const allowed = allowedClinicIds === null ? null : new Set(allowedClinicIds);
+    const adminSuspended = new Set(adminSuspendedIds);
+    setUser((current) => {
+      if (!current) return current;
+      let changed = false;
+      const updatedClinics = current.clinics.map((clinic) => {
+        if (clinic.organization_id !== organizationId) return clinic;
+        const suspended = allowed !== null && !allowed.has(clinic.id);
+        const administrativelySuspended = adminSuspended.has(clinic.id);
+        if (Boolean(clinic.plan_suspended) === suspended && Boolean(clinic.admin_suspended) === administrativelySuspended) return clinic;
+        changed = true;
+        return { ...clinic, plan_suspended: suspended, admin_suspended: administrativelySuspended };
+      });
+      return changed ? { ...current, clinics: updatedClinics } : current;
+    });
+  }, []);
+
   // Cerrar sesión
   const signOut = useCallback(async () => {
     try {
@@ -262,6 +298,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         activeOrganization,
         activeClinic,
+        planOrganizationId,
 
         role,
         isOwner,
@@ -270,7 +307,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hasClinic,
 
         setActiveOrganization,
+        updateOrganizationName,
         setActiveClinic,
+        setClinicPlanAccess,
 
         signIn,
         signOut,

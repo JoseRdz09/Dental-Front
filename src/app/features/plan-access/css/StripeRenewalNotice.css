@@ -1,0 +1,18 @@
+.stripe-renewal-notice {
+  color: #713f12;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.875rem 1rem;
+}
+
+.stripe-renewal-notice p {
+  margin: 0.25rem 0;
+}
+
+.stripe-renewal-notice a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}

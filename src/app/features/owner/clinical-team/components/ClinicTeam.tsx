@@ -35,6 +35,7 @@ export default function ClinicTeam() {
     loading: teamLoading,
     error,
     reload,
+    refetch,
   } = useClinicTeam();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -56,6 +57,17 @@ export default function ClinicTeam() {
   const showEmptyTeam =
     selectedClinic !== null && !teamLoading && !error && members.length === 0;
 
+  async function retryTeam() {
+    const toastId = toast.loading("Consultando equipo clínico…", { id: "clinic-team-retry" });
+    const result = await refetch({ cancelRefetch: false });
+    if (result.isError) {
+      const message = result.error instanceof Error ? result.error.message : "No se pudo consultar el equipo clínico.";
+      toast.error(message, { id: toastId });
+      return;
+    }
+    toast.success("Equipo clínico actualizado.", { id: toastId });
+  }
+
   // Seleccionar integrante para eliminar.
   const handleDelete = (member: ClinicTeamMember) => {
     setDeletingMember(member);
@@ -72,15 +84,14 @@ export default function ClinicTeam() {
     }
 
     setDeleting(true);
+    const toastId = toast.loading("Eliminando integrante…");
 
     try {
       await deleteClinicTeamMember(
         deletingMember.user_id
       );
 
-      toast.success(
-        "Integrante eliminado correctamente."
-      );
+      toast.success("Integrante eliminado correctamente.", { id: toastId });
 
       setDeletingMember(null);
 
@@ -91,9 +102,8 @@ export default function ClinicTeam() {
         error
       );
 
-      toast.error(
-        "No se pudo eliminar al integrante."
-      );
+      const message = error instanceof Error ? error.message : "No se pudo eliminar al integrante.";
+      toast.error(message, { id: toastId });
     } finally {
       setDeleting(false);
     }
@@ -149,7 +159,7 @@ export default function ClinicTeam() {
       return (
         <div className="clinic-team__error" role="alert">
           <p>{error}</p>
-          <button type="button" onClick={() => void reload()}>
+          <button type="button" onClick={() => void retryTeam()}>
             Reintentar
           </button>
         </div>
@@ -318,7 +328,7 @@ export default function ClinicTeam() {
           loading={teamLoading}
           error={error}
           clinicId={clinicId}
-          onReload={() => void reload()}
+          onReload={() => void retryTeam()}
           onEdit={setEditingMember}
           onDelete={handleDelete}
         />

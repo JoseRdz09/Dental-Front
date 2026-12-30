@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import toast from "react-hot-toast";
 import type { Clinic } from "../../../../../types/auth";
 import { useFinanceCategories } from "../hooks/useFinanceQueries";
 import type { ExpenseItem, FormValues } from "../types/financeTypes";
@@ -21,7 +22,6 @@ export default function ExpenseFormModal({ clinics, initial, saveExpense, saving
   const categoriesQuery = useFinanceCategories();
   const categories = categoriesQuery.data?.filter((category) => category.is_active) ?? [];
   const [f, setF] = useState<FormValues>(initial ? fromExpense(initial) : emptyForm());
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!initial && clinics.length > 0 && !f.clinic_id) {
@@ -41,7 +41,6 @@ export default function ExpenseFormModal({ clinics, initial, saveExpense, saving
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (saving || categories.length === 0) return;
-    setError(null);
     try {
       await saveExpense({
         id: initial?.id ?? null,
@@ -51,9 +50,10 @@ export default function ExpenseFormModal({ clinics, initial, saveExpense, saving
           due_date: f.due_date || null,
         },
       });
+      toast.success(initial ? "Gasto actualizado." : "Gasto registrado.");
       onClose();
     } catch (err: unknown) {
-      setError(errorMessage(err, "No se pudo guardar el gasto."));
+      toast.error(errorMessage(err, "No se pudo guardar el gasto."));
     }
   };
 
@@ -136,7 +136,6 @@ export default function ExpenseFormModal({ clinics, initial, saveExpense, saving
             {categoriesQuery.isSuccess && <p>No hay categorías activas.</p>}
           </div>
         )}
-        {error && <p className="fin-alert fin-form__full">{error}</p>}
 
         <div className="fin-modal__footer fin-form__full">
           <button type="button" className="fin-btn fin-btn--ghost" onClick={onClose}>Cancelar</button>

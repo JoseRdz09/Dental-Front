@@ -3,7 +3,6 @@ import { setImmediate } from "node:timers/promises";
 import { test } from "node:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import {
-  APPOINTMENT_STATS_INTERVAL,
   appointmentListPolicy,
   appointmentStatsPolicy,
 } from "../src/app/features/admin/appointments/cache/appointmentQueryPolicy.ts";
@@ -121,24 +120,38 @@ test("sin conexión en vivo se vuelve a consultar una agenda vencida", async (t)
 test("las estadísticas reutilizan datos recientes y renuevan los vencidos por tiempo", async (t) => {
   const client = new QueryClient();
   const key = appointmentKeys.stats(2);
-  client.setQueryData(key, { today: 1 });
+  const stats = { today: 1, pending: 0, upcoming: 1, cancelled: 0, next_refresh_in_ms: 120_000 };
+  client.setQueryData(key, stats, { updatedAt: Date.now() - 90_000 });
   let requests = 0;
   const options = {
     queryKey: key,
-    queryFn: async () => { requests++; return { today: 2 }; },
-    ...appointmentStatsPolicy,
+    queryFn: async () => { requests++; return { ...stats, today: 2 }; },
+    ...appointmentStatsPolicy(true),
   };
   const recent = new QueryObserver(client, options);
   const leave = recent.subscribe(() => {});
   await setImmediate();
   assert.equal(requests, 0);
   leave();
-  client.setQueryData(key, { today: 1 }, { updatedAt: Date.now() - APPOINTMENT_STATS_INTERVAL - 1 });
+  client.setQueryData(key, stats, { updatedAt: Date.now() - stats.next_refresh_in_ms - 1 });
 
   const expired = new QueryObserver(client, options);
   expired.subscribe(() => {});
   t.after(() => { expired.destroy(); client.clear(); });
   await setImmediate();
   assert.equal(requests, 1);
-  assert.deepEqual(expired.getCurrentResult().data, { today: 2 });
+  assert.deepEqual(expired.getCurrentResult().data, { ...stats, today: 2 });
+});
+
+test("las estadísticas esperan hasta el vencimiento con Reverb y conservan un sondeo más lento sin conexión", () => {
+  const data = { today: 1, pending: 0, upcoming: 1, cancelled: 0, next_refresh_in_ms: 7_200_000 };
+  const query = { state: { data, dataUpdatedAt: 100_000, status: "success" as const } };
+  const connected = appointmentStatsPolicy(true);
+  const disconnected = appointmentStatsPolicy(false);
+
+  assert.equal(connected.refetchInterval(query, 110_000), 7_190_000);
+  assert.equal(disconnected.refetchInterval(query, 110_000), 50_000);
+  assert.equal(disconnected.refetchInterval({ state: { ...query.state, data: { ...data, next_refresh_in_ms: 15_000 } } }, 110_000), 5_000);
+  assert.equal(connected.refetchInterval({ state: { ...query.state, data: { ...data, next_refresh_in_ms: undefined } } }, 110_000), 50_000);
+  assert.equal(connected.refetchInterval({ state: { ...query.state, status: "error" } }, 110_000), 60_000);
 });

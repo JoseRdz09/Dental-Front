@@ -1,0 +1,342 @@
+:is(.cashier-page, .cashier-dialog) {
+  --cashier-primary: #176353;
+  --cashier-tint: #f2f8f5;
+  --cashier-accent: #e1f1eb;
+  --cashier-heading-tint: #eaf5ef;
+  --cashier-hover: #edf7f4;
+  --cashier-hover-border: #a9cfc2;
+  --cashier-selected: #f0f9f5;
+  --cashier-selected-border: #66a794;
+}
+
+.sidebar-layout--admin :is(.cashier-page, .cashier-dialog) {
+  --cashier-primary: var(--admin-blue, #1769aa);
+  --cashier-tint: #eef5fc;
+  --cashier-accent: #dfeefa;
+  --cashier-heading-tint: #e7f2fc;
+  --cashier-hover: #edf5fd;
+  --cashier-hover-border: #a6c7e4;
+  --cashier-selected: #eef6ff;
+  --cashier-selected-border: #659dcb;
+}
+
+.cashier-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 74rem;
+  margin-inline: auto;
+  color: var(--admin-navy, #142b3a);
+}
+
+.cashier-page :is(h1, h2, p), .cashier-dialog :is(h2, p) { margin: 0; }
+.cashier-page h1 { font-size: 1.5rem; }
+.cashier-card h2, .cashier-dialog h2 { font-size: 1.13rem; overflow-wrap: anywhere; }
+.cashier-muted { color: var(--admin-muted, #51616a); font-size: .91rem; }
+
+.cashier-heading, .cashier-toolbar, .cashier-card-heading, .cashier-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.cashier-toolbar {
+  justify-content: flex-start;
+  align-items: end;
+  padding: 1rem;
+}
+
+.cashier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.cashier-card, .cashier-toolbar, .cashier-dialog {
+  background: var(--admin-surface, #fff);
+  border: 1px solid var(--admin-border, #dbe3e6);
+  border-radius: .75rem;
+}
+.cashier-card { display: grid; align-content: start; gap: .9rem; padding: 1rem; min-width: 0; }
+.cashier-state { padding: .25rem .55rem; border-radius: .4rem; background: #fff5dc; color: #794a13; font-size: .8rem; }
+.cashier-details { display: grid; gap: .36rem; margin: 0; padding-block: .7rem; border-block-start: 1px solid var(--admin-border, #dbe3e6); font-size: .9rem; }
+.cashier-details > div { display: flex; justify-content: space-between; gap: .75rem; }
+.cashier-details dd { margin: 0; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cashier-audit { color: var(--admin-muted, #51616a); }
+
+:is(.cashier-page, .cashier-dialog) label { display: grid; gap: .3rem; font-size: .86rem; font-weight: 650; }
+:is(.cashier-page, .cashier-dialog) :is(input, select, button) {
+  border: 1px solid var(--admin-border, #c9d4db);
+  border-radius: .48rem;
+  background: var(--admin-surface, #fff);
+  color: inherit;
+  padding: .55rem .7rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  font: inherit;
+}
+:is(.cashier-page, .cashier-dialog) button { cursor: pointer; font-weight: 650; }
+:is(.cashier-page, .cashier-dialog) button:disabled { opacity: .55; cursor: default; }
+:is(.cashier-page, .cashier-dialog) .cashier-primary { background: var(--cashier-primary); border-color: var(--cashier-primary); color: #fff; }
+.cashier-notice, .cashier-error { padding: .7rem .85rem; border-radius: .4rem; background: #fff5dc; color: #794a13; }
+.cashier-error { background: #fcebec; color: #8a2830; }
+.cashier-dialog { max-width: min(35rem, calc(100vw - 2rem)); width: 100%; padding: 1.2rem; color: var(--admin-navy, #142b3a); }
+.cashier-dialog::backdrop { background: rgb(20 43 58 / 52%); }
+.cashier-dialog form { display: grid; gap: .85rem; }
+.cashier-dialog fieldset { display: grid; gap: .7rem; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.cashier-dialog .cashier-count-confirm { display: flex; align-items: center; gap: .55rem; }
+.cashier-dialog .cashier-count-confirm input { min-height: auto; margin: 0; flex-shrink: 0; }
+.cashier-reconciliation-fields { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.cashier-amount-input { position: relative; display: grid; min-width: 0; }
+.cashier-amount-input > span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: .75rem;
+  display: grid;
+  align-items: center;
+  color: var(--admin-muted, #51616a);
+  pointer-events: none;
+}
+.cashier-dialog .cashier-amount-input > input { padding-inline-start: 1.75rem; font-variant-numeric: tabular-nums; }
+.cashier-actions { justify-content: end; }
+.cashier-overdue ul { list-style: none; margin: .65rem 0; padding: 0; display: grid; gap: .45rem; }
+.cashier-overdue li { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+.cashier-dialog h3 { margin: .35rem 0 0; font-size: 1rem; }
+
+.cashier-workspace {
+  gap: clamp(.85rem, 2vw, 1.25rem);
+}
+
+.cashier-workspace .cashier-heading {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: linear-gradient(115deg, var(--cashier-heading-tint), #fff 76%);
+  border: 1px solid var(--admin-border, #dbe3e6);
+  border-radius: 1rem;
+}
+
+.cashier-heading-title { display: flex; align-items: center; gap: .9rem; min-inline-size: 0; }
+.cashier-workspace h1 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -.025em; }
+.cashier-heading-title p { margin-block-start: .25rem; overflow-wrap: anywhere; }
+
+.cashier-heading-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--cashier-primary);
+  background: var(--cashier-accent);
+  border-radius: .75rem;
+}
+
+.cashier-heading-icon { inline-size: 3rem; block-size: 3rem; }
+.cashier-heading > label { inline-size: min(100%, 16rem); }
+.cashier-page-toolbar { justify-content: space-between; border-radius: .9rem; }
+.cashier-date-field { display: grid; gap: .3rem; min-width: 0; font-size: .86rem; font-weight: 650; }
+.cashier-date-field input { inline-size: 100%; box-sizing: border-box; }
+.cashier-date-value {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .5rem .7rem;
+  min-block-size: 2.5rem;
+  border: 1px solid var(--admin-border, #dbe3e6);
+  border-radius: .48rem;
+  background: #f8faf9;
+  font-weight: 500;
+}
+
+.cashier-date-value svg { flex: none; color: var(--cashier-primary); }
+
+.cashier-workspace .cashier-card { border-radius: .95rem; padding: clamp(.9rem, 2vw, 1.25rem); align-content: stretch; grid-auto-rows: max-content; }
+.cashier-workspace .cashier-card-heading { align-items: start; }
+.cashier-register-title { min-width: 0; display: grid; gap: .25rem; }
+.cashier-register-title p { font-size: .83rem; }
+.cashier-state[data-state] { font-weight: 650; border-radius: 1rem; }
+.cashier-state[data-state="closed"] { background: #e7f5eb; color: #245e38; }
+.cashier-state[data-state="open"] { background: #e7f2fc; color: #21577c; }
+.cashier-state[data-state="idle"] { background: #edf0f2; color: #445763; }
+
+.cashier-card-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .65rem .75rem;
+  border-radius: .7rem;
+  background: var(--cashier-tint);
+}
+
+.cashier-card-total > div { display: grid; gap: .15rem; }
+.cashier-card-total strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cashier-card-total span { color: var(--admin-muted, #51616a); font-size: .8rem; }
+.cashier-payment-methods .cashier-details {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.4rem), 1fr));
+  gap: .45rem;
+  border-block-start: 0;
+  padding: 0;
+}
+
+.cashier-payment-methods .cashier-details > div {
+  display: grid;
+  gap: .22rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--admin-border, #dbe3e6);
+  border-radius: .6rem;
+}
+
+.cashier-payment-methods dt { font-size: .78rem; color: var(--admin-muted, #51616a); }
+.cashier-payment-methods dd { text-align: start; font-weight: 700; }
+.cashier-card-actions:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.cashier-card-actions:empty { display: none; }
+.cashier-card-actions > .cashier-primary { margin-inline-start: auto; }
+.cashier-empty { padding: 1.2rem; border: 1px dashed var(--admin-border, #dbe3e6); border-radius: .85rem; color: var(--admin-muted, #51616a); }
+.cashier-workspace .cashier-overdue h2 { font-size: 1rem; }
+
+@media (max-width: 30rem) {
+  .cashier-page-toolbar > .cashier-date-field { inline-size: 100%; }
+}
+
+.clinic-cashier-status { flex: none; width: 100%; max-width: none; margin-block-end: .65rem; }
+.clinic-cashier-status .cashier-toolbar { padding: .55rem .8rem; align-items: center; }
+.clinic-cashier-status__info { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
+.clinic-cashier-status h2 { font-size: .95rem; }
+.clinic-cashier-status .cashier-actions { margin-inline-start: auto; }
+
+.cashier-toolbar-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+:is(.cashier-page, .cashier-dialog) .cashier-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-inline-size: 2.5rem;
+  border-radius: .65rem;
+  font-size: .86rem;
+}
+
+:is(.cashier-page, .cashier-dialog) .cashier-icon-button:hover:not(:disabled) {
+  background: var(--cashier-hover);
+  border-color: var(--cashier-hover-border);
+  color: var(--cashier-primary);
+}
+
+:is(.cashier-page, .cashier-dialog) :is(button, input, select):focus-visible {
+  outline: 2px solid var(--cashier-primary);
+  outline-offset: 3px;
+}
+
+.cashier-dialog:is(.cashier-opening-dialog, .cashier-schedules-dialog) {
+  border-radius: 1rem;
+  box-shadow: 0 20px 60px rgb(20 43 58 / 20%);
+  max-block-size: min(90dvh, 52rem);
+  overflow: auto;
+}
+
+.cashier-dialog.cashier-opening-dialog { max-width: min(39rem, calc(100vw - 2rem)); }
+.cashier-dialog.cashier-schedules-dialog { max-width: min(54rem, calc(100vw - 2rem)); padding: 0; }
+
+.cashier-schedules-header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  border-block-end: 1px solid var(--admin-border, #dbe3e6);
+  padding: 1rem 1.2rem;
+}
+
+.cashier-schedules-header > button { margin-inline-start: auto; }
+
+.cashier-schedules-content {
+  display: grid;
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1.2rem;
+}
+
+.cashier-schedules-content:has(.cashier-schedules-list) {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+}
+
+.cashier-schedules-list { display: grid; gap: .55rem; padding: 0; margin: 0; list-style: none; }
+.cashier-schedules-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .75rem;
+  border: 1px solid var(--admin-border, #dbe3e6);
+  border-radius: .75rem;
+}
+
+.cashier-schedules-list li[data-editing="true"], .cashier-dialog .cashier-schedule-option:has(input:checked) {
+  border-color: var(--cashier-selected-border);
+  background: var(--cashier-selected);
+}
+
+.cashier-dialog .cashier-schedule-form {
+  padding: .95rem;
+  border: 1px solid var(--admin-border, #dbe3e6);
+  border-radius: .75rem;
+}
+
+.cashier-dialog .cashier-schedule-form h3 { margin-block-start: 0; }
+
+.cashier-schedule-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  background: var(--cashier-accent);
+  color: var(--cashier-primary);
+  border-radius: .6rem;
+}
+
+.cashier-schedule-info { display: grid; gap: .2rem; min-width: 0; overflow-wrap: anywhere; }
+.cashier-schedule-info .cashier-muted { font-size: .8rem; font-weight: 400; }
+.cashier-schedule-hours { display: flex; align-items: center; gap: .3rem; font-variant-numeric: tabular-nums; }
+.cashier-schedule-status { justify-self: start; padding: .12rem .45rem; border-radius: 1rem; background: #edf0f2; color: #445763; font-size: .75rem; }
+.cashier-schedule-status[data-active="true"] { background: var(--cashier-accent); color: var(--cashier-primary); }
+
+.cashier-dialog .cashier-schedule-picker legend { margin-block-end: .45rem; font-size: .86rem; font-weight: 650; }
+.cashier-schedule-options { display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+
+.cashier-dialog :is(.cashier-schedule-option, .cashier-schedule-toggle) {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .7rem;
+  border: 1px solid var(--admin-border, #dbe3e6);
+  border-radius: .7rem;
+  cursor: pointer;
+}
+
+.cashier-dialog .cashier-schedule-option:hover:not(:has(input:disabled)) { border-color: var(--cashier-selected-border); }
+.cashier-dialog :is(.cashier-schedule-option, .cashier-schedule-toggle):has(input:disabled) { cursor: default; opacity: .65; }
+
+.cashier-dialog .cashier-schedule-option input {
+  flex: none;
+  margin-inline-start: auto;
+  inline-size: 1rem;
+  min-height: 0;
+  accent-color: var(--cashier-primary);
+}
+
+.cashier-dialog .cashier-schedule-toggle { background: #f5f8f7; }
+.cashier-dialog .cashier-schedule-toggle input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 1.4rem;
+  min-height: 0;
+  margin: 0 0 0 auto;
+  padding: .125rem;
+  border-radius: 1rem;
+  background: #758790;
+  cursor: inherit;
+}
+
+.cashier-schedule-toggle input::before { content: ""; inline-size: 1rem; block-size: 1rem; border-radius: 50%; background: #fff; }
+.cashier-dialog .cashier-schedule-toggle input:checked { background: var(--cashier-primary); justify-items: end; }
+
+@media (max-width: 44rem) {
+  .cashier-schedules-content:has(.cashier-schedules-list) { grid-template-columns: 1fr; }
+  .cashier-schedules-header, .cashier-schedules-content { padding: .9rem; }
+}

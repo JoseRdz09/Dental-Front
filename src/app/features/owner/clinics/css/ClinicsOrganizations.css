@@ -69,6 +69,31 @@
   line-height: 1.5;
 }
 
+.clinic-plan-selection {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 1rem;
+  border: 1px solid var(--owner-muted);
+  border-radius: 12px;
+}
+
+.clinic-plan-selection h3,
+.clinic-plan-selection p {
+  margin: 0;
+}
+
+.clinic-plan-selection select {
+  padding: 8px;
+  width: min(100%, 24rem);
+}
+
+.clinic-plan-selection__confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* =========================
    LISTADO DE CLÍNICAS
 ========================= */

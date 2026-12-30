@@ -11,6 +11,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import { useReloadClinicTeam } from "../hooks/useClinicTeam";
 import { updateClinicTeamMember } from "../services/clinicTeamServices";
@@ -55,8 +56,6 @@ export default function ClinicTeamEditModal({
   const [copied, setCopied] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
   const showingTemporaryPassword = Boolean(temporaryPassword);
 
@@ -88,8 +87,6 @@ export default function ClinicTeamEditModal({
 
     if (loading) return;
 
-    setError("");
-    setSuccessMessage("");
     setTemporaryPassword("");
     setShowPassword(false);
     setCopied(false);
@@ -100,16 +97,17 @@ export default function ClinicTeamEditModal({
     const normalizedInstitution = institution.trim();
 
     if (!normalizedName || !normalizedEmail) {
-      setError("Completa el nombre y el correo electrónico.");
+      toast.error("Completa el nombre y el correo electrónico.");
       return;
     }
 
     if (isDentist && (!normalizedLicense || !normalizedInstitution)) {
-      setError("Completa la cédula profesional y la institución.");
+      toast.error("Completa la cédula profesional y la institución.");
       return;
     }
 
     setLoading(true);
+    const toastId = toast.loading("Guardando cambios del integrante…");
 
     try {
       const data = await updateClinicTeamMember(
@@ -131,9 +129,7 @@ export default function ClinicTeamEditModal({
       );
 
       void reloadClinicTeam();
-      setSuccessMessage(
-        data.message || "Integrante actualizado correctamente.",
-      );
+      toast.success("Integrante actualizado correctamente.", { id: toastId });
 
       if (data.temporary_password) {
         setTemporaryPassword(data.temporary_password);
@@ -144,11 +140,7 @@ export default function ClinicTeamEditModal({
 
       onSaved();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "No se pudo actualizar el integrante.",
-      );
+      toast.error(err instanceof Error ? err.message : "No se pudo actualizar el integrante.", { id: toastId });
     } finally {
       setLoading(false);
     }
@@ -160,10 +152,10 @@ export default function ClinicTeamEditModal({
     try {
       await navigator.clipboard.writeText(temporaryPassword);
       setCopied(true);
-      setError("");
+      toast.success("Contraseña temporal copiada.");
     } catch {
       setCopied(false);
-      setError("No se pudo copiar la contraseña.");
+      toast.error("No se pudo copiar la contraseña.");
     }
   }
 
@@ -234,8 +226,6 @@ export default function ClinicTeamEditModal({
           <div className="clinic-team-modal__success">
             <KeyRound size={28} />
 
-            <p role="status">{successMessage}</p>
-
             <p>
               Guarda esta contraseña ahora. No se volverá a mostrar
               después de cerrar el modal. Compártela mediante un canal
@@ -284,12 +274,6 @@ export default function ClinicTeamEditModal({
                 ? "Contraseña copiada"
                 : "Copiar contraseña"}
             </button>
-
-            {error && (
-              <p className="clinic-team-modal__error" role="alert">
-                {error}
-              </p>
-            )}
 
             <button type="button" onClick={handleFinish}>
               Finalizar
@@ -404,12 +388,6 @@ export default function ClinicTeamEditModal({
                   </small>
                 </span>
               </label>
-            )}
-
-            {error && (
-              <p className="clinic-team-modal__error" role="alert">
-                {error}
-              </p>
             )}
 
             <footer className="clinic-team-modal__actions">

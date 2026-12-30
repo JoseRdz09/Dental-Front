@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CircleDollarSign } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 
@@ -13,6 +14,8 @@ import {
 
 import "../css/PaymentPage.css";
 import { usePaymentLiveStatus } from "../hooks/PaymentUpdatesProvider";
+import { useAppointmentLiveStatus } from "../../appointments/hooks/AppointmentUpdatesProvider";
+import { useAppointmentStats } from "../../appointments/hooks/useAppointmentStats";
 
 /* ==========================================
    CONSTANTES Y UTILIDADES
@@ -62,6 +65,9 @@ export default function PaymentsPage() {
     loading: clinicsLoading,
     error: clinicsError,
   } = useActiveClinic();
+  const appointmentLiveStatus = useAppointmentLiveStatus(clinicId);
+  const cashierStatus = useAppointmentStats(clinicId, appointmentLiveStatus);
+  const canCollect = cashierStatus.data?.cashier_shift_active === true;
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -71,6 +77,9 @@ export default function PaymentsPage() {
     id: number;
     name: string;
   } | null>(null);
+  useEffect(() => {
+    if (!canCollect) setCollect(null);
+  }, [canCollect]);
 
   // Si cambia la clínica, siempre comenzamos desde la primera página.
   useEffect(() => {
@@ -185,6 +194,13 @@ export default function PaymentsPage() {
           </label>
         )}
       </header>
+
+      {!canCollect && (
+        <p className="pay-alert" role="status">
+          {cashierStatus.isPending ? "Verificando el turno de caja…" : "Activa la caja para registrar cobros."}{" "}
+          <Link to="/dashboard">Ir al calendario</Link>
+        </p>
+      )}
 
       {/* ERROR */}
       {liveStatus === "unavailable" && !isError && (
@@ -358,6 +374,7 @@ export default function PaymentsPage() {
                         <button
                           type="button"
                           className="pay-btn pay-btn--primary"
+                          disabled={!canCollect}
                           onClick={() =>
                             setCollect({
                               id: patient.patientId,
@@ -436,12 +453,13 @@ export default function PaymentsPage() {
 
       {/* MODAL DE COBRO */}
 
-      {collect && (
+      {canCollect && collect && (
         <PatientPaymentModal
           key={collect.id}
           clinicId={clinicId}
           patientId={collect.id}
           patientName={collect.name}
+          onCashierUnavailable={() => cashierStatus.refetch()}
           onClose={() => setCollect(null)}
         />
       )}

@@ -18,12 +18,13 @@ type Props = {
   onSearch: (v: string) => void;
   onStatus: (v: string) => void;
   onPay: (x: ExpenseItem) => void;
+  paying: boolean;
   onEdit: (x: ExpenseItem) => void;
   onDelete: (x: ExpenseItem) => void | Promise<void>;
 };
 
 export default function ExpensesTable({
-  expenses, loading, search, status, onSearch, onStatus, onPay, onEdit, onDelete,
+  expenses, loading, search, status, onSearch, onStatus, onPay, paying, onEdit, onDelete,
   page, total, pageCount, onPageChange,
 }: Props) {
   const now = today();
@@ -114,6 +115,7 @@ export default function ExpensesTable({
                       <button
                         type="button"
                         className="fin-link--paid"
+                        disabled={paying}
                         onClick={() => onPay(x)}
                         aria-label={`Marcar pagado: ${x.description}`}
                         title="Marcar pagado"

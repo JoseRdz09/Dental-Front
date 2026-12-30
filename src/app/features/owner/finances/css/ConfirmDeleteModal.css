@@ -67,13 +67,6 @@
   white-space: nowrap;
 }
 
-.fin-modal__error {
-  margin: 12px 0 0;
-  color: #dc2626;
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .fin-modal__actions {
   display: flex;
   gap: 10px;

@@ -58,6 +58,7 @@ export default function FinancesPage() {
             onSearch={(search) => finance.setFilter("search", search)}
             onStatus={(status) => finance.setFilter("status", status)}
             onPay={finance.payExpense}
+            paying={finance.isPaying}
             onEdit={(expense) => setForm({ expense })}
             onDelete={finance.removeExpense}
           />

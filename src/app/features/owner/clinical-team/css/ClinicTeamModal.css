@@ -143,11 +143,6 @@
   opacity: 0.6;
 }
 
-.clinic-team-modal__error {
-  color: #dc2626;
-  font-size: 14px;
-}
-
 .clinic-team-modal__success {
   display: flex;
   flex-direction: column;
@@ -155,7 +150,7 @@
   gap: 14px;
 }
 
-.clinic-team-modal__success > :is(svg, [role="status"]) {
+.clinic-team-modal__success > svg {
   color: var(--owner-metric-text);
 }
 

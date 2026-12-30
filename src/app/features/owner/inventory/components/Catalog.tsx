@@ -9,11 +9,12 @@ import {
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import type { Col } from "./Table";
 import type { Field, Values } from "../types/types";
 
-import { api } from "../services/inventoryService";
+import { api, inventoryError } from "../services/inventoryService";
 import { Form } from "./Form";
 import { Table } from "./Table";
 import { ModalForm } from "./ModalForm";
@@ -127,6 +128,7 @@ export function Catalog<T extends { id: number; name: string }>({
   const save = async (values: Values) => {
     await saveMutation.mutateAsync(values);
 
+    toast.success(edit ? "Registro actualizado." : "Registro creado.");
     setModalOpen(false);
     setEdit(null);
   };
@@ -136,12 +138,9 @@ export function Catalog<T extends { id: number; name: string }>({
 
     try {
       await deleteMutation.mutateAsync(row.id);
+      toast.success("Registro eliminado.");
     } catch (error) {
-      alert(
-        error instanceof Error
-          ? error.message
-          : "No se pudo eliminar el registro."
-      );
+      toast.error(inventoryError(error, "No se pudo eliminar el registro."));
     }
   };
 

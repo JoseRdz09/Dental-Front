@@ -13,16 +13,27 @@ import CreateClinicModal from "../components/CreateClinicModal";
 
 import type { Clinic } from "../types/clinic";
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
+import { useAuth } from "../../../auth/hooks/useAuth";
+import { usePlanAccess } from "../../../plan-access/hooks/usePlanAccess";
+import { ClinicPlanSelection } from "./ClinicPlanSelection";
 
 export default function ClinicsOrganizations() {
   const queryClient = useQueryClient();
   const reloadClinicTeam = useReloadClinicTeam();
+  const { user, activeOrganization } = useAuth();
+  const access = usePlanAccess();
+  const subscriptionActive = access.data?.subscription_active === true;
+  const organizationClinics = user?.clinics.filter((clinic) => clinic.organization_id === activeOrganization?.id) ?? [];
+  const suspendedClinics = organizationClinics.filter((clinic) => clinic.plan_suspended && !clinic.admin_suspended);
+  const adminSuspendedClinics = organizationClinics.filter((clinic) => clinic.admin_suspended);
+  const selectedClinic = organizationClinics.find((clinic) => clinic.id === access.data?.clinic_selection?.selected_clinic_id);
+  const selectionAvailable = Boolean(access.data?.clinic_selection?.options.length);
 
   const {
     clinics,
     loading,
     error,
-  } = useClinic();
+  } = useClinic(subscriptionActive);
   const showEmptyState = !loading && !error && clinics.length === 0;
   const contentRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState({ columns: 1, rows: 1 });
@@ -126,11 +137,17 @@ export default function ClinicsOrganizations() {
           </h2>
 
           <p className="clinics-header__description">
-            Administra las clínicas de tu organización.
+            {suspendedClinics.length > 0
+              ? `Suspendidas por el plan vigente: ${suspendedClinics.map((clinic) => clinic.name).join(", ")}.`
+              : "Administra las clínicas de tu organización."}
           </p>
+          {adminSuspendedClinics.length > 0 && <p className="clinics-header__description">
+            Suspendidas por administración: {adminSuspendedClinics.map((clinic) => clinic.name).join(", ")}.
+          </p>}
+          {selectedClinic && <p className="clinics-header__description">Clínica elegida: {selectedClinic.name}.</p>}
         </div>
 
-        {!showEmptyState && (
+        {subscriptionActive && !showEmptyState && !selectionAvailable && (
           <button
             type="button"
             className="clinic-create-button"
@@ -142,12 +159,13 @@ export default function ClinicsOrganizations() {
         )}
       </header>
 
+      {activeOrganization && <ClinicPlanSelection key={activeOrganization.id} organizationId={activeOrganization.id} />}
       <div className="clinics-content" ref={contentRef}>
-      {loading ? (
+      {!subscriptionActive ? null : loading ? (
         <LoadingScreen variant="section" />
       ) : error ? (
         <p className="clinics-error">{error}</p>
-      ) : showEmptyState ? (
+      ) : showEmptyState && (selectionAvailable || organizationClinics.length > 0) ? null : showEmptyState ? (
         <section className="clinics-empty" aria-labelledby="clinics-empty-title">
           <div className="clinics-empty__icon">
             <Building2 size={28} strokeWidth={1.75} aria-hidden="true" />
@@ -270,7 +288,7 @@ export default function ClinicsOrganizations() {
       )}
       </div>
 
-      {!loading && !error && clinics.length > 0 && (
+      {subscriptionActive && !loading && !error && clinics.length > 0 && (
         <nav className="clinics-pagination" aria-label="Páginas de clínicas">
           <span className="clinics-pagination__count" aria-live="polite">
             {firstClinic + 1}–{Math.min(firstClinic + pageSize, clinics.length)} de {clinics.length} clínicas

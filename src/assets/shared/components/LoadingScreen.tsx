@@ -7,11 +7,13 @@ import loadingAnimation from "../../../assets/animations/lottieflow-loading.json
 import "./css/LoadingScreen.css";
 
 interface Props {
-  variant?: "screen" | "section";
+  variant?: "screen" | "section" | "overlay";
+  label?: string;
 }
 
 export default function LoadingScreen({
   variant = "screen",
+  label = "Cargando...",
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -33,9 +35,7 @@ export default function LoadingScreen({
 
   return (
     <div
-      className={`loading-screen ${
-        variant === "section" ? "loading-screen--section" : ""
-      }`}
+      className={variant === "screen" ? "loading-screen" : `loading-screen loading-screen--${variant}`}
     >
       <div
         ref={containerRef}
@@ -44,7 +44,7 @@ export default function LoadingScreen({
       />
 
       <p className="loading-screen__text" role="status">
-        Cargando...
+        {label}
       </p>
     </div>
   );

@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 
 import Sidebar from "../../components/Sidebar";
 import PanelSubscriptionContent from "../features/plan-access/components/PanelSubscriptionContent";
+import { usePlanAccess } from "../features/plan-access/hooks/usePlanAccess";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import PaymentUpdatesProvider from "../features/admin/payment/hooks/PaymentUpdatesProvider";
 import AppointmentUpdatesProvider from "../features/admin/appointments/hooks/AppointmentUpdatesProvider";
@@ -11,6 +12,8 @@ import "./css/AdminLayout.css";
 
 export default function AdminLayout() {
   const { activeClinic, clinics, setActiveClinic } = useAuth();
+  const { data: planAccess } = usePlanAccess();
+  const appointmentClinicId = planAccess?.subscription_active && planAccess.plan ? activeClinic?.id ?? null : null;
   const adminClinics = clinics.filter(({ role }) => role === "clinic_admin");
 
   return (
@@ -22,21 +25,22 @@ export default function AdminLayout() {
       />
 
       <main className="sidebar-content">
-        {adminClinics.length > 1 && (
+        {(adminClinics.length > 1 || (!activeClinic && adminClinics.length > 0)) && (
           <label className="panel-context-picker">
             Clínica activa
-            <select value={activeClinic?.id} onChange={(event) => setActiveClinic(Number(event.target.value))}>
+            <select value={activeClinic?.id ?? ""} onChange={(event) => setActiveClinic(Number(event.target.value))}>
+              {!activeClinic && <option value="" disabled>Selecciona una clínica</option>}
               {adminClinics.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>
         )}
-        <PanelSubscriptionContent>
-          <PaymentUpdatesProvider key={activeClinic?.id} clinicId={activeClinic?.id ?? null}>
-            <AppointmentUpdatesProvider clinicId={activeClinic?.id ?? null}>
+        <AppointmentUpdatesProvider clinicId={appointmentClinicId}>
+          <PanelSubscriptionContent>
+            <PaymentUpdatesProvider key={activeClinic?.id} clinicId={activeClinic?.id ?? null}>
               <Outlet key={activeClinic?.id} />
-            </AppointmentUpdatesProvider>
-          </PaymentUpdatesProvider>
-        </PanelSubscriptionContent>
+            </PaymentUpdatesProvider>
+          </PanelSubscriptionContent>
+        </AppointmentUpdatesProvider>
       </main>
     </div>
   );

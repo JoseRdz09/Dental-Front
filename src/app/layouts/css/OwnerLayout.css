@@ -22,6 +22,8 @@
   .treatments-page,
   .inventory,
   .fin,
+  .cashier-page,
+  .support-page,
   .settings-page,
   .payroll-coming-soon,
   .billing-coming-soon
@@ -32,6 +34,13 @@
 .sidebar-layout--owner .sidebar {
   background: var(--owner-primary);
   color: var(--owner-menu-logout);
+}
+
+.sidebar-layout--owner .sidebar-nav {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--owner-selection) transparent;
 }
 
 .sidebar-layout--owner .sidebar-logo {
@@ -95,6 +104,17 @@
   outline: 2px solid var(--owner-selection);
   outline-offset: 2px;
 }
+
+.sidebar-layout--owner .sidebar-bottom a { position: relative; }
+.owner-support-count {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: #ffdf88;
+  color: #18382d;
+  font-size: 12px;
+}
+.collapsed .owner-support-count { position: absolute; top: 0; right: 0; font-size: 10px; }
 
 .sidebar-layout--owner .sidebar-bottom {
   border-top-color: color-mix(in srgb, var(--owner-menu-secondary) 24%, transparent);

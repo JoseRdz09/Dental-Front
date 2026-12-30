@@ -1,6 +1,7 @@
 import type {
   AppointmentDetail,
   AppointmentPayload,
+  CalendarAppointment,
 } from "../services/appointmentService";
 
 export function required<T>(value: T | null | undefined, message: string): T {
@@ -12,7 +13,7 @@ export function required<T>(value: T | null | undefined, message: string): T {
 
 export const toTime = (value: string): number => new Date(value).getTime();
 
-export const sortByStart = (list: AppointmentDetail[]): AppointmentDetail[] =>
+export const sortByStart = (list: CalendarAppointment[]): CalendarAppointment[] =>
   [...list].sort((a, b) => toTime(a.start) - toTime(b.start));
 
 export const hasId = (item: { id?: number | string | null }): boolean =>

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getReverb } from "../../../../lib/realtime/reverb";
 import { PRIVATE_SUBSCRIPTION_TIMEOUT_MS, subscribePrivateChannel } from "../../../../lib/realtime/privateChannels";
+import { createRealtimeReadGate } from "../../../../lib/realtime/queryRecovery";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { PlanAccessContext } from "../context/PlanAccessContext";
 import { getPlanAccess, planAccessKey } from "../queries/planAccessQuery";
@@ -10,9 +11,8 @@ const offlineRefreshAge = 60_000;
 const maxTimerDelay = 2_147_483_647;
 
 export function PlanAccessProvider({ children }: { children: ReactNode }) {
-  const { role, activeOrganization, activeClinic, user } = useAuth();
+  const { role, planOrganizationId: organizationId, setClinicPlanAccess, user } = useAuth();
   const userId = user?.id;
-  const organizationId = role === "owner" ? activeOrganization?.id : activeClinic?.organization_id;
   const scope = userId && role && organizationId ? `${userId}:${role}:${organizationId}` : null;
   const queryClient = useQueryClient();
   const queryKey = useMemo(() => [...planAccessKey, userId, role, organizationId] as const, [userId, role, organizationId]);
@@ -30,62 +30,73 @@ export function PlanAccessProvider({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: (query) =>
       ready && !connected && Date.now() - query.state.dataUpdatedAt >= offlineRefreshAge ? "always" : false,
     refetchOnReconnect: false,
+    refetchInterval: ready && !connected ? offlineRefreshAge : false,
   });
+  const limitsByScope = useRef(new Map<string, string>());
+  const clinicIds = access.data?.clinic_ids;
+  const adminSuspendedIds = access.data?.admin_suspended_clinic_ids;
+  useEffect(() => {
+    if (scope === null || organizationId === undefined || clinicIds === undefined) return;
+    setClinicPlanAccess(organizationId, clinicIds, adminSuspendedIds ?? []);
+    const current = JSON.stringify([clinicIds, adminSuspendedIds ?? []]);
+    const previous = limitsByScope.current.get(scope);
+    limitsByScope.current.set(scope, current);
+    if (previous === undefined || previous === current) return;
+
+    void queryClient.invalidateQueries({
+      predicate: ({ queryKey: [name] }) =>
+        typeof name === "string" && ["my-clinics", "clinic-team", "dashboard-owner"].includes(name),
+    });
+  }, [adminSuspendedIds, clinicIds, organizationId, queryClient, scope, setClinicPlanAccess]);
 
   useEffect(() => {
+    setStream(null);
     if (scope === null || organizationId === undefined) return;
 
-    const channelScope = scope;
     const channelName = `organizations.${organizationId}.plan-access`;
-    let disposed = false;
-    let available = false;
+    const controller = new AbortController();
+    const prepareRead = createRealtimeReadGate(queryClient, [queryKey], controller.signal);
     let leave: (() => void) | undefined;
 
     async function refresh() {
       await queryClient.cancelQueries({ queryKey, exact: true });
-      if (!disposed) void queryClient.invalidateQueries({ queryKey, exact: true });
+      if (!controller.signal.aborted) void queryClient.invalidateQueries({ queryKey, exact: true });
     }
 
-    function readyToRead(isConnected: boolean) {
-      if (disposed) return;
-      if (!available) {
-        available = true;
-        // A cached organization may have changed while its channel was not being watched.
-        void queryClient.invalidateQueries({ queryKey, exact: true });
-      } else if (isConnected) {
-        void refresh();
-      }
-      setStream({ scope: channelScope, connected: isConnected });
-    }
+    const setConnected = (connected: boolean) => {
+      if (controller.signal.aborted) return;
+      void prepareRead(connected);
+      setStream({ scope, connected });
+    };
 
     const pending = getReverb();
     if (!pending) {
-      readyToRead(false);
+      setConnected(false);
       return;
     }
 
-    const timeout = setTimeout(() => readyToRead(false), PRIVATE_SUBSCRIPTION_TIMEOUT_MS);
+    const timeout = setTimeout(() => setConnected(false), PRIVATE_SUBSCRIPTION_TIMEOUT_MS);
     void pending.then((echo) => {
-      if (disposed) return;
+      if (controller.signal.aborted) return;
       leave = subscribePrivateChannel(echo, channelName, {
         event: ".plan-access.changed",
         onEvent: refresh,
         onSubscribed: () => {
           clearTimeout(timeout);
-          readyToRead(true);
+          setConnected(true);
         },
         onUnavailable: () => {
           clearTimeout(timeout);
-          readyToRead(false);
+          setConnected(false);
         },
       });
     }).catch(() => {
       clearTimeout(timeout);
-      readyToRead(false);
+      setConnected(false);
     });
 
     return () => {
-      disposed = true;
+      controller.abort();
       clearTimeout(timeout);
       leave?.();
     };

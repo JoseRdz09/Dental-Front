@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { ComponentProps } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 
 import type {
   Batch,
@@ -103,6 +104,7 @@ export function Purchases() {
 
   const save = async (values: Values) => {
     await purchaseMutation.mutateAsync(values);
+    toast.success("Compra registrada.");
     setModalOpen(false);
   };
 
@@ -290,8 +292,10 @@ export function Movements() {
       });
 
       if (path === "output") {
+        toast.success("Salida de inventario registrada.");
         setOutputModalOpen(false);
       } else {
+        toast.success("Ajuste de inventario aplicado.");
         setAdjustModalOpen(false);
       }
     };
@@ -502,6 +506,7 @@ export function Consumption() {
 
   const save = async (values: Values) => {
     await consumptionMutation.mutateAsync(values);
+    toast.success("Consumo registrado.");
     setModalOpen(false);
   };
 

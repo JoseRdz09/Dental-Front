@@ -6,8 +6,10 @@ import {
   Activity,
   LayoutGrid,
   CalendarDays,
+  RotateCcwClock,
   Users,
   Pill,
+  Headset,
   Settings,
   PackagePlus,
   UserRoundSearch,
@@ -24,13 +26,14 @@ import {
   NotepadText,
 } from "lucide-react";
 
+import { SupportAlerts } from "../app/features/owner/support/components/SupportAlerts";
 import FinanceUpgradeDialog from "../app/features/alertplans/components/FinanceUpgradeDialog";
 import InventoryUpgradeDialog from "../app/features/alertplans/components/InventoryUpgradeDialog";
 import PlanUpgradeDialog from "../app/features/alertplans/components/PlanUpgradeDialog";
 import { useAuth } from "../app/features/auth/hooks/useAuth";
 import { usePlanAccess } from "../app/features/plan-access/hooks/usePlanAccess";
 import type { PlanModule, PlanUpgrade } from "../app/features/plan-access/types/planAccess";
-import { doctorChartPath, doctorPatientsPath, ownerSettingsPath, ownerSubscriptionPath } from "../app/features/auth/panelAccess";
+import { doctorChartPath, doctorPatientsPath, doctorTreatmentFollowupPath, ownerSettingsPath, ownerSupportPath, ownerSubscriptionPath } from "../app/features/auth/panelAccess";
 import type { PanelRole } from "../types/auth";
 
 interface SidebarProps {
@@ -71,6 +74,7 @@ const ownerMenuGroups: MenuGroup[] = [
     title: "FINANZAS",
     items: [
       { label: "Gastos y finanzas", path: "/finances", icon: HandCoins, module: "finance" },
+      { label: "Corte de caja", path: "/owner-cashier", icon: Banknote },
       { label: "Facturación", path: "/billing", icon: CreditCard },
     ],
   },
@@ -105,6 +109,7 @@ const adminMenuGroups: MenuGroup[] = [
     title: "ADMINISTRACIÓN",
     items: [
       { label: "Cobros y adeudos", path: "/payments", icon: Banknote },
+      { label: "Corte de caja", path: "/cashier", icon: Banknote },
     ],
   },
   {
@@ -136,6 +141,7 @@ const menuByRole = {
       items: [
         { label: "Mis citas", path: "/doctor/appointments", icon: CalendarDays },
         { label: "Pacientes", path: doctorPatientsPath, icon: Users },
+        { label: "Seguimiento", path: doctorTreatmentFollowupPath, icon: RotateCcwClock },
         { label: "Odontograma", path: doctorChartPath, icon: Users, module: "odontogram" },
         { label: "Recetas", path: "/prescription", icon: NotepadText, module: "prescriptions" },
       ],
@@ -195,7 +201,7 @@ export default function Sidebar({
   }, []);
 
   const isOwner = role === "owner";
-  const suspended = data?.subscription_active === false;
+  const suspended = data !== undefined && (!data.subscription_active || !data.plan);
 
   const menuGroups: MenuGroup[] = menuByRole[role];
   const visibleGroups = menuGroups.map(({ title, items }) => ({
@@ -271,7 +277,7 @@ export default function Sidebar({
             </p>
 
             {group.items.map(({ label, path, icon: Icon, module }) => {
-              if (suspended && !(isOwner && path === ownerSettingsPath)) {
+              if (suspended && !(isOwner && (path === ownerSettingsPath || path === ownerSupportPath))) {
                 return (
                   <button key={path} type="button" disabled className="sidebar-link sidebar-link--locked" title="Suscripción sin vigencia">
                     <Icon size={20} aria-hidden="true" />
@@ -325,8 +331,19 @@ export default function Sidebar({
         ))}
       </nav>
 
-      {/* Cerrar sesión */}
       <div className="sidebar-bottom">
+        {isOwner && (
+          <NavLink
+            to={ownerSupportPath}
+            aria-label="Soporte"
+            title={collapsed ? "Soporte" : undefined}
+            className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}
+          >
+            <Headset size={20} aria-hidden="true" />
+            <span>Soporte</span>
+            <SupportAlerts />
+          </NavLink>
+        )}
         <button
           type="button"
           className="sidebar-link logout-button"

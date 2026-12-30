@@ -8,10 +8,12 @@ import "./css/LoadingScreenMin.css";
 
 interface Props {
   variant?: "screen" | "section";
+  label?: string;
 }
 
 export default function LoadingScreenMin({
   variant = "screen",
+  label = "Cargando...",
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -44,7 +46,7 @@ export default function LoadingScreenMin({
       />
 
       <p className="loading-screen-min__text" role="status">
-        Cargando...
+        {label}
       </p>
     </div>
   );

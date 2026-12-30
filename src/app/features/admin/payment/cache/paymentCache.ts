@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { AppointmentDetail } from "../../appointments/services/appointmentService";
+import type { AppointmentDetail, CalendarAppointment, PaymentSummary } from "../../appointments/services/appointmentService";
 import type { PatientAccount } from "../services/patientAccountService";
 import { appointmentKeys } from "../../appointments/queryKeys/appointmentKeys.ts";
 import { patientAccountKeys } from "../../patients/queryKeys/patientAccountKeys.ts";
@@ -16,7 +16,7 @@ export async function applyPatientAccount(queryClient: QueryClient, clinicId: nu
   ]);
   if (!canApply()) return;
 
-  function patch(appointment: AppointmentDetail): AppointmentDetail {
+  function patch<T extends CalendarAppointment>(appointment: T): T & Partial<PaymentSummary> {
     const balance = balances.get(appointment.id);
     if (!balance || appointment.patientId !== account.patientId) return appointment;
     return { ...appointment,
@@ -27,7 +27,7 @@ export async function applyPatientAccount(queryClient: QueryClient, clinicId: nu
 
   queryClient.setQueryData(patientAccountKeys.account(clinicId, account.patientId), account);
   if (balances.size === 0) return;
-  queryClient.setQueriesData<AppointmentDetail[]>({ queryKey: appointmentKeys.clinic(clinicId) },
+  queryClient.setQueriesData<CalendarAppointment[]>({ queryKey: appointmentKeys.clinic(clinicId) },
     (list) => list?.map(patch));
   for (const id of balances.keys()) {
     queryClient.setQueryData<AppointmentDetail>(appointmentKeys.detail(clinicId, id),

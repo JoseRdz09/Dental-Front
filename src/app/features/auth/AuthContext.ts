@@ -21,6 +21,7 @@ export interface AuthContextType {
   // Contexto seleccionado
   activeOrganization: Organization | null;
   activeClinic: Clinic | null;
+  planOrganizationId: number | undefined;
 
   // Rol y pertenencia
   role: PanelRole | null;
@@ -31,7 +32,9 @@ export interface AuthContextType {
 
   // Selectores
   setActiveOrganization: (id: number) => void;
+  updateOrganizationName: (id: number, name: string) => void;
   setActiveClinic: (id: number) => void;
+  setClinicPlanAccess: (organizationId: number, allowedClinicIds: number[] | null, adminSuspendedIds: number[]) => void;
 
   // Autenticación
   signIn: (credentials: LoginCredentials) => Promise<LoginResponse>;

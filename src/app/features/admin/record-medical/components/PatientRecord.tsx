@@ -1,16 +1,19 @@
 
 import { createPortal } from "react-dom";
+import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 import usePatientRecord from "../hooks/usePatientRecord.ts";
 import PatientRecordSheet from "../components/PatientRecordSheet.tsx";
 
 interface PatientRecordProps {
   patientId: number;
   onClose: () => void;
+  closeLabel?: string;
 }
 
 export default function PatientRecord({
   patientId,
   onClose,
+  closeLabel = "Cerrar",
 }: PatientRecordProps) {
   const { data, error, print } = usePatientRecord(patientId);
 
@@ -23,7 +26,7 @@ export default function PatientRecord({
     >
       <div className="exp-toolbar">
         <button type="button" onClick={onClose}>
-          Cerrar
+          {closeLabel}
         </button>
 
         <button
@@ -43,7 +46,7 @@ export default function PatientRecord({
       )}
 
       {!data && !error && (
-        <p className="exp-message">Cargando expediente…</p>
+        <LoadingScreen variant="section" label="Cargando historial clínico…" />
       )}
 
       {data && <PatientRecordSheet {...data} />}

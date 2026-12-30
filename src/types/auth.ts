@@ -23,6 +23,8 @@ export interface Clinic {
   name: string;
   logo: string | null;
   role: ClinicRole | null;
+  plan_suspended?: boolean;
+  admin_suspended?: boolean;
 }
 export interface User {
   id: number;

@@ -1,0 +1,267 @@
+.subscription-card__change-status {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--settings-border, #dbe3ef);
+  border-radius: 12px;
+  background: var(--settings-surface, #fff);
+}
+
+.subscription-card__change-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.subscription-card__change-actions p {
+  flex-basis: 100%;
+}
+
+.stripe-plan-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(700px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--settings-border, #dbe3ef);
+  border-radius: 20px;
+  background: var(--settings-surface, #fff);
+  color: var(--settings-text, #172554);
+  box-shadow: 0 20px 65px #0f172a33;
+}
+
+.stripe-plan-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.stripe-plan-dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.stripe-plan-dialog__header,
+.stripe-plan-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 19px 24px;
+}
+
+.stripe-plan-dialog__header {
+  border-bottom: 1px solid var(--settings-border, #dbe3ef);
+}
+
+.stripe-plan-dialog__header h2 {
+  margin: 0 0 4px;
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  line-height: 1.2;
+}
+
+.stripe-plan-dialog p,
+.stripe-plan-dialog small {
+  margin: 0;
+  color: var(--settings-muted, #526273);
+  line-height: 1.5;
+}
+
+.stripe-plan-dialog__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border: 1px solid var(--settings-border, #dbe3ef);
+  border-radius: 10px;
+  background: var(--settings-surface, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.stripe-plan-dialog__close:disabled { opacity: .5; cursor: not-allowed; }
+
+.stripe-plan-dialog__body {
+  display: grid;
+  gap: 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px;
+}
+
+.stripe-plan-dialog__plans {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stripe-plan-dialog__plans legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 650;
+}
+
+.stripe-plan-dialog__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stripe-plan-option {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.stripe-plan-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.stripe-plan-option__body {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-height: 112px;
+  padding: 14px 36px 14px 14px;
+  border: 1px solid var(--settings-border, #dbe3ef);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  background: var(--settings-surface, #fff);
+}
+
+.stripe-plan-option:hover .stripe-plan-option__body,
+.stripe-plan-option input:checked + .stripe-plan-option__body {
+  border-color: var(--settings-button-hover, #2563eb);
+}
+
+.stripe-plan-option input:checked + .stripe-plan-option__body {
+  background: color-mix(in srgb, var(--settings-button-hover, #2563eb) 7%, var(--settings-surface, #fff));
+  box-shadow: inset 0 0 0 1px var(--settings-button-hover, #2563eb);
+}
+
+.stripe-plan-option input:focus-visible + .stripe-plan-option__body {
+  outline: 2px solid var(--settings-button-hover, #2563eb);
+  outline-offset: 2px;
+}
+
+.stripe-plan-dialog__plans:disabled .stripe-plan-option { cursor: default; }
+
+.stripe-plan-option__direction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  color: var(--settings-muted, #526273);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.stripe-plan-option__direction svg { width: 14px; height: 14px; }
+.stripe-plan-option__price { font-size: 1.08rem; font-weight: 700; }
+.stripe-plan-option__description { color: var(--settings-muted, #526273); font-size: 13px; line-height: 1.45; }
+
+.stripe-plan-option__limits,
+.stripe-plan-option__modules {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 9px;
+  border-top: 1px solid var(--settings-border, #dbe3ef);
+  font-size: 12px;
+}
+
+.stripe-plan-option__limit {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.stripe-plan-option__limit > span { color: var(--settings-muted, #526273); }
+.stripe-plan-option__limit > strong { white-space: nowrap; }
+
+.stripe-plan-option__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.stripe-plan-option__tags > span {
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--settings-text, #172554) 7%, var(--settings-surface, #fff));
+  color: inherit;
+  line-height: 1.35;
+}
+
+.stripe-plan-option__check {
+  position: absolute;
+  top: 15px;
+  right: 13px;
+  color: var(--settings-button-hover, #2563eb);
+}
+
+.stripe-plan-dialog__summary,
+.stripe-plan-dialog__message {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--settings-text, #172554) 5%, var(--settings-surface, #fff));
+}
+
+.stripe-plan-dialog .stripe-plan-dialog__error { color: var(--settings-danger, #b91c1c); }
+
+.stripe-plan-dialog__totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 4px;
+}
+
+.stripe-plan-dialog__totals > div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--settings-surface, #fff);
+}
+
+.stripe-plan-dialog__totals dt {
+  color: var(--settings-muted, #526273);
+  font-size: 12px;
+}
+
+.stripe-plan-dialog__totals dd {
+  margin: 5px 0 0;
+  font-size: clamp(.9rem, 2.5vw, 1.16rem);
+  font-weight: 700;
+}
+
+.stripe-plan-dialog__footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--settings-border, #dbe3ef);
+}
+
+.stripe-plan-dialog__footer .subscription-card__pay { width: auto; min-width: 146px; }
+
+@media (max-width: 520px) {
+  .stripe-plan-dialog__grid { grid-template-columns: 1fr; }
+  .stripe-plan-option__body { min-height: 0; }
+  .stripe-plan-dialog__header,
+  .stripe-plan-dialog__footer,
+  .stripe-plan-dialog__body { padding: 16px; }
+}
+
+@media (max-width: 365px) {
+  .stripe-plan-dialog__totals { grid-template-columns: 1fr; gap: 6px; }
+  .stripe-plan-dialog__footer { gap: 8px; }
+  .stripe-plan-dialog__footer :is(.subscription-card__pay, .subscription-card__retry) { min-width: 0; padding-inline: 10px; }
+}

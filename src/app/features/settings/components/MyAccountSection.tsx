@@ -27,14 +27,14 @@ function getErrorMessage(error: unknown): string {
   return "No fue posible completar la operación.";
 }
 
-export default function MyAccountSection() {
+export default function MyAccountSection({ isVisible = true }: { isVisible?: boolean }) {
   const {
     user,
     loading,
     error,
     updatePassword,
     updatingPassword,
-  } = useSettings();
+  } = useSettings(isVisible);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -51,6 +51,7 @@ export default function MyAccountSection() {
     event: FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
+    if (updatingPassword) return;
 
     if (newPassword !== confirmPassword) {
       toast.error("La confirmación de la contraseña no coincide.");
@@ -70,16 +71,17 @@ export default function MyAccountSection() {
       new_password_confirmation: confirmPassword,
     };
 
+    const toastId = toast.loading("Actualizando contraseña…");
     try {
       const response = await updatePassword(payload);
 
-      toast.success(response.message);
+      toast.success(response.message, { id: toastId });
 
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error));
+      toast.error(getErrorMessage(error), { id: toastId });
     }
   }
 

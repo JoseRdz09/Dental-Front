@@ -1,5 +1,5 @@
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import LoadingScreenMin from "../../../../../assets/shared/components/LoadingScreenMin";
 
@@ -24,7 +24,7 @@ export function Table<T extends { id?: number }>({
   const [s, setS] = useState("");
   const [page, setPage] = useState(1);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState({ compact: false, pageSize: 1, cardHeight: 180 });
+  const [layout, setLayout] = useState({ compact: false, pageSize: 1 });
   const hasRows = rows != null;
 
   useEffect(() => {
@@ -33,20 +33,17 @@ export function Table<T extends { id?: number }>({
 
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      const compact = width < 700;
+      const compact = width < Math.max(680, cols.length * 135);
       const styles = getComputedStyle(content);
       const size = (property: string, fallback: number) => Number.parseFloat(styles.getPropertyValue(property)) || fallback;
-      const gap = size("--inventory-table-gap", 6);
-      const rowHeight = size("--inventory-row-height", 48);
-      const headerHeight = size("--inventory-table-header-height", 34);
-      const cardHeight = size("--inventory-card-base-height", 48)
-        + Math.ceil((cols.length - 1) / 2) * size("--inventory-card-field-height", 50);
+      const rowHeight = size("--inventory-row-height", 54);
+      const headerHeight = size("--inventory-table-header-height", 42);
       const pageSize = compact
-        ? Math.max(1, Math.floor((height + gap) / (cardHeight + gap)))
+        ? 5
         : Math.max(1, Math.floor((height - headerHeight - 2) / rowHeight));
-      setLayout((previous) => previous.compact === compact && previous.pageSize === pageSize && previous.cardHeight === cardHeight
+      setLayout((previous) => previous.compact === compact && previous.pageSize === pageSize
         ? previous
-        : { compact, pageSize, cardHeight });
+        : { compact, pageSize });
     });
 
     observer.observe(content);
@@ -67,8 +64,18 @@ export function Table<T extends { id?: number }>({
   const start = (currentPage - 1) * layout.pageSize;
   const visibleRows = shown.slice(start, start + layout.pageSize);
 
+  function changePage(nextPage: number) {
+    setPage(nextPage);
+    const content = contentRef.current;
+    if (!content) return;
+    content.scrollTop = 0;
+    if (content.getBoundingClientRect().top < 0) {
+      content.scrollIntoView({ block: "start" });
+    }
+  }
+
   return (
-    <div className="catalog-table" data-compact={layout.compact} style={{ "--catalog-card-height": `${layout.cardHeight}px` } as CSSProperties}>
+    <div className="catalog-table" data-compact={layout.compact}>
 
       {/* Buscador y contador */}
       <div className="catalog-table__toolbar">
@@ -180,9 +187,9 @@ export function Table<T extends { id?: number }>({
         <nav className="catalog-table__pagination" aria-label="Páginas del listado">
           <span aria-live="polite">{start + 1}–{Math.min(start + layout.pageSize, shown.length)} de {shown.length}</span>
           <div>
-            <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Anterior</button>
+            <button type="button" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>Anterior</button>
             <span aria-live="polite">{currentPage} / {pageCount}</span>
-            <button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Siguiente</button>
+            <button type="button" disabled={currentPage === pageCount} onClick={() => changePage(currentPage + 1)}>Siguiente</button>
           </div>
         </nav>
       )}

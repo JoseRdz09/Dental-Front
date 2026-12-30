@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import AppToaster from "../../../../../assets/shared/components/AppToaster";
 import type { ExpenseItem } from "../types/financeTypes";
-import { money } from "../utils/financeUtils";
+import { errorMessage, money } from "../utils/financeUtils";
 import "../css/ConfirmDeleteModal.css";
 
 type Props = {
@@ -11,23 +13,27 @@ type Props = {
 
 export default function ConfirmDeleteModal({ expense, onCancel, onConfirm }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const toasterId = useId();
   const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState("");
 
   // showModal() bloquea el fondo y mantiene el foco dentro del modal
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    return () => dialog?.close();
-  }, []);
+    return () => {
+      dialog?.close();
+      toast.removeAll(toasterId);
+    };
+  }, [toasterId]);
 
   const handleConfirm = async () => {
+    if (deleting) return;
     setDeleting(true);
-    setError("");
     try {
       await onConfirm();
-    } catch {
-      setError("No se pudo eliminar el gasto. Inténtalo de nuevo.");
+      toast.success("Gasto eliminado.");
+    } catch (error) {
+      toast.error(errorMessage(error, "No se pudo eliminar el gasto. Inténtalo de nuevo."), { toasterId });
       setDeleting(false);
     }
   };
@@ -61,8 +67,6 @@ export default function ConfirmDeleteModal({ expense, onCancel, onConfirm }: Pro
           <strong>{money(expense.amount)}</strong>
         </div>
 
-        {error && <p className="fin-modal__error" role="alert">{error}</p>}
-
         <div className="fin-modal__actions">
           <button type="button" className="fin-modal__btn" onClick={onCancel} disabled={deleting} autoFocus>
             Cancelar
@@ -72,6 +76,7 @@ export default function ConfirmDeleteModal({ expense, onCancel, onConfirm }: Pro
           </button>
         </div>
       </div>
+      <AppToaster toasterId={toasterId} />
     </dialog>
   );
 }

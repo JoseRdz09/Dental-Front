@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getReverb } from "../../../../../lib/realtime/reverb";
 import { PRIVATE_SUBSCRIPTION_TIMEOUT_MS, subscribePrivateChannel } from "../../../../../lib/realtime/privateChannels";
-import { prepareRealtimeQueries, recoverRealtimeQueries } from "../../../../../lib/realtime/queryRecovery";
+import { createRealtimeReadGate } from "../../../../../lib/realtime/queryRecovery";
 import { appointmentKeys } from "../queryKeys/appointmentKeys";
 import { getAppointmentSnapshot } from "../services/appointmentService";
 import { createAppointmentRealtimeSync } from "../cache/appointmentRealtime";
@@ -26,10 +26,9 @@ export function useAppointmentUpdates(clinicId: number | null): LiveStatus {
       appointmentKeys.clinic(clinicId),
       [...appointmentKeys.detailAll, clinicId],
       appointmentKeys.stats(clinicId),
-      appointmentKeys.sync(clinicId),
     ];
+    const prepareRead = createRealtimeReadGate(queryClient, keys, controller.signal);
     let unsubscribe: (() => void) | undefined;
-    let readsEnabled = false;
     const setStatus = (status: LiveStatus) => setStream({ clinicId, status });
     const sync = createAppointmentRealtimeSync(queryClient, clinicId,
       (id, signal) => getAppointmentSnapshot(id, { signal }));
@@ -58,15 +57,8 @@ export function useAppointmentUpdates(clinicId: number | null): LiveStatus {
 
     function markUnavailable() {
       if (controller.signal.aborted) return;
-      enableReads();
+      void prepareRead(false);
       setStatus("unavailable");
-    }
-
-    function enableReads() {
-      if (readsEnabled) return;
-      // Queries are disabled until subscription or timeout; invalidate without fetching.
-      void prepareRealtimeQueries(queryClient, keys);
-      readsEnabled = true;
     }
 
     setStatus("connecting");
@@ -81,10 +73,8 @@ export function useAppointmentUpdates(clinicId: number | null): LiveStatus {
         onSubscribed: () => {
           if (controller.signal.aborted) return;
           clearTimeout(initialTimeout);
-          const recovering = readsEnabled;
-          enableReads();
+          void prepareRead(true);
           setStatus("connected");
-          if (recovering) void recoverRealtimeQueries(queryClient, keys, controller.signal);
         },
         onUnavailable: () => {
           clearTimeout(initialTimeout);

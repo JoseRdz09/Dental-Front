@@ -89,6 +89,11 @@ export type ApiAppointmentStats = {
   pending: number;
   upcoming: number;
   cancelled: number;
+  next_refresh_in_ms?: number;
+  cashier_shift_active?: boolean;
+  cashier_shift_overdue?: boolean;
+  cashier_can_open?: boolean;
+  cashier_daily_limit_reached?: boolean;
 };
 
 type ApiEnvelope<T> = { message?: string; data: T };
@@ -279,25 +284,21 @@ function mapAppointmentDetail(appointment: ApiAppointment): AppointmentDetail {
    APPOINTMENTS
 ========================================== */
 
-/**
- * El listado incluye conceptos y resumen de pagos. Al abrir un detalle se
- * consulta su versión actual: el canal de pagos se activa bajo demanda.
- */
-export async function getAppointments(
+export async function getCalendarAppointments(
   clinicId: number,
   start: string,
   end: string,
   { signal }: RequestOptions = {},
-): Promise<AppointmentDetail[]> {
+): Promise<CalendarAppointment[]> {
   const response = await api.get<ApiEnvelope<ApiAppointment[]>>(
     "/api/appointments",
     {
-      params: { clinic_id: clinicId, start, end },
+      params: { clinic_id: clinicId, start, end, view: "calendar" },
       signal,
     },
   );
 
-  return response.data.data.map(mapAppointmentDetail);
+  return response.data.data.map(mapAppointment);
 }
 
 export async function getDoctorAppointments(
@@ -333,7 +334,7 @@ export async function getAppointmentSnapshot(
 ): Promise<{ appointment: AppointmentDetail; stats: ApiAppointmentStats }> {
   const { data } = await api.get<ApiEnvelope<ApiAppointment> & { stats: ApiAppointmentStats }>(
     `/api/appointments/${appointmentId}`,
-    { params: { include_stats: 1 }, signal },
+    { params: { include_stats: 1, include_cashier: 1 }, signal },
   );
   return { appointment: mapAppointmentDetail(data.data), stats: data.stats };
 }
@@ -438,7 +439,7 @@ export async function getAppointmentStats(
 ): Promise<ApiAppointmentStats> {
   const response = await api.get<ApiEnvelope<ApiAppointmentStats>>(
     "/api/appointments/stats",
-    { params: { clinic_id: clinicId }, signal },
+    { params: { clinic_id: clinicId, include_cashier: 1 }, signal },
   );
 
   return response.data.data;

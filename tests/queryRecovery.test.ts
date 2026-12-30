@@ -1,25 +1,39 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { prepareRealtimeQueries, recoverRealtimeQueries } from "../src/lib/realtime/queryRecovery.ts";
+import { createRealtimeReadGate, recoverRealtimeQueries } from "../src/lib/realtime/queryRecovery.ts";
 
-test("la primera suscripción prepara caché y habilita una sola consulta", async (t) => {
+test("la primera suscripción prepara el plan y la agenda sin iniciar lecturas duplicadas", async (t) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   t.after(() => client.clear());
-  const key = ["appointment-stats", 2];
-  client.setQueryData(key, "cached");
-  let requests = 0;
-  const options = {
-    queryKey: key, queryFn: async () => { requests++; return "fresh"; }, staleTime: Infinity,
-  };
-  const observer = new QueryObserver(client, { ...options, enabled: false });
-  t.after(observer.subscribe(() => {}));
-  await prepareRealtimeQueries(client, [key]);
-  assert.equal(requests, 0);
-  observer.setOptions({ ...options, enabled: true });
-  await observer.refetch({ cancelRefetch: false });
-  assert.equal(requests, 1);
-  assert.equal(client.getQueryData(key), "fresh");
+  const keys = [["plan-access", 1], ["appointments", 2, "week"], ["appointment-stats", 2]];
+  const requests: string[] = [];
+  const observers = keys.map((queryKey) => {
+    client.setQueryData(queryKey, "cached");
+    const options = {
+      queryKey,
+      staleTime: Infinity,
+      queryFn: async () => {
+        requests.push(String(queryKey[0]));
+        return "fresh";
+      },
+    };
+    const observer = new QueryObserver(client, { ...options, enabled: false });
+    t.after(observer.subscribe(() => {}));
+    return { observer, options };
+  });
+
+  const signal = new AbortController().signal;
+  const preparePlan = createRealtimeReadGate(client, [["plan-access", 1]], signal);
+  const prepareAgenda = createRealtimeReadGate(client, [["appointments", 2], ["appointment-stats", 2]], signal);
+  await Promise.all([preparePlan(true), prepareAgenda(true)]);
+  assert.deepEqual(requests, []);
+  await Promise.all(observers.map(({ observer, options }) => {
+    observer.setOptions({ ...options, enabled: true });
+    return observer.refetch({ cancelRefetch: false });
+  }));
+  assert.deepEqual(requests, ["plan-access", "appointments", "appointment-stats"]);
+  assert.deepEqual(keys.map((key) => client.getQueryData(key)), ["fresh", "fresh", "fresh"]);
 });
 
 test("al reconectar descarta peticiones previas y consulta datos posteriores a la conexión", async (t) => {
@@ -30,9 +44,9 @@ test("al reconectar descarta peticiones previas y consulta datos posteriores a l
   let aborted = false;
   let resolveOld!: (value: string) => void;
   const old = new Promise<string>((resolve) => { resolveOld = resolve; });
-  const observer = new QueryObserver(client, {
+  const options = {
     queryKey: key,
-    queryFn: ({ signal }) => {
+    queryFn: ({ signal }: { signal: AbortSignal }) => {
       requests++;
       if (requests === 1) {
         signal.addEventListener("abort", () => { aborted = true; });
@@ -40,9 +54,13 @@ test("al reconectar descarta peticiones previas y consulta datos posteriores a l
       }
       return Promise.resolve("recovered");
     },
-  });
+  };
+  const observer = new QueryObserver(client, { ...options, enabled: false });
   t.after(observer.subscribe(() => {}));
-  await recoverRealtimeQueries(client, [key], new AbortController().signal);
+  const prepareRead = createRealtimeReadGate(client, [key], new AbortController().signal);
+  await prepareRead(false);
+  observer.setOptions({ ...options, enabled: true });
+  await prepareRead(true);
   resolveOld("outdated");
   await Promise.resolve();
   assert.equal(aborted, true);

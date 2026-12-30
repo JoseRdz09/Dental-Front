@@ -13,9 +13,13 @@ export interface OrganizationResponse {
 
 export interface OrganizationSubscription {
   plan: { id: number; name: string } | null;
-  status: "scheduled" | "active" | "expired" | "cancelled";
+  status: "draft" | "scheduled" | "active" | "expired" | "cancelled";
   starts_on: string;
   ends_on: string;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  billing_provider?: "stripe" | "manual";
+  manual_kind?: "courtesy" | "external_payment" | null;
 }
 
 export interface UpdateOrganizationResponse {

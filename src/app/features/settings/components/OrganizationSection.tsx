@@ -1,10 +1,12 @@
-
-import { useEffect, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Building2, Check, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
 
+import { useAuth } from "../../auth/hooks/useAuth";
+import { subscriptionSettingsKeys } from "../queries/subscriptionSettingsQuery";
 import { updateOrganization } from "../services/organizationService";
 import SubscriptionSection from "./SubscriptionSection";
-
 import "../css/OrganizationSection.css";
 
 interface OrganizationSectionProps {
@@ -13,42 +15,37 @@ interface OrganizationSectionProps {
   isVisible: boolean;
 }
 
-export default function OrganizationSection({
-  organizationId,
-  organizationName,
-  isVisible,
-}: OrganizationSectionProps) {
-  const [name, setName] = useState(organizationName);
+export default function OrganizationSection({ organizationId, organizationName, isVisible }: OrganizationSectionProps) {
+  const queryClient = useQueryClient();
+  const { updateOrganizationName } = useAuth();
+  const editButton = useRef<HTMLButtonElement>(null);
+  const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const name = draft?.trim();
+  const changed = !!name && name !== organizationName;
 
-  useEffect(() => {
-    setName(organizationName);
-  }, [organizationName]);
+  function closeEditor() {
+    setDraft(null);
+    requestAnimationFrame(() => editButton.current?.focus());
+  }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving || !changed || !name) return;
 
-    if (!name.trim()) {
-      toast.error("El nombre de la organización es obligatorio.");
-      return;
-    }
-
+    setSaving(true);
+    const toastId = toast.loading("Guardando cambios…");
     try {
-      setSaving(true);
-
       const formData = new FormData();
-
       formData.append("_method", "PUT");
-      formData.append("name", name.trim());
-
+      formData.append("name", name);
       const response = await updateOrganization(organizationId, formData);
-
-      setName(response.organization.name);
-
-      toast.success(response.message);
-    } catch (error) {
-      console.error("Error al actualizar organización:", error);
-      toast.error("No fue posible actualizar la organización.");
+      updateOrganizationName(organizationId, response.organization.name);
+      void queryClient.invalidateQueries({ queryKey: subscriptionSettingsKeys.organization(organizationId), exact: true });
+      closeEditor();
+      toast.success(response.message, { id: toastId });
+    } catch {
+      toast.error("No fue posible actualizar la organización.", { id: toastId });
     } finally {
       setSaving(false);
     }
@@ -56,60 +53,37 @@ export default function OrganizationSection({
 
   return (
     <div className="organization-settings-grid">
-
-      {/* CARD: ORGANIZACIÓN */}
       <article className="settings-card organization-card">
-
-        <div className="settings-card__heading">
-          <div className="settings-card__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M3 21h18M5 21V7l7-4 7 4v14" />
-              <path d="M9 21v-6h6v6M9 9h.01M15 9h.01" />
-            </svg>
-          </div>
-
-          <div>
-            <h2>Datos de la organización</h2>
-          </div>
-        </div>
-
-        <form className="organization-form" onSubmit={handleSubmit}>
-
-          <div className="organization-form__field">
-            <label htmlFor="organization-name">
-              Nombre de la organización
-            </label>
-
-            <input
-              id="organization-name"
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Nombre de tu organización"
-              maxLength={150}
-              required
-              disabled={saving}
-            />
-
-            <small>
-              Este nombre identifica a tu organización dentro de la plataforma.
-            </small>
-          </div>
-
-          <div className="organization-form__footer">
-            <button
-              type="submit"
-              disabled={saving || !name.trim() || name.trim() === organizationName}
-            >
-              {saving ? "Guardando..." : "Guardar cambios"}
+        <span className="organization-card__icon" aria-hidden="true"><Building2 size={25} /></span>
+        {draft === null ? (
+          <>
+            <div className="organization-card__identity">
+              <span>Nombre de la organización</span>
+              <h2>{organizationName}</h2>
+            </div>
+            <button ref={editButton} type="button" className="organization-card__edit" onClick={() => setDraft(organizationName)}>
+              <Pencil size={15} aria-hidden="true" /> Editar nombre
             </button>
-          </div>
-
-        </form>
+          </>
+        ) : (
+          <form className="organization-form" onSubmit={handleSubmit}
+            onKeyDown={(event) => { if (event.key === "Escape" && !saving) closeEditor(); }}>
+            <label className="settings-field">
+              Nombre de la organización
+              <input autoFocus type="text" value={draft} onChange={(event) => setDraft(event.target.value)}
+                placeholder="Nombre de tu organización" maxLength={150} required disabled={saving} />
+            </label>
+            <div className="organization-form__buttons">
+              <button type="button" className="organization-card__edit" onClick={closeEditor} disabled={saving}>Cancelar</button>
+              <button className="settings-button" type="submit" disabled={saving || !changed}>
+                <Check size={16} aria-hidden="true" /> {saving ? "Guardando…" : "Guardar cambios"}
+              </button>
+            </div>
+          </form>
+        )}
       </article>
 
       <SubscriptionSection organizationId={organizationId} isVisible={isVisible} />
-
     </div>
   );
 }

@@ -1,0 +1,32 @@
+.cashier-receipt-dialog {
+  width: min(42rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+}
+.cashier-receipt-dialog > header { margin-block-end: 1rem; }
+.cashier-print-actions { margin-block-start: 1rem; }
+.cashier-receipt { color: #17212b; line-height: 1.45; font-size: .92rem; }
+.cashier-receipt h1 { margin: .18em 0; font-size: 1.5em; }
+.cashier-receipt h2 { margin: 0 0 .4em; font-size: 1.1em; }
+.cashier-receipt p { margin: .2em 0; }
+.cashier-receipt__heading { padding-block-end: .7em; border-bottom: 2px solid currentColor; }
+.cashier-receipt section { margin-block-start: .75em; }
+.cashier-receipt section > :not(h2) { font-size: .85em; line-height: 1.25; }
+.cashier-receipt__note, .cashier-receipt small { display: block; font-size: .88em; color: #3f4c57; }
+.cashier-receipt section small { font-size: inherit; }
+.cashier-receipt table { border-collapse: collapse; width: 100%; margin-top: .4em; }
+.cashier-receipt :is(td, th) { text-align: start; padding: .35em .2em; border-bottom: 1px solid #d6dce1; }
+.cashier-receipt :is(td, th):last-child { text-align: end; }
+.cashier-receipt__concepts table { margin-top: .2em; }
+.cashier-receipt__concepts :is(td, th) { padding-block: .16em; vertical-align: top; }
+.cashier-receipt .cashier-receipt__concept-type { display: inline; }
+.cashier-receipt dl { margin: 0; padding: .1em 0 .3em; border: none; font-size: inherit; }
+.cashier-receipt :is(dl > div, .cashier-receipt__amount) { display: flex; justify-content: space-between; gap: .6em; }
+.cashier-receipt dd { margin: 0; text-align: end; }
+.cashier-receipt :is(dd, .cashier-receipt__amount > :last-child) { font-variant-numeric: tabular-nums; }
+.cashier-receipt .cashier-receipt__total { font-weight: 700; border-block-start: 1px solid #d6dce1; margin-top: .25em; padding-top: .35em; }
+.cashier-receipt__payments, .cashier-receipt__applications { list-style: none; margin: 0; padding: 0; }
+.cashier-receipt__payments > li { border-block-start: 1px solid #d6dce1; padding-block: .2em; }
+.cashier-receipt__applications > li { padding-inline-start: .6em; margin-block: .12em; }
+.cashier-receipt__amount > :last-child { flex-shrink: 0; white-space: nowrap; }
+.cashier-receipt :is(td, th, dd, dt, li, .cashier-receipt__heading) { overflow-wrap: anywhere; }

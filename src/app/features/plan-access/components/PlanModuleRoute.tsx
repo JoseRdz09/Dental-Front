@@ -6,14 +6,12 @@ import { usePlanAccess } from "../hooks/usePlanAccess";
 import type { PlanModule } from "../types/planAccess";
 
 export default function PlanModuleRoute({ module, children }: { module: PlanModule; children: ReactNode }) {
-  const { role, activeOrganization, activeClinic } = useAuth();
+  const { role, planOrganizationId: organizationId } = useAuth();
   const access = usePlanAccess();
 
   if (!role) return null;
 
   const home = panelHome[role];
-  const organizationId = role === "owner" ? activeOrganization?.id : activeClinic?.organization_id;
-
   if (!organizationId) return <Navigate to={home} replace />;
 
   if (access.isError || access.isPending) {

@@ -16,6 +16,12 @@
   z-index: 100;
 }
 
+.loading-screen--overlay {
+  inset: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
 /* Loading dentro de una sección */
 .loading-screen--section {
   position: relative;

@@ -9,6 +9,7 @@ import {
 } from "../hooks/usePatientAccount";
 import { toCents } from "./AppointmentPaymentFields";
 import { usePaymentLiveStatus } from "../hooks/PaymentUpdatesProvider";
+import { isCashierShiftError } from "../../cashier/services/cashierApi";
 import "../css/PaymentModal.css";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
   patientId: number;
   patientName?: string;
   onClose: () => void;
+  onCashierUnavailable: () => Promise<unknown>;
 }
 
 const METHODS: { value: PaymentMethod; label: string }[] = [
@@ -68,6 +70,7 @@ export default function PatientPaymentModal({
   patientId,
   patientName,
   onClose,
+  onCashierUnavailable,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -134,6 +137,7 @@ export default function PatientPaymentModal({
     } catch (err) {
       console.error("Error al registrar el pago:", err);
       setError(getErrorMessage(err));
+      if (isCashierShiftError(err)) void onCashierUnavailable();
     } finally {
       submitting.current = false;
     }

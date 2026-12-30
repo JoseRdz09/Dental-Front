@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Power, PowerOff } from "lucide-react";
+import toast from "react-hot-toast";
 import { useFinanceCategoryMutations } from "../hooks/useFinanceMutations";
 import { useFinanceCategories } from "../hooks/useFinanceQueries";
 import type { Category } from "../types/financeTypes";
@@ -14,25 +15,26 @@ export default function CategoryManagerModal({ onClose }: { onClose: () => void 
   const [name, setName] = useState("");
   const [type, setType] = useState<"fixed" | "variable">("variable");
   const [color, setColor] = useState("#0d9488");
-  const [error, setError] = useState<string | null>(null);
 
   const add = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
+    if (createCategory.isPending) return;
     try {
       await createCategory.mutateAsync({ name, type, color });
       setName("");
+      toast.success("Categoría creada.");
     } catch (err: unknown) {
-      setError(errorMessage(err, "No se pudo crear la categoría."));
+      toast.error(errorMessage(err, "No se pudo crear la categoría."));
     }
   };
 
   const toggle = async (c: Category) => {
-    setError(null);
+    if (toggleCategory.isPending) return;
     try {
       await toggleCategory.mutateAsync(c);
+      toast.success(c.is_active ? "Categoría desactivada." : "Categoría activada.");
     } catch (err: unknown) {
-      setError(errorMessage(err, "No se pudo actualizar la categoría."));
+      toast.error(errorMessage(err, "No se pudo actualizar la categoría."));
     }
   };
 
@@ -107,8 +109,6 @@ export default function CategoryManagerModal({ onClose }: { onClose: () => void 
           {createCategory.isPending ? "Agregando…" : "Agregar"}
         </button>
       </form>
-
-      {error && <p className="fin-alert" role="alert">{error}</p>}
 
       <div className="fin-modal__footer">
         <button type="button" className="fin-btn fin-btn--ghost" onClick={onClose}>Cerrar</button>

@@ -1,0 +1,314 @@
+.clinical-record {
+  box-sizing: border-box;
+  width: min(44rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: min(52rem, calc(100dvh - 2rem));
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--admin-border);
+  border-radius: 24px;
+  background: var(--admin-surface);
+  color: var(--admin-navy);
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--admin-navy) 30%, transparent);
+}
+
+.clinical-record::backdrop {
+  background: var(--admin-overlay);
+  backdrop-filter: blur(4px);
+}
+
+.clinical-record button {
+  cursor: pointer;
+  font: inherit;
+}
+
+.clinical-record button:disabled {
+  cursor: default;
+  opacity: .52;
+}
+
+.clinical-record :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--admin-blue);
+  outline-offset: 2px;
+}
+
+.clinical-record__header {
+  padding: 1.25rem 1.75rem 1.6rem;
+  border-bottom: 1px solid var(--admin-border);
+  background: linear-gradient(125deg, #edf6fc, var(--admin-background) 72%);
+}
+
+.clinical-record__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .6rem;
+}
+
+.clinical-record__bar form {
+  margin-left: auto;
+}
+
+.clinical-record :is(h2, h3, p) {
+  margin: 0;
+}
+
+.clinical-record h2 {
+  font-size: clamp(1.45rem, 3.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -.03em;
+}
+
+.clinical-record h2:focus {
+  outline: none;
+}
+
+.clinical-record__header p {
+  margin-top: .5rem;
+  color: var(--admin-muted);
+  overflow-wrap: anywhere;
+}
+
+.clinical-record__back,
+.clinical-record__close,
+.clinical-record__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid var(--admin-border);
+  border-radius: .7rem;
+  background: var(--admin-surface);
+  color: var(--admin-blue);
+}
+
+.clinical-record__close {
+  width: 44px;
+  padding: 0;
+}
+
+.clinical-record__button--primary {
+  border-color: var(--admin-blue);
+  background: var(--admin-blue);
+  color: var(--admin-surface);
+}
+
+.clinical-record :is(.clinical-record__button, .clinical-record__back, .clinical-record__close):hover:not(:disabled) {
+  border-color: var(--admin-blue);
+  box-shadow: 0 0 0 3px var(--admin-focus-ring);
+}
+
+.clinical-record__options,
+.clinical-record__body {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+
+.clinical-record__options button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .85rem;
+  padding: 1rem;
+  text-align: left;
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  background: var(--admin-surface);
+  color: var(--admin-navy);
+}
+
+.clinical-record__options button:hover {
+  border-color: var(--admin-sky);
+  background: var(--admin-background);
+}
+
+.clinical-record__options small {
+  display: block;
+  margin-top: .25rem;
+  color: var(--admin-muted);
+}
+
+.clinical-record__options button > svg {
+  color: var(--admin-blue);
+}
+
+.clinical-record__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #e5f2fb;
+  color: var(--admin-blue);
+}
+
+.clinical-record__plan,
+.clinical-record__history {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+}
+
+.clinical-record__plan {
+  background: var(--admin-background);
+}
+
+.clinical-record__section-heading {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.clinical-record__section-heading h3 {
+  flex: 1;
+  font-size: 1.05rem;
+}
+
+.clinical-record__plan-details,
+.clinical-record__form {
+  display: grid;
+  gap: .85rem;
+  margin-top: 1rem;
+}
+
+.clinical-record__plan-details {
+  gap: .35rem;
+  overflow-wrap: anywhere;
+}
+
+.clinical-record__plan-details strong {
+  font-size: 1.15rem;
+}
+
+.clinical-record__plan-details p {
+  white-space: pre-wrap;
+}
+
+.clinical-record__plan-details :is(time, span),
+.clinical-record__hint,
+.clinical-record__visits span,
+.clinical-record__pagination span,
+.clinical-record p.clinical-record__empty {
+  color: var(--admin-muted);
+  font-size: .875rem;
+}
+
+.clinical-record p.clinical-record__empty {
+  margin-top: .75rem;
+}
+
+.clinical-record__form label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 600;
+}
+
+.clinical-record__form :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: .6rem .7rem;
+  border: 1px solid var(--admin-border);
+  border-radius: .65rem;
+  background: var(--admin-surface);
+  color: var(--admin-navy);
+  font: inherit;
+  font-weight: 400;
+}
+
+.clinical-record__form textarea {
+  resize: vertical;
+}
+
+.clinical-record__plan-details time {
+  color: var(--admin-navy);
+  font-weight: 650;
+}
+
+.clinical-record__hint {
+  font-weight: 400;
+}
+
+.clinical-record__form-actions,
+.clinical-record__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+
+.clinical-record__form-actions {
+  justify-content: flex-end;
+}
+
+.clinical-record__pagination {
+  justify-content: space-between;
+  margin-top: .85rem;
+}
+
+.clinical-record__visits {
+  margin: .8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clinical-record__visits > li {
+  padding: .75rem 0;
+  border-top: 1px solid var(--admin-border);
+  overflow-wrap: anywhere;
+}
+
+.clinical-record__visits > li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .65rem;
+}
+
+.clinical-record__visits time {
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.clinical-record__visits ul {
+  margin: .35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.clinical-record p.clinical-record__saved {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .75rem;
+  color: #166534;
+}
+
+.clinical-record__error {
+  color: #a02228;
+}
+
+@media (max-width: 520px) {
+  .clinical-record {
+    width: calc(100% - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 16px;
+  }
+
+  .clinical-record__header,
+  .clinical-record__options,
+  .clinical-record__body {
+    padding: 1rem;
+  }
+
+  .clinical-record__plan,
+  .clinical-record__history {
+    padding: .75rem;
+  }
+}

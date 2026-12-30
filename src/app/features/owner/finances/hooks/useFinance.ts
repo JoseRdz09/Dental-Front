@@ -1,10 +1,11 @@
 
 import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 import { useAuth } from "../../../auth/hooks/useAuth";
 
 import type { Filters, ExpenseItem } from "../types/financeTypes";
-import { currentMonth } from "../utils/financeUtils";
+import { currentMonth, errorMessage } from "../utils/financeUtils";
 
 import {
   useFinanceExpenses,
@@ -73,12 +74,18 @@ export function useFinance() {
   const mutations = useFinanceMutations();
 
   const payExpense = async (x: ExpenseItem) => {
-    await mutations.payExpense.mutateAsync(x.id);
+    if (mutations.payExpense.isPending) return;
+
+    const toastId = toast.loading("Marcando gasto como pagado…");
+    try {
+      await mutations.payExpense.mutateAsync(x.id);
+      toast.success("Gasto marcado como pagado.", { id: toastId });
+    } catch (error) {
+      toast.error(errorMessage(error, "No se pudo marcar el gasto como pagado."), { id: toastId });
+    }
   };
 
   const removeExpense = async (x: ExpenseItem) => {
-    if (!window.confirm(`¿Eliminar "${x.description}"?`)) return;
-
     await mutations.deleteExpense.mutateAsync(x.id);
   };
 

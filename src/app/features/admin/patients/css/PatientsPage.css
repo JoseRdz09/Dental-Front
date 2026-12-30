@@ -11,6 +11,24 @@
   color: var(--admin-navy, var(--text-primary, #202938));
 }
 
+.patients-page__record-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--admin-overlay);
+}
+
+.patients-page__record-loading > div {
+  width: min(220px, 100%);
+  padding: 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+
 :is(.sidebar-layout--admin, .admin-theme) .patients-page,
 :is(.sidebar-layout--admin, .admin-theme) .patients-page *,
 :is(.sidebar-layout--admin, .admin-theme) .patients-page *::before,
@@ -391,6 +409,22 @@
 
 .patients-page__actions .patients-page__view-action {
   color: var(--admin-blue, #005be4);
+}
+
+.patients-page__actions .patients-page__followup-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-surface);
+}
+
+.patients-page__actions .patients-page__followup-action:hover {
+  border-color: var(--admin-blue);
+  background: var(--admin-background);
 }
 
 .patients-page__actions .patients-page__delete-action {

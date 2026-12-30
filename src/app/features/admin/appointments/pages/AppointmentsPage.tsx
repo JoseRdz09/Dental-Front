@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 
 import AppointmentCalendar from "../components/AppoinmentCalendar";
 import AppointmentFormModal from "../components/AppoimentFormModal";
 import PatientPaymentModal from "../../payment/components/PatientPaymentModal";
+import ClinicCashierStatus from "../../cashier/components/ClinicCashierStatus";
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
 
 import type { Appointment } from "../types/appointment";
@@ -75,6 +76,7 @@ export default function AppointmentsPage() {
 }
 
 function ClinicAppointmentsPage() {
+  const { user } = useAuth();
   const [monthRange, setMonthRange] = useState<MonthRange | null>(null);
   const [modal, setModal] = useState<ModalState | null>(null);
 
@@ -91,6 +93,7 @@ function ClinicAppointmentsPage() {
     statsLoading,
     error,
     reloadAppointments,
+    refreshStats,
     saveAppointment,
     moveAppointment,
   } = useAppointments(
@@ -123,6 +126,14 @@ function ClinicAppointmentsPage() {
 
   /* Adeudos */
   const [collect, setCollect] = useState<{ id: number; name: string } | null>(null);
+  const canOperate = stats.cashier_shift_active === true;
+
+  useEffect(() => {
+    if (!canOperate) {
+      setModal(null);
+      setCollect(null);
+    }
+  }, [canOperate]);
 
   /* ---------- Handlers ---------- */
 
@@ -134,6 +145,7 @@ function ClinicAppointmentsPage() {
     );
 
   const openModal = (next: ModalState) => {
+    if (!canOperate) return;
     toast.dismiss();
     setModal(next);
   };
@@ -150,7 +162,7 @@ function ClinicAppointmentsPage() {
   /* El modal muestra sus propios errores, por eso aquí solo se
      relanza (no se duplica el toast). */
   const handleSubmit = async (values: AppointmentSubmitValues) => {
-    if (!modal) return;
+    if (!modal || !canOperate) return;
 
     const wasEdit = modal.mode === "edit";
     const hadPayment = values.payment !== null;
@@ -170,6 +182,7 @@ function ClinicAppointmentsPage() {
     appointmentId: string,
     range: MonthRange,
   ): Promise<boolean> => {
+    if (!canOperate) return false;
     try {
       const success = await moveAppointment(appointmentId, range);
 
@@ -235,29 +248,34 @@ function ClinicAppointmentsPage() {
         />
       )}
 
+      {clinicId !== null && user && (
+        <ClinicCashierStatus clinicId={clinicId} operatorId={user.id}
+          shiftActive={stats.cashier_shift_active} shiftOverdue={stats.cashier_shift_overdue}
+          canOpen={stats.cashier_can_open} dailyLimitReached={stats.cashier_daily_limit_reached} refreshStatus={refreshStats} />
+      )}
       <AppointmentCalendar
         appointments={appointments}
         stats={stats}
         onMonthChange={handleMonthChange}
-        onSelectAppointment={handleEditAppointment}
-        onSlotClick={(dateStr, allDay) =>
+        onSelectAppointment={canOperate ? handleEditAppointment : undefined}
+        onSlotClick={canOperate ? (dateStr, allDay) =>
           openModal({
             mode: "create",
             values: slotToFormValues(dateStr, allDay),
-          })
+          }) : undefined
         }
-        onMoveAppointment={(appointment, range) =>
-          handleMoveAppointment(String(appointment.id), range)
+        onMoveAppointment={canOperate ? (appointment, range) =>
+          handleMoveAppointment(String(appointment.id), range) : undefined
         }
-        onNewAppointment={() =>
+        onNewAppointment={canOperate ? () =>
           openModal({
             mode: "create",
             values: slotToFormValues(getNextAvailableHour(), false),
-          })
+          }) : undefined
         }
       />
 
-      {modal && clinicId !== null && (
+      {canOperate && modal && clinicId !== null && (
         formValues ? (
           <AppointmentFormModal
             key={modal.mode === "edit" ? modal.appointmentId : "new"}
@@ -293,12 +311,13 @@ function ClinicAppointmentsPage() {
         )
       )}
 
-      {collect && clinicId !== null && (
+      {canOperate && collect && clinicId !== null && (
         <PatientPaymentModal
           key={collect.id}
           clinicId={clinicId}
           patientId={collect.id}
           patientName={collect.name}
+          onCashierUnavailable={refreshStats}
           onClose={() => setCollect(null)}
         />
       )}

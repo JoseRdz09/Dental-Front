@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Search, X } from "lucide-react";
+import LoadingScreenMin from "../../../../../assets/shared/components/LoadingScreenMin";
 
 import { useAuth } from "../../../auth/hooks/useAuth";
 import { usePlanAccess } from "../../../plan-access/hooks/usePlanAccess";
@@ -13,24 +14,38 @@ import "../css/PatientsPage.css";
 const PatientRecord = lazy(
   () => import("../../record-medical/components/PatientRecord")
 );
+const PatientClinicalRecordDialog = lazy(
+  () => import("../../../doctor/prescription/components/PatientClinicalRecordDialog")
+);
 
-export default function PatientsPage() {
+export default function PatientsPage({ view = "directory" }: { view?: "directory" | "treatment-followup" }) {
   const { role, activeClinic } = useAuth();
   const isDoctor = role === "doctor";
+  const followupOnly = isDoctor && view === "treatment-followup";
   const { data: planAccess } = usePlanAccess();
   const p = usePatientsPage(activeClinic?.id);
+  const clinicalPatient = isDoctor ? p.rows.find(({ id }) => id === p.recordId) : undefined;
   const searching = p.search.trim() !== "";
+  const recordLoading = (
+    <div className="patients-page__record-loading">
+      <LoadingScreenMin
+        variant="section"
+        label={followupOnly ? "Abriendo seguimiento…" : "Abriendo expediente…"}
+      />
+    </div>
+  );
 
   return (
     <main className="patients-page">
       <header className="patients-page__header">
         <div className="patients-page__heading">
           <h2 className="patients-page__title">
-            <span className="patients-page__title-primary">Lista</span>{" "}
-            <span className="patients-page__title-accent">de pacientes</span>
+            <span className="patients-page__title-primary">{followupOnly ? "Seguimiento" : "Lista"}</span>{" "}
+            <span className="patients-page__title-accent">{followupOnly ? "de tratamientos" : "de pacientes"}</span>
           </h2>
           <p className="patients-page__description">
-            {isDoctor ? "Consulta la información clínica de tus pacientes." : "Administra los expedientes de tus pacientes."}
+            {followupOnly ? "Elige un paciente para consultar sus tratamientos realizados y planear el próximo."
+              : isDoctor ? "Consulta la información clínica de tus pacientes." : "Administra los expedientes de tus pacientes."}
           </p>
         </div>
         {!isDoctor && (
@@ -91,7 +106,8 @@ export default function PatientsPage() {
           onRetry={p.refresh}
           onCreate={isDoctor ? undefined : p.openCreate}
           clinical={isDoctor}
-          showOdontogram={isDoctor && planAccess?.modules.odontogram === true}
+          followupOnly={followupOnly}
+          showOdontogram={isDoctor && !followupOnly && planAccess?.modules.odontogram === true}
           onView={(id) => void p.openPatient(id, "view")}
           onRecord={p.openRecord}
           onEdit={(id) => void p.openPatient(id, "edit")}
@@ -145,8 +161,18 @@ export default function PatientsPage() {
         />
       )}
 
-      {p.recordId !== null && (
-        <Suspense fallback={null}>
+      {clinicalPatient && (
+        <Suspense fallback={recordLoading}>
+          <PatientClinicalRecordDialog
+            key={clinicalPatient.id}
+            patient={clinicalPatient}
+            onClose={p.closeRecord}
+            initialView={followupOnly ? "followup" : "options"}
+          />
+        </Suspense>
+      )}
+      {!isDoctor && p.recordId !== null && (
+        <Suspense fallback={recordLoading}>
           <PatientRecord patientId={p.recordId} onClose={p.closeRecord} />
         </Suspense>
       )}

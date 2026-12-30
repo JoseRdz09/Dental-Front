@@ -2,6 +2,8 @@
 import type { ChangeEvent, FormEvent } from "react";
 import type { Field, Values } from "../types/types";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { inventoryError } from "../services/inventoryService";
 
 import "../css/Form.css";
 
@@ -35,12 +37,8 @@ export function Form({
     try {
       await onSave(f);
       set(initial ?? {});
-    } catch (err) {
-      alert(
-        err instanceof Error
-          ? err.message
-          : "No se pudo guardar el registro."
-      );
+    } catch (error) {
+      toast.error(inventoryError(error, "No se pudo guardar el registro."));
     } finally {
       setBusy(false);
     }

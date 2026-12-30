@@ -1,11 +1,12 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 
 import { getClinicsWithTeam } from "../services/clinicTeamServices";
+import { useAuth } from "../../../auth/hooks/useAuth";
 
 const CLINIC_TEAM_QUERY_KEY = ["clinic-team"] as const;
 
@@ -22,48 +23,27 @@ export function useReloadClinicTeam() {
 
 export function useClinicTeam() {
   const reload = useReloadClinicTeam();
+  const { user } = useAuth();
 
   // Obtener todas las clínicas y sus integrantes en una petición.
   const {
-    data: clinics = [],
+    data = [],
     isLoading,
     isFetching,
     error,
+    refetch,
   } = useQuery({
     queryKey: CLINIC_TEAM_QUERY_KEY,
     queryFn: getClinicsWithTeam,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
+  const suspended = new Set(user?.clinics.filter((clinic) => clinic.plan_suspended || clinic.admin_suspended).map((clinic) => clinic.id));
+  const clinics = data.filter((clinic) => !suspended.has(clinic.id));
   const clinicsLoading = isLoading || (isFetching && clinics.length === 0);
-
-  // Clínica seleccionada.
-  const [clinicId, setClinicId] = useState<number | null>(null);
-
-  // Seleccionar la primera clínica disponible.
-  // Conservar la selección mientras siga existiendo.
-  useEffect(() => {
-    if (clinicsLoading) return;
-
-    if (clinics.length === 0) {
-      setClinicId(null);
-      return;
-    }
-
-    setClinicId((currentId) => {
-      const clinicExists = clinics.some(
-        (clinic) => clinic.id === currentId
-      );
-
-      return clinicExists
-        ? currentId
-        : clinics[0].id;
-    });
-  }, [clinics, clinicsLoading]);
-
-  // Obtener la clínica seleccionada desde los datos almacenados.
-  const clinic =
-    clinics.find((item) => item.id === clinicId) ?? null;
+  const [selectedId, setClinicId] = useState<number | null>(null);
+  const clinic = clinics.find((item) => item.id === selectedId) ?? clinics[0] ?? null;
+  const clinicId = clinic?.id ?? null;
 
   // Obtener integrantes sin realizar otra petición.
   const members = clinic?.team?.data ?? [];
@@ -88,5 +68,6 @@ export function useClinicTeam() {
         : null,
 
     reload,
+    refetch,
   };
 }

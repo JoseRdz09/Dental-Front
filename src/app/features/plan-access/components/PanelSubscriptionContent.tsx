@@ -1,18 +1,26 @@
 import type { ReactNode } from "react";
-import { useMatch } from "react-router-dom";
+import { Link, useMatch } from "react-router-dom";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { ownerSettingsPath } from "../../auth/panelAccess";
+import { ownerSettingsPath, ownerSupportPath } from "../../auth/panelAccess";
 import ModalsBlocked from "../../alertplans/components/ModalsBlocked";
 import SettingsPage from "../../settings/pages/SettingsPage";
 import { usePlanAccess } from "../hooks/usePlanAccess";
+import StripeRenewalNotice from "./StripeRenewalNotice";
 import "../css/PanelSubscriptionContent.css";
 
 export default function PanelSubscriptionContent({ children }: { children: ReactNode }) {
-  const { role } = useAuth();
+  const { role, activeClinic } = useAuth();
   const settingsRoute = useMatch({ path: ownerSettingsPath, end: true });
+  const clinicsRoute = useMatch({ path: "/clinics", end: true });
   const access = usePlanAccess();
+  const supportRoute = useMatch(ownerSupportPath);
 
-  if (access.data?.subscription_active === false) {
+  if (role === "owner" && supportRoute) return children;
+
+  if (access.data && (!access.data.subscription_active || !access.data.plan)) {
+    if (role === "owner" && clinicsRoute && access.data.clinic_selection?.options.length) {
+      return children;
+    }
     if (role === "owner" && settingsRoute) {
       return <SettingsPage subscriptionOnly />;
     }
@@ -27,6 +35,8 @@ export default function PanelSubscriptionContent({ children }: { children: React
         <ModalsBlocked
           checking={access.isFetching}
           checkFailed={access.isError}
+          billingGraceExpired={access.data.renewal?.status === "expired"}
+          canSelectClinic={Boolean(access.data.clinic_selection?.options.length)}
           onCheck={() => void access.refetch()}
         />
       </>
@@ -46,5 +56,48 @@ export default function PanelSubscriptionContent({ children }: { children: React
     return <div className="plan-module-state" role="status">Verificando suscripción…</div>;
   }
 
-  return children;
+  const adminSuspendedIds = access.data.admin_suspended_clinic_ids ?? [];
+  if (role === "owner" && !activeClinic && !clinicsRoute && !settingsRoute && adminSuspendedIds.length > 0
+    && (access.data.clinic_ids === null || access.data.clinic_ids.some((id) => adminSuspendedIds.includes(id)))) {
+    return (
+      <section className="plan-module-state" role="status">
+        <p>La clínica está suspendida por la administración de la plataforma.</p>
+        <Link to="/clinics">Ver clínicas</Link>
+      </section>
+    );
+  }
+  if (role === "owner" && !clinicsRoute && access.data.clinic_ids?.length === 0
+    && access.data.clinic_selection?.options.length) {
+    return (
+      <section className="plan-module-state" role="status">
+        <p>Elige qué clínica seguirá operando con el plan de tu organización.</p>
+        <Link to="/clinics">Elegir clínica</Link>
+      </section>
+    );
+  }
+
+  if (role !== "owner" && !activeClinic && (adminSuspendedIds.length > 0 || access.data.clinic_ids?.length === 0)) {
+    return (
+      <section className="plan-module-state" role="status">
+        <p>{adminSuspendedIds.length > 0
+          ? "Tu clínica fue suspendida por la administración de la plataforma."
+          : "Tu clínica está suspendida por el límite del plan vigente."}</p>
+        <button type="button" onClick={() => void access.refetch()} disabled={access.isFetching}>Verificar acceso</button>
+      </section>
+    );
+  }
+
+  if (role !== "owner" && activeClinic && (adminSuspendedIds.includes(activeClinic.id)
+    || (access.data.clinic_ids && !access.data.clinic_ids.includes(activeClinic.id)))) {
+    return <div className="plan-module-state" role="status">Actualizando acceso a clínicas…</div>;
+  }
+
+  return (
+    <>
+      {role === "owner" && !settingsRoute && access.data.renewal && (
+        <StripeRenewalNotice renewal={access.data.renewal} showLink />
+      )}
+      {children}
+    </>
+  );
 }

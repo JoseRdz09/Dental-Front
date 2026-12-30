@@ -1,9 +1,11 @@
 import type { Clinic, Organization, PanelRole } from "../../../types/auth";
 
+export const ownerSupportPath = "/owner-support";
 export const ownerSettingsPath = "/owner-settings";
 export const ownerSubscriptionPath = `${ownerSettingsPath}?tab=organization#suscripcion`;
 export const doctorChartPath = "/doctorchart";
 export const doctorPatientsPath = "/doctor/patients";
+export const doctorTreatmentFollowupPath = "/doctor/treatment-followup";
 
 export const panelHome: Record<PanelRole, string> = {
   owner: "/owner-dashboard",

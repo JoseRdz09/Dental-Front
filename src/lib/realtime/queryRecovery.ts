@@ -6,6 +6,24 @@ export function prepareRealtimeQueries(client: QueryClient, keys: readonly Query
     client.invalidateQueries({ queryKey, refetchType: "none" })));
 }
 
+/** Prepare the first read once, and recover only after reads have already started. */
+export function createRealtimeReadGate(
+  client: QueryClient,
+  keys: readonly QueryKey[],
+  signal: AbortSignal,
+) {
+  let started = false;
+  return async (connected: boolean) => {
+    if (signal.aborted) return;
+    if (!started) {
+      started = true;
+      await prepareRealtimeQueries(client, keys);
+    } else if (connected) {
+      await recoverRealtimeQueries(client, keys, signal);
+    }
+  };
+}
+
 /** A request started before recovery may contain data from the disconnected gap. */
 export async function recoverRealtimeQueries(
   client: QueryClient,

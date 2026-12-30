@@ -14,13 +14,14 @@ import type {
 
 export const SETTINGS_QUERY_KEY = ["settings"] as const;
 
-export function useSettings() {
+export function useSettings(enabled = true) {
   const queryClient = useQueryClient();
 
   // Consultar configuración del usuario.
   const settingsQuery = useQuery({
     queryKey: SETTINGS_QUERY_KEY,
     queryFn: getSettings,
+    enabled,
   });
 
   // Actualizar información del perfil.
