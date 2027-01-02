@@ -1,5 +1,5 @@
 // Lógica pura: sin React, fácil de probar.
-import { toCents } from "../../payment/components/AppointmentPaymentFields";
+import { paymentCents as parsePaymentCents, toCents } from "../../payment/components/AppointmentPaymentFields";
 import type {
   AppointmentFormValues,
   AppointmentFormItem,
@@ -246,7 +246,7 @@ export const getValidationError = (
     return "La hora de finalización debe ser posterior a la hora de inicio.";
 
   if (values.status === PAYABLE_STATUS && values.payment.amount.trim() !== "") {
-    const cents = toCents(values.payment.amount);
+    const cents = parsePaymentCents(values.payment.amount);
 
     if (!Number.isFinite(cents) || cents < 0)
       return "Ingresa un monto de pago válido.";

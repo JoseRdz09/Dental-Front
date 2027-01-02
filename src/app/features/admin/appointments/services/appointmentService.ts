@@ -284,12 +284,19 @@ function mapAppointmentDetail(appointment: ApiAppointment): AppointmentDetail {
    APPOINTMENTS
 ========================================== */
 
+// Give React Query a chance to abort observers removed during the same commit.
+async function confirmCalendarRead(signal?: AbortSignal) {
+  await Promise.resolve();
+  signal?.throwIfAborted();
+}
+
 export async function getCalendarAppointments(
   clinicId: number,
   start: string,
   end: string,
   { signal }: RequestOptions = {},
 ): Promise<CalendarAppointment[]> {
+  await confirmCalendarRead(signal);
   const response = await api.get<ApiEnvelope<ApiAppointment[]>>(
     "/api/appointments",
     {
@@ -307,6 +314,7 @@ export async function getDoctorAppointments(
   end: string,
   { signal }: RequestOptions = {},
 ): Promise<CalendarAppointment[]> {
+  await confirmCalendarRead(signal);
   const { data } = await api.get<ApiEnvelope<ApiAppointment[]>>(
     "/api/doctor/appointments",
     { params: { clinic_id: clinicId, start, end }, signal, timeout: 10_000 },

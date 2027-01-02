@@ -11,6 +11,7 @@ import timeGridPlugin from "@fullcalendar/react/timegrid";
 import listPlugin from "@fullcalendar/react/list";
 import interactionPlugin from "@fullcalendar/react/interaction";
 import themePlugin from "@fullcalendar/react/themes/classic";
+import { formatLocalDateTime, MOBILE_CALENDAR_QUERY } from "../utils/calendarRange";
 import esLocale from "@fullcalendar/react/locales/es";
 
 import "@fullcalendar/react/skeleton.css";
@@ -95,19 +96,6 @@ const SHORT_EVENT_MINUTES = 30;
    UTILIDADES
 ========================================== */
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** Fecha local con offset. No usa toISOString() para no mover el día a UTC. */
-function formatLocalDateTime(d: Date): string {
-  const offset = -d.getTimezoneOffset();
-  const abs = Math.abs(offset);
-
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
-    `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}` +
-    `${offset >= 0 ? "+" : "-"}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
-  );
-}
 
 const getAppointment = (extendedProps: Record<string, unknown>) =>
   extendedProps.appointment as Appointment;
@@ -127,8 +115,8 @@ const statusVars = (key: StatusKey) => {
   } as CSSProperties;
 };
 
-function useIsMobile(breakpoint = 700) {
-  const query = `(max-width: ${breakpoint}px)`;
+function useIsMobile() {
+  const query = MOBILE_CALENDAR_QUERY;
 
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.matchMedia(query).matches,

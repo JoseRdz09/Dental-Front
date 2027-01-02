@@ -23,7 +23,6 @@ import {
 
 import {
   EMPTY_APPOINTMENTS,
-  EMPTY_OPTIONS,
   EMPTY_STATS,
   NO_CLINIC_MESSAGE,
   STALE_TIME_OPTIONS,
@@ -49,6 +48,7 @@ export function useAppointments(
   start?: string,
   end?: string,
   appointmentId?: string | null,
+  formOpen = false,
 ) {
   const queryClient = useQueryClient();
 
@@ -64,7 +64,7 @@ export function useAppointments(
   const liveStatus = useAppointmentLiveStatus(clinicId);
   const billingStatus = usePaymentSubscription(clinicId, Boolean(appointmentId));
   const refetchInterval = (query: Parameters<typeof canPollAppointmentQueries>[0]) =>
-    liveStatus === "unavailable" && canPollAppointmentQueries(query) ? APPOINTMENT_POLL_INTERVAL : false;
+    liveStatus !== "connecting" && canPollAppointmentQueries(query) ? APPOINTMENT_POLL_INTERVAL : false;
 
   /* ---------- QUERIES ---------- */
 
@@ -79,8 +79,9 @@ export function useAppointments(
         { signal },
       ),
 
-    enabled: clinicId !== null && hasRange && liveStatus !== "connecting",
+    enabled: clinicId !== null && hasRange,
     ...appointmentListPolicy(liveStatus === "connected"),
+    refetchOnWindowFocus: canPollAppointmentQueries,
     refetchInterval,
 
     placeholderData: (previous, previousQuery) =>
@@ -104,6 +105,7 @@ export function useAppointments(
     enabled: clinicId !== null && Boolean(appointmentId) && liveStatus !== "connecting" && billingStatus !== "connecting",
     // Payments may have changed while the billing channel was not being watched.
     staleTime: 0,
+    refetchOnWindowFocus: canPollAppointmentQueries,
     refetchOnReconnect: false,
     refetchInterval,
   });
@@ -121,12 +123,11 @@ export function useAppointments(
         { signal },
       ),
 
-    enabled: clinicId !== null,
+    enabled: clinicId !== null && formOpen,
     staleTime: STALE_TIME_OPTIONS,
   });
 
   const stats = statsQuery.data ?? EMPTY_STATS;
-  const options = optionsQuery.data ?? EMPTY_OPTIONS;
 
   /* ---------- SINCRONIZACIÓN DE CACHÉ ---------- */
 
@@ -165,7 +166,7 @@ export function useAppointments(
   /* ---------- SAVE ---------- */
 
   const saveMutation = useMutation<
-    AppointmentDetail,
+    { appointment: AppointmentDetail; updated: boolean },
     Error,
     AppointmentSubmitValues
   >({
@@ -173,9 +174,8 @@ export function useAppointments(
       const activeClinicId = required(clinicId, NO_CLINIC_MESSAGE);
 
       if (!values.id) {
-        return createAppointment(
-          formValuesToPayload(values, activeClinicId),
-        );
+        const appointment = await createAppointment(formValuesToPayload(values, activeClinicId));
+        return { appointment, updated: false };
       }
 
       const original = queryClient.getQueryData<AppointmentDetail>(
@@ -189,7 +189,7 @@ export function useAppointments(
       });
     },
 
-    onSuccess: async (appointment) => {
+    onSuccess: async ({ appointment }) => {
       await syncAppointment(appointment);
       void refreshStats();
     },
@@ -277,10 +277,11 @@ export function useAppointments(
   const queryError =
     appointmentsQuery.error ??
     statsQuery.error ??
-    optionsQuery.error ??
     appointmentDetailQuery.error;
 
   return {
+    accessDenied: [appointmentsQuery, statsQuery, appointmentDetailQuery, optionsQuery]
+      .some((state) => !canPollAppointmentQueries({ state })),
     appointments,
     liveStatus,
 
@@ -290,14 +291,15 @@ export function useAppointments(
 
     clinics,
     clinicId,
-    options,
+    options: optionsQuery.data,
+    retryOptions: optionsQuery.refetch,
     stats,
 
-    loading: authLoading || appointmentsQuery.isLoading || (hasRange && appointmentsQuery.data === undefined && liveStatus === "connecting"),
+    loading: authLoading || appointmentsQuery.isLoading,
     fetching: appointmentsQuery.isFetching,
 
     statsLoading: statsQuery.isLoading || (statsQuery.data === undefined && liveStatus === "connecting"),
-    optionsLoading: optionsQuery.isLoading,
+    optionsLoading: optionsQuery.isFetching,
 
     error: queryError
       ? queryError instanceof Error

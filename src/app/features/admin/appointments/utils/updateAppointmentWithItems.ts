@@ -17,7 +17,7 @@ export async function updateAppointmentWithItems({
   values,
   original,
   clinicId,
-}: Params): Promise<AppointmentDetail> {
+}: Params): Promise<{ appointment: AppointmentDetail; updated: boolean }> {
   const id = String(values.id);
 
   if (!values.items || values.items.length === 0) {
@@ -38,13 +38,14 @@ export async function updateAppointmentWithItems({
 
   // Sin cambios: no se hace ninguna petición.
   if (!generalChanged && removedIds.length === 0 && newItems.length === 0) {
-    return original;
+    return { appointment: original, updated: false };
   }
 
-  return updateAppointment(id, {
+  const appointment = await updateAppointment(id, {
     ...payload,
     items: newItems,
     remove_item_ids: removedIds,
     expected_item_ids: originalItemIds,
   });
+  return { appointment, updated: true };
 }

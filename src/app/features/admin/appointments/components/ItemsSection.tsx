@@ -4,6 +4,7 @@ import type { AppointmentFormItem } from "../types/appointmentForm";
 import type { ApiAppointmentOptions } from "../services/appointmentService";
 import { formatCurrency } from "../utils/appointmentForm";
 import type { ItemRow } from "../utils/appointmentForm";
+import TreatmentPicker from "./TreatmentPicker";
 import SectionHeading from "./SectionHeading";
 
 const ITEM_LABELS: Record<string, string> = {
@@ -22,6 +23,7 @@ interface Props {
   onRemove: (index: number) => void;
   onError: (message: string) => void;
   canRemove?: (item: AppointmentFormItem) => boolean;
+  visit?: boolean;
   pageSize?: number;
 }
 
@@ -35,8 +37,10 @@ export default function ItemsSection({
   onRemove,
   onError,
   canRemove,
+  visit = false,
   pageSize,
 }: Props) {
+  const [showExtra, setShowExtra] = useState(false);
   const [extraDescription, setExtraDescription] = useState("");
   const [extraUnitPrice, setExtraUnitPrice] = useState("");
   const [page, setPage] = useState(0);
@@ -84,41 +88,61 @@ export default function ItemsSection({
     if (pageSize) setPage(Number.MAX_SAFE_INTEGER);
     setExtraDescription("");
     setExtraUnitPrice("");
+    setShowExtra(false);
   };
 
   return (
     <section className="appt-section appt-section--items">
       <SectionHeading
-        number="04"
-        title="Conceptos de la cita"
-        description="Tratamientos y cargos adicionales."
+        number={visit ? "03" : "04"}
+        title={visit ? "Tratamientos y cargos" : "Conceptos de la cita"}
+        description={visit ? "" : "Tratamientos y cargos adicionales."}
       >
         <span className="appt-items__count">{rows.length}</span>
       </SectionHeading>
 
       {!readOnly && (
         <>
-          <label className="appt-field">
-            <span>Agregar tratamiento</span>
-            <select
-              value=""
-              onChange={(e) => handleAddTreatment(e.target.value)}
-              disabled={locked || available.length === 0}
-            >
-              <option value="">
-                {available.length === 0
-                  ? "No hay tratamientos disponibles"
-                  : "Selecciona un tratamiento..."}
-              </option>
-              {available.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} — {formatCurrency(Number(t.price))}
+          {visit ? (
+            <TreatmentPicker treatments={available} disabled={locked} onAdd={handleAddTreatment} />
+          ) : (
+            <label className="appt-field">
+              <span>Agregar tratamiento</span>
+              <select
+                value=""
+                onChange={(e) => handleAddTreatment(e.target.value)}
+                disabled={locked || available.length === 0}
+              >
+                <option value="">
+                  {available.length === 0
+                    ? "No hay tratamientos disponibles"
+                    : "Selecciona un tratamiento..."}
                 </option>
-              ))}
-            </select>
-          </label>
-
-          <div className="appt-extra-box">
+                {available.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} — {formatCurrency(Number(t.price))}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {visit && (
+            <button className="visit-extra" type="button" aria-expanded={showExtra} disabled={locked}
+              onClick={() => {
+                setShowExtra(!showExtra);
+                setExtraDescription("");
+                setExtraUnitPrice("");
+              }}>
+              {showExtra ? "Cancelar cargo adicional" : "+ Agregar cargo adicional"}
+            </button>
+          )}
+          {(!visit || showExtra) && <div className="appt-extra-box"
+            onKeyDown={event => {
+              if (visit && event.key === "Enter" && event.target instanceof HTMLInputElement) {
+                event.preventDefault();
+                handleAddExtra();
+              }
+            }}>
             <div className="appt-extra-box__heading">
               <strong>Cargo adicional</strong>
               <span>Materiales u otros conceptos.</span>
@@ -129,6 +153,7 @@ export default function ItemsSection({
                 <span>Descripción</span>
                 <input
                   type="text"
+                  name={visit ? "extra-description" : undefined}
                   value={extraDescription}
                   onChange={(e) => setExtraDescription(e.target.value)}
                   placeholder="Ej. Material"
@@ -143,6 +168,7 @@ export default function ItemsSection({
                   type="number"
                   min="0"
                   step="0.01"
+                  name={visit ? "extra-price" : undefined}
                   value={extraUnitPrice}
                   onChange={(e) => setExtraUnitPrice(e.target.value)}
                   placeholder="0.00"
@@ -159,11 +185,11 @@ export default function ItemsSection({
             >
               + Agregar cargo
             </button>
-          </div>
+          </div>}
         </>
       )}
 
-      <div className="appt-items__list">
+      <div className="appt-items__list" aria-live={visit ? "polite" : undefined}>
         <div className="appt-items__list-header">
           <h4>Conceptos agregados</h4>
         </div>
@@ -196,6 +222,9 @@ export default function ItemsSection({
                     >
                       {ITEM_LABELS[item.type] ?? ITEM_LABELS.extra}
                     </span>
+                    {visit && item.quantity > 1 && unitPrice !== null && (
+                      <span>{item.quantity} × {formatCurrency(unitPrice)}</span>
+                    )}
                     {inactive && (
                       <span className="appt-item-inactive">No disponible</span>
                     )}
@@ -239,7 +268,7 @@ export default function ItemsSection({
         )}
       </div>
 
-      <div className="appt-items__summary">
+      {!visit && <div className="appt-items__summary">
         <div>
           <span>Total estimado</span>
           <small>
@@ -247,7 +276,7 @@ export default function ItemsSection({
           </small>
         </div>
         <strong>{formatCurrency(total)}</strong>
-      </div>
+      </div>}
 
       {hasUnavailable && (
         <p className="appt-inline-warning">

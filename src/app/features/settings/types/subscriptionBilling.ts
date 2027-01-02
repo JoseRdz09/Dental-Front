@@ -28,6 +28,9 @@ export interface SubscriptionPaymentNotice {
 }
 
 export interface StripeOffer {
+  offer_expires_on?: string | null;
+  modules?: string[];
+  limits?: { clinics?: number | null; team_members?: number | null; patients?: number | null };
   plan_id: number;
   name: string;
   description: string | null;
@@ -71,6 +74,7 @@ export type SubscriptionBilling =
       enabled: true;
       status: "available" | "covered" | "checkout" | "confirming" | "managed";
       offers: StripeOffer[];
+      private_offer?: { name: string; offer_expires_on: string; monthly_price: string | null; annual_price: string | null } | null;
       pending: { plan_id: number; interval: StripeInterval; can_discard: boolean } | null;
       can_manage: boolean;
       can_verify: boolean;

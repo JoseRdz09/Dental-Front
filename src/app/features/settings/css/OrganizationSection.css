@@ -365,3 +365,14 @@ body:has(.settings-page--owner) { min-width: 0; }
   .subscription-plan__badge { padding: 4px 8px; font-size: 11px; }
   .subscription-plan__dates { gap: 5px; }
 }
+
+.subscription-card__private {
+  display: grid;
+  gap: .45rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: .8rem;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.subscription-card__private p { margin: 0; font-size: .9rem; line-height: 1.5; }

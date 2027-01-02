@@ -1,4 +1,3 @@
-import { STATUS_OPTIONS } from "../constants/Appointmentstatus";
 import type { AppointmentFormValues } from "../types/appointmentForm";
 import type { ScheduleLimits } from "../utils/appointmentForm";
 import SectionHeading from "./SectionHeading";
@@ -24,8 +23,8 @@ export default function ScheduleSection({
     <section className="appt-section">
       <SectionHeading
         number="02"
-        title="Programación"
-        description="Fecha y horario de atención."
+        title="Fecha y horario"
+        description=""
       />
 
       <label className="appt-field">
@@ -42,7 +41,7 @@ export default function ScheduleSection({
 
       <div className="appt-time-grid">
         <label className="appt-field">
-          <span>Hora de inicio</span>
+          <span>Inicio</span>
           <input
             type="time"
             step={300}
@@ -55,7 +54,7 @@ export default function ScheduleSection({
         </label>
 
         <label className="appt-field">
-          <span>Hora de finalización</span>
+          <span>Fin</span>
           <input
             type="time"
             step={300}
@@ -67,25 +66,6 @@ export default function ScheduleSection({
           />
         </label>
       </div>
-
-      <label className="appt-field">
-        <span>Estado de la cita</span>
-        <select
-          value={values.status}
-          onChange={(e) =>
-            onChange({
-              status: e.target.value as AppointmentFormValues["status"],
-            })
-          }
-          disabled={locked}
-        >
-          {STATUS_OPTIONS.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-      </label>
 
       {limits.noMoreSlotsToday && (
         <p className="appt-inline-warning" role="status">

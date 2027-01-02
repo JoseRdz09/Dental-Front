@@ -1,8 +1,5 @@
 
-import { useEffect, useRef } from "react";
-import lottie from "lottie-web";
-
-import loadingAnimation from "../../animations/lottieflow-loading.json";
+import { useLoadingAnimation } from "./useLoadingAnimation";
 
 import "./css/LoadingScreenMin.css";
 
@@ -15,23 +12,7 @@ export default function LoadingScreenMin({
   variant = "screen",
   label = "Cargando...",
 }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-
-    if (!container) return;
-
-    const animation = lottie.loadAnimation({
-      container,
-      renderer: "svg",
-      loop: true,
-      autoplay: true,
-      animationData: loadingAnimation,
-    });
-
-    return () => animation.destroy();
-  }, []);
+  const containerRef = useLoadingAnimation();
 
   return (
     <div

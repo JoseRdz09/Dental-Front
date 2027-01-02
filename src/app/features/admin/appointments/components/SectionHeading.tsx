@@ -18,7 +18,7 @@ export default function SectionHeading({
       <span className="appt-section__number">{number}</span>
       <div>
         <h3>{title}</h3>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
       {children}
     </div>

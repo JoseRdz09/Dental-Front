@@ -9,7 +9,7 @@ import {
 import { appointmentKeys } from "../src/app/features/admin/appointments/queryKeys/appointmentKeys.ts";
 import { prepareRealtimeQueries, recoverRealtimeQueries } from "../src/lib/realtime/queryRecovery.ts";
 
-test("volver al calendario conectado reutiliza la caché incluso después de 30 segundos", async (t) => {
+test("volver al calendario conectado reconcilia una lectura vencida aunque falte un aviso", async (t) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const key = appointmentKeys.list(2, "2026-12-01", "2027-01-01");
   let requests = 0;
@@ -31,7 +31,7 @@ test("volver al calendario conectado reutiliza la caché incluso después de 30 
   returning.subscribe(() => {});
   t.after(() => { returning.destroy(); client.clear(); });
   await setImmediate();
-  assert.equal(requests, 1);
+  assert.equal(requests, 2);
   assert.deepEqual(returning.getCurrentResult().data, ["appointment"]);
 });
 

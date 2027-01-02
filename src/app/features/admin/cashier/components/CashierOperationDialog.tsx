@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { isAxiosError } from "axios";
-import { Clock3 } from "lucide-react";
+import { Clock3, Wallet, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import AppToaster from "../../../../../assets/shared/components/AppToaster";
 import { useCashierOperation } from "../hooks/useCashierMutations";
@@ -37,7 +37,7 @@ function CashierAmountInput({ value, onChange, required }: {
   return (
     <span className="cashier-amount-input">
       <span aria-hidden="true">$</span>
-      <input inputMode="decimal" autoComplete="off" value={value}
+      <input inputMode="decimal" placeholder="0.00" autoComplete="off" value={value}
         onChange={(event) => onChange(event.target.value)} required={required} />
     </span>
   );
@@ -148,9 +148,15 @@ export default function CashierOperationDialog({ clinicId, date, action, registe
       if (!pending) onClose();
     }}>
       <form onSubmit={(event) => void submit(event)}>
-        <h2 id="cashier-close-title">{titles[action]}</h2>
-        <p className="cashier-muted">{register.operator_name} · {date} · Turno {register.shift_number + (isOpening && cut ? 1 : 0)}</p>
-        {!isOpening && shift?.schedule && <p className="cashier-muted">{shift.schedule.name} · {shift.schedule.starts_at}–{shift.schedule.ends_at}</p>}
+        <header className="cashier-operation-heading">
+          <span className="cashier-schedule-icon"><Wallet size={21} aria-hidden /></span>
+          <div>
+            <h2 id="cashier-close-title">{titles[action]}</h2>
+            <p className="cashier-muted">{register.operator_name} · {new Date(date + "T00:00:00Z").toLocaleDateString("es-MX", { dateStyle: "medium", timeZone: "UTC" })} · Turno {register.shift_number + (isOpening && cut ? 1 : 0)}</p>
+            {!isOpening && shift?.schedule && <p className="cashier-muted">{shift.schedule.name} · {shift.schedule.starts_at}–{shift.schedule.ends_at}</p>}
+          </div>
+        </header>
+        {stale && <p className="cashier-notice" role="alert">La caja cambió. Vuelve al resumen y revisa los importes antes de continuar.</p>}
         <fieldset disabled={pending || stale}>
           {isOpening && activeSchedules.length > 0 && (
             <fieldset className="cashier-schedule-picker">
@@ -205,22 +211,27 @@ export default function CashierOperationDialog({ clinicId, date, action, registe
           {action === "close" && lateClose && <label>Motivo del cierre pendiente
             <input value={reason} onChange={(event) => setReason(event.target.value)} minLength={3} maxLength={400} required />
           </label>}
-          <label>Responsable de autorización
-            <select required value={authorizer} onChange={(event) => setAuthorizer(event.target.value)}>
-              <option value="" disabled>Selecciona una persona</option>
-              {authorizers.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
-            </select>
-          </label>
-          <label>PIN de autorización
-            <input type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} title="6 dígitos" autoComplete="off"
-              required value={pin} onChange={(event) => setPin(event.target.value)} />
-          </label>
+          {!isOpening && (
+            <dl className="cashier-details cashier-differences" aria-live="polite">
+              <Difference label="Efectivo" actual={countedCents} expected={expected} />
+              <Difference label="Terminal" actual={cardCents} expected={totals.card_cents} />
+              <Difference label="Transferencias" actual={transferCents} expected={totals.transfer_cents} />
+            </dl>
+          )}
+          <h3 className="cashier-authorization"><ShieldCheck size={18} aria-hidden />Autorización</h3>
+          <div className="cashier-credentials">
+            <label>Responsable de autorización
+              <select required value={authorizer} onChange={(event) => setAuthorizer(event.target.value)}>
+                <option value="" disabled>Selecciona una persona</option>
+                {authorizers.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
+              </select>
+            </label>
+            <label>PIN de autorización
+              <input type="password" placeholder="6 dígitos" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} title="6 dígitos" autoComplete="off"
+                required value={pin} onChange={(event) => setPin(event.target.value)} />
+            </label>
+          </div>
         </fieldset>
-        {!isOpening && <dl className="cashier-details">
-          <div><dt>Diferencia de efectivo</dt><dd>{expected === null || countedCents === null ? "—" : formatCash(countedCents - expected)}</dd></div>
-          <div><dt>Diferencia de terminal</dt><dd>{cardCents === null ? "—" : formatCash(cardCents - totals.card_cents)}</dd></div>
-          <div><dt>Diferencia de transferencias</dt><dd>{transferCents === null ? "—" : formatCash(transferCents - totals.transfer_cents)}</dd></div>
-        </dl>}
         <footer className="cashier-actions">
           <button type="button" disabled={pending} onClick={onClose}>{stale ? "Volver al resumen" : "Cancelar"}</button>
           <button type="submit" className="cashier-primary" disabled={pending || stale}>
@@ -230,5 +241,17 @@ export default function CashierOperationDialog({ clinicId, date, action, registe
       </form>
       <AppToaster toasterId={toasterId} />
     </dialog>
+  );
+}
+
+function Difference({ label, actual, expected }: { label: string; actual: number | null; expected: number | null }) {
+  const delta = actual === null || expected === null ? null : actual - expected;
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd data-mismatch={!!delta}>
+        {delta === null ? "—" : delta === 0 ? "Coincide" : (delta > 0 ? "Sobra " : "Falta ") + formatCash(Math.abs(delta))}
+      </dd>
+    </div>
   );
 }

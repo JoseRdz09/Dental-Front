@@ -1,3 +1,5 @@
+import { formatCurrency } from "../utils/appointmentForm";
+import { initialCalendarRange } from "../utils/calendarRange";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -77,16 +79,20 @@ export default function AppointmentsPage() {
 
 function ClinicAppointmentsPage() {
   const { user } = useAuth();
-  const [monthRange, setMonthRange] = useState<MonthRange | null>(null);
+  const [monthRange, setMonthRange] = useState<MonthRange>(initialCalendarRange);
+  const [calendarError, setCalendarError] = useState("");
   const [modal, setModal] = useState<ModalState | null>(null);
 
   const {
+    accessDenied,
     appointments,
     liveStatus,
     appointmentDetail,
     appointmentDetailLoading,
     appointmentDetailFetching,
     options,
+    optionsLoading,
+    retryOptions,
     stats,
     clinicId,
     loading,
@@ -97,9 +103,10 @@ function ClinicAppointmentsPage() {
     saveAppointment,
     moveAppointment,
   } = useAppointments(
-    monthRange?.start,
-    monthRange?.end,
+    monthRange.start,
+    monthRange.end,
     modal?.mode === "edit" ? modal.appointmentId : null,
+    modal !== null,
   );
 
   /* Detalle de la cita seleccionada (solo si coincide con el modal abierto). */
@@ -125,7 +132,7 @@ function ClinicAppointmentsPage() {
   const alreadyPaid = selectedDetail?.paidTotal ?? 0;
 
   /* Adeudos */
-  const [collect, setCollect] = useState<{ id: number; name: string } | null>(null);
+  const [collect, setCollect] = useState<{ id: number; name: string; appointmentId?: number; parentToasterId: string } | null>(null);
   const canOperate = stats.cashier_shift_active === true;
 
   useEffect(() => {
@@ -146,7 +153,6 @@ function ClinicAppointmentsPage() {
 
   const openModal = (next: ModalState) => {
     if (!canOperate) return;
-    toast.dismiss();
     setModal(next);
   };
 
@@ -164,18 +170,17 @@ function ClinicAppointmentsPage() {
   const handleSubmit = async (values: AppointmentSubmitValues) => {
     if (!modal || !canOperate) return;
 
-    const wasEdit = modal.mode === "edit";
-    const hadPayment = values.payment !== null;
-
-    await saveAppointment(values);
-
+    const { appointment, updated } = await saveAppointment(values);
     setModal(null);
 
-    const base = wasEdit
-      ? "La cita se actualizó correctamente"
-      : "La cita se registró correctamente";
-
-    toast.success(hadPayment ? `${base} y el pago fue registrado.` : `${base}.`);
+    if (values.payment) {
+      const remaining = appointment.balance > 0
+        ? `Saldo pendiente de ${formatCurrency(appointment.balance)}.`
+        : "Saldo liquidado.";
+      toast.success(`Pago registrado por ${formatCurrency(values.payment.amount)}. ${remaining}`);
+    } else if (updated) {
+      toast.success("Cambios de la cita guardados.");
+    }
   };
 
   const handleMoveAppointment = async (
@@ -183,11 +188,12 @@ function ClinicAppointmentsPage() {
     range: MonthRange,
   ): Promise<boolean> => {
     if (!canOperate) return false;
+    setCalendarError("");
     try {
       const success = await moveAppointment(appointmentId, range);
 
       if (!success) {
-        toast.error("No se pudo mover la cita.");
+        setCalendarError("No se pudo mover la cita.");
         return false;
       }
 
@@ -195,23 +201,34 @@ function ClinicAppointmentsPage() {
       return true;
     } catch (err) {
       console.error("Error al mover la cita:", err);
-      toast.error("No se pudo mover la cita.");
+      setCalendarError("No se pudo mover la cita.");
       return false;
     }
   };
 
   const handleRetry = async () => {
+    setCalendarError("");
     try {
       await reloadAppointments();
     } catch (err) {
       console.error("Error al cargar las citas:", err);
-      toast.error("No se pudieron cargar las citas. Intenta nuevamente.");
+      setCalendarError("No se pudieron cargar las citas. Intenta nuevamente.");
     }
   };
 
   /* ---------- Estados previos al render ---------- */
 
   if (!clinicId && loading && !error) return <LoadingScreen />;
+
+  if (accessDenied) {
+    return (
+      <ErrorMessage
+        message="No se pudo confirmar el acceso a la agenda. Vuelve a verificar tus permisos."
+        onRetry={() => void handleRetry()}
+        disabled={loading}
+      />
+    );
+  }
 
   if (!clinicId && error)
     return (
@@ -240,9 +257,9 @@ function ClinicAppointmentsPage() {
         </p>
       )}
 
-      {error && (
+      {(error || calendarError) && (
         <ErrorMessage
-          message={error}
+          message={error || calendarError}
           onRetry={() => void handleRetry()}
           disabled={loading}
         />
@@ -276,7 +293,7 @@ function ClinicAppointmentsPage() {
       />
 
       {canOperate && modal && clinicId !== null && (
-        formValues ? (
+        formValues && options ? (
           <AppointmentFormModal
             key={modal.mode === "edit" ? modal.appointmentId : "new"}
             mode={modal.mode}
@@ -297,11 +314,19 @@ function ClinicAppointmentsPage() {
             role="status"
             aria-live="polite"
           >
-            {appointmentDetailLoading || appointmentDetailFetching ? (
+            {appointmentDetailLoading || appointmentDetailFetching || optionsLoading ? (
               <LoadingScreen />
             ) : (
               <div>
-                <p>No se pudo cargar el detalle de la cita.</p>
+                {!options ? (
+                  <ErrorMessage
+                    message="No se pudieron cargar los dentistas y tratamientos."
+                    onRetry={() => void retryOptions()}
+                    disabled={optionsLoading}
+                  />
+                ) : (
+                  <p>No se pudo cargar el detalle de la cita.</p>
+                )}
                 <button type="button" onClick={closeModal}>
                   Cerrar
                 </button>
@@ -316,6 +341,8 @@ function ClinicAppointmentsPage() {
           key={collect.id}
           clinicId={clinicId}
           patientId={collect.id}
+          appointmentId={collect.appointmentId}
+          parentToasterId={collect.parentToasterId}
           patientName={collect.name}
           onCashierUnavailable={refreshStats}
           onClose={() => setCollect(null)}

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
+import { useDialogFeedback } from "./useDialogFeedback";
 import { toCents } from "../../payment/components/AppointmentPaymentFields";
 import type {
   AppointmentFormValues,
@@ -14,6 +15,7 @@ import {
   PAYABLE_STATUS,
   buildItemRows,
   buildSubmitValues,
+  formatCurrency,
   getAppointmentError,
   getEstimatedTotal,
   getScheduleLimits,
@@ -36,6 +38,7 @@ export function useAppointmentForm({
   alreadyPaid,
   onSubmit,
 }: Params) {
+  const feedback = useDialogFeedback();
   const [values, setValues] = useState(() => normalizeValues(initialValues));
   const [originalItemIds] = useState(() => initialValues.items.flatMap(
     (item) => item.id == null ? [] : [item.id],
@@ -79,14 +82,21 @@ export function useAppointmentForm({
       payment: { ...prev.payment, ...changes },
     }));
 
-  const addItem = (item: AppointmentFormItem) =>
+  const addItem = (item: AppointmentFormItem) => {
+    if (locked) return;
+    const [row] = buildItemRows([item], treatments);
+    const label = item.type === "treatment" ? "Tratamiento" : "Cargo adicional";
+    feedback.itemAdded(`${label} agregado · ${row.description} · ${formatCurrency(row.total)}. Falta guardar.`);
     update((prev) => ({ ...prev, items: [...prev.items, item] }));
+  };
 
-  const removeItem = (index: number) =>
+  const removeItem = (index: number) => {
+    if (locked || !rows[index]) return;
     update((prev) => ({
       ...prev,
       items: prev.items.filter((_, i) => i !== index),
     }));
+  };
 
   const changeDate = (date: string) => {
     const { today, nextSlotIsToday, nextSlotTime } = schedule;
@@ -126,6 +136,12 @@ export function useAppointmentForm({
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (locked) return;
+
+    const fields = new FormData(e.currentTarget);
+    if (fields.get("extra-description") || fields.get("extra-price")) {
+      setError("Agrega el cargo adicional o cancélalo antes de guardar la cita.");
+      return;
+    }
 
     const validationError = getValidationError(values, {
       initial: initialValues,
@@ -168,6 +184,8 @@ export function useAppointmentForm({
     schedule,
     rows,
     total,
+    pendingCents,
+    feedback,
     setError,
     patch,
     patchPayment,

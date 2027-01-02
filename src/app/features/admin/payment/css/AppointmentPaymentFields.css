@@ -1,194 +1,53 @@
-
-/* =========================================
-   REGISTRO DE PAGO
-========================================= */
-
 .appt-payment {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  gap: 14px;
   min-width: 0;
+  container-type: inline-size;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
-
-.appt-payment .appt-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.appt-payment .appt-section-header h3 {
-  margin: 0;
-  color: var(--admin-navy, #1e293b);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.appt-payment .appt-section-header p {
-  margin: 5px 0 0;
-  color: var(--admin-muted, #64748b);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-/* Resumen de importes */
-
-.appt-payment .appt-items__summary {
+.receipt-amount { display: flex; align-items: end; gap: 10px; }
+.receipt-amount .appt-field { flex: 1; }
+.appt-payment .receipt-amount input { font-weight: 700; background: white; font-size: 18px; height: 44px; }
+.appt-payment .receipt-amount button { min-height: 44px; font-size: 13px; }
+.receipt-methods {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding: 14px;
-  background: var(--admin-surface, #fff);
-  border: 1px solid var(--admin-border, #e2e8f0);
-  border-radius: 10px;
-}
-
-.appt-payment .appt-items__summary > div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.appt-payment .appt-items__summary span {
-  color: var(--admin-muted, #64748b);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.appt-payment .appt-items__summary strong {
-  color: var(--admin-navy, #1e293b);
-  font-size: 15px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.appt-payment .appt-items__summary > div:last-child strong {
-  color: #b45309;
-}
-
-/* Campos */
-
-.appt-payment .appt-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.appt-payment .appt-field {
-  display: flex;
-  flex-direction: column;
   gap: 7px;
+  padding: 0;
+  border: none;
   min-width: 0;
+  margin: 0;
 }
-
-.appt-payment .appt-field > span {
-  color: var(--admin-navy, #334155);
+.receipt-methods legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 650; }
+.receipt-methods label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 5px;
+  border-radius: 10px;
+  padding: 10px 2px;
+  border: 1px solid var(--admin-border, #dce5ed);
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
 }
-
-.appt-payment .appt-field input,
-.appt-payment .appt-field select {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 10px 12px;
-  color: var(--admin-navy, #1e293b);
-  font: inherit;
-  font-size: 14px;
-  background: var(--admin-background, #fff);
-  border: 1px solid var(--admin-border, #cbd5e1);
-  border-radius: 8px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+.receipt-methods label:hover { background: #f3f8fd; }
+.receipt-methods input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.receipt-methods label:has(:checked) {
+  background: #eaf5ff;
+  color: #10588f;
+  border-color: #1769aa;
+  box-shadow: inset 0 0 0 1px #1769aa;
 }
-
-.appt-payment .appt-field input:focus,
-.appt-payment .appt-field select:focus {
-  border-color: var(--admin-blue, #2563eb);
-  box-shadow: 0 0 0 3px var(--admin-focus-ring, rgb(37 99 235 / 10%));
-}
-
-.appt-payment .appt-field input:disabled,
-.appt-payment .appt-field select:disabled {
-  color: var(--admin-muted, #94a3b8);
-  background: var(--admin-border, #f1f5f9);
-  cursor: not-allowed;
-}
-
-/* Acción pagar total */
-
-.appt-payment .appt-items__add-action {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.appt-payment .appt-btn {
-  min-height: 38px;
-  padding: 9px 14px;
-  font-size: 13px;
-}
-
-.appt-payment .appt-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.sidebar-layout--admin .appt-payment {
-  color: var(--admin-navy);
-}
-
-.sidebar-layout--admin .appt-payment .appt-field input::placeholder {
-  color: var(--admin-muted);
-}
-
-.sidebar-layout--admin .appt-payment .appt-btn--secondary {
-  color: var(--admin-blue);
-  background: var(--admin-surface);
-  border-color: var(--admin-border);
-}
-
-.sidebar-layout--admin .appt-payment .appt-btn--secondary:hover:not(:disabled) {
-  color: var(--admin-navy);
-  background: var(--admin-background);
-  border-color: var(--admin-sky);
-}
-
-.sidebar-layout--admin .appt-payment .appt-btn:focus-visible {
-  outline: 2px solid var(--admin-blue);
-  outline-offset: 2px;
-}
-
-/* Aviso de adeudo restante */
-
-.appt-payment .appt-items__warning {
-  margin: 0;
-  padding: 11px 13px;
-  color: #92400e;
-  font-size: 13px;
-  line-height: 1.5;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 8px;
-}
-
-/* Responsive */
-
-@media (max-width: 600px) {
-  .appt-payment .appt-items__summary {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .appt-payment .appt-row {
-    grid-template-columns: 1fr;
-  }
-
-  .appt-payment .appt-items__add-action {
-    width: 100%;
-  }
-
-  .appt-payment .appt-items__add-action .appt-btn {
-    width: 100%;
-  }
+.receipt-methods label:has(:focus-visible) { outline: 2px solid #1769aa; outline-offset: 3px; }
+.receipt-feedback { margin: 0; padding: 11px 13px; background: #eff5fb; color: #244e70; font-size: 13px; line-height: 1.45; border-radius: 9px; }
+.receipt-feedback.is-error { background: #fff1ef; color: #992b24; }
+.receipt-feedback.is-paid { background: #e4f6ee; color: #106346; }
+@container (max-width: 320px) {
+  .receipt-amount { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .receipt-methods { grid-template-columns: 1fr; }
+  .receipt-methods label { flex-direction: row; min-height: 42px; }
 }

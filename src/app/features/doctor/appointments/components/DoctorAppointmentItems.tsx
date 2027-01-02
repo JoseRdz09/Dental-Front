@@ -14,12 +14,14 @@ import type { AppointmentFormItem } from "../../../admin/appointments/types/appo
 import { appointmentItemsToFormItems } from "../../../admin/appointments/utils/Datetime";
 import { buildItemRows, getAppointmentError, getEstimatedTotal } from "../../../admin/appointments/utils/appointmentForm";
 import { useAuth } from "../../../auth/hooks/useAuth";
-import { doctorAppointmentDetailsKey, doctorAppointmentsKey } from "../hooks/useDoctorAppointmentUpdates";
+import { useOutletContext } from "react-router-dom";
+import { doctorAppointmentDetailsKey, doctorAppointmentsKey, doctorReadPolicy, type AppointmentsLiveStatus } from "../hooks/doctorAppointmentStream";
 import "../../../admin/appointments/css/Appointmentformmodal.css";
 
 export default function DoctorAppointmentItems({ appointmentId }: { appointmentId: string }) {
   const { activeClinic, user } = useAuth();
   const clinicId = activeClinic?.id;
+  const liveStatus = useOutletContext<AppointmentsLiveStatus>();
   const queryClient = useQueryClient();
   const [pendingItems, setPendingItems] = useState<AppointmentFormItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,8 @@ export default function DoctorAppointmentItems({ appointmentId }: { appointmentI
   const detail = useQuery({
     queryKey: detailKey,
     queryFn: ({ signal }) => getDoctorAppointmentDetail(appointmentId, { signal }),
-    enabled: Boolean(clinicId && user),
+    ...doctorReadPolicy(liveStatus, Boolean(user && clinicId)),
+    refetchOnWindowFocus: (query) => !query.state.error,
     retry: false,
   });
   const options = useQuery({

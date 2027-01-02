@@ -61,7 +61,7 @@
   .appt-items__item-info > span,
   .appt-items__empty p,
   .appt-modal__actions > span,
-  [role="status"]
+  [role="status"]:not(.receipt-feedback)
 ) {
   color: var(--admin-muted);
 }
@@ -138,3 +138,9 @@
   .pay-modal .appt-field :is(input, select),
   .pay-modal .appt-btn, .pay-modal .appt-modal__actions .appt-btn { min-height: 40px; }
 }
+
+.pay-modal .appt-items__item { grid-template-columns: minmax(0, 1fr) auto; }
+.pay-modal .appt-items__item-info span { font-size: 13px; line-height: 1.45; }
+.pay-modal .appt-payment .receipt-amount .appt-btn { min-height: 44px; }
+.pay-modal .appt-modal__actions { position: sticky; bottom: 0; background: var(--admin-surface, white); padding-bottom: 10px; }
+.pay-modal .appt-modal__actions .appt-btn { font-size: 14px; min-height: 42px; }

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getReverb } from "../../../../lib/realtime/reverb";
-import { PRIVATE_SUBSCRIPTION_TIMEOUT_MS, subscribePrivateChannel } from "../../../../lib/realtime/privateChannels";
-import { createRealtimeReadGate } from "../../../../lib/realtime/queryRecovery";
+import { watchPlanAccess } from "../queries/planAccessStream";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { PlanAccessContext } from "../context/PlanAccessContext";
 import { getPlanAccess, planAccessKey } from "../queries/planAccessQuery";
@@ -53,53 +52,9 @@ export function PlanAccessProvider({ children }: { children: ReactNode }) {
     setStream(null);
     if (scope === null || organizationId === undefined) return;
 
-    const channelName = `organizations.${organizationId}.plan-access`;
-    const controller = new AbortController();
-    const prepareRead = createRealtimeReadGate(queryClient, [queryKey], controller.signal);
-    let leave: (() => void) | undefined;
-
-    async function refresh() {
-      await queryClient.cancelQueries({ queryKey, exact: true });
-      if (!controller.signal.aborted) void queryClient.invalidateQueries({ queryKey, exact: true });
-    }
-
-    const setConnected = (connected: boolean) => {
-      if (controller.signal.aborted) return;
-      void prepareRead(connected);
+    return watchPlanAccess(queryClient, queryKey, organizationId, getReverb(), (connected) => {
       setStream({ scope, connected });
-    };
-
-    const pending = getReverb();
-    if (!pending) {
-      setConnected(false);
-      return;
-    }
-
-    const timeout = setTimeout(() => setConnected(false), PRIVATE_SUBSCRIPTION_TIMEOUT_MS);
-    void pending.then((echo) => {
-      if (controller.signal.aborted) return;
-      leave = subscribePrivateChannel(echo, channelName, {
-        event: ".plan-access.changed",
-        onEvent: refresh,
-        onSubscribed: () => {
-          clearTimeout(timeout);
-          setConnected(true);
-        },
-        onUnavailable: () => {
-          clearTimeout(timeout);
-          setConnected(false);
-        },
-      });
-    }).catch(() => {
-      clearTimeout(timeout);
-      setConnected(false);
     });
-
-    return () => {
-      controller.abort();
-      clearTimeout(timeout);
-      leave?.();
-    };
   }, [organizationId, queryClient, queryKey, scope]);
 
   const delay = access.data?.next_check_in_ms;

@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
+import { Navigate, Route, Routes, useMatch } from "react-router-dom";
 import LoadingScreen from "../assets/shared/components/LoadingScreen";
 import ProtectedRoute from "../components/ProtectedRoute.tsx";
 import PlanModuleRoute from "./features/plan-access/components/PlanModuleRoute";
@@ -13,27 +13,55 @@ import AdminLayout from "../app/layouts/AdminLayout.tsx";
 import OwnerLayout from "./layouts/OwnerLayout.tsx";
 import DoctorLayout from "./layouts/DoctorLayout.tsx";
 import { doctorChartPath, doctorPatientsPath, doctorTreatmentFollowupPath, ownerSettingsPath, ownerSupportPath, panelHome } from "./features/auth/panelAccess";
-import PatientsPage from "../app/features/admin/patients/page/PatientsPage.tsx";
-import SettingsPage from "../app/features/settings/pages/SettingsPage.tsx";
-import ClinicsPage from "./features/owner/clinics/pages/ClinicsPage.tsx";
-import Clinicalteam from "./features/owner/clinical-team/pages/ClinicalteamPage.tsx";
-import BillingPage from "./features/owner/Billing/pages/BillingPage.tsx";
-import TreatmentsPage from "./features/owner/treatments/pages/TreatmentsPage.tsx";
-import PaymentsPage from "./features/admin/payment/pages/PaymentsPage.tsx";
-import CashierPage from "./features/admin/cashier/pages/CashierPage";
-import FinancesPage from "./features/owner/finances/pages/FinancesPage.tsx";
-import NotificatiosnPage from "./features/admin/notifications/pages/NotificationsPage.tsx";
-import FolloUpPage from "./features/admin/follow-up/pages/FollowUpPage.tsx";
-import InventoryPage from "./features/owner/inventory/pages/InventoryPage.tsx"
-import WhatsAppTemplatesPage from "./features/owner/watsApp-templates/pages/WhatsAppTemplatesPage.tsx"
-import PrescriptionPage from "./features/doctor/prescription/pages/PrescriptionPage.tsx";
-import DentalChartPage from "./features/doctor/dental-chart/pages/DentalChartPage.tsx";
 
-const DashboardPage = lazy(() => import("./features/admin/dashboard/DashboardPage.tsx"));
-const DoctorAppointmentsPage = lazy(() => import("./features/doctor/appointments/pages/DoctorAppointmentsPage.tsx"));
+const PatientsPage = lazy(() => import("../app/features/admin/patients/page/PatientsPage.tsx"));
+const SettingsPage = lazy(() => import("../app/features/settings/pages/SettingsPage.tsx"));
+const ClinicsPage = lazy(() => import("./features/owner/clinics/pages/ClinicsPage.tsx"));
+const Clinicalteam = lazy(() => import("./features/owner/clinical-team/pages/ClinicalteamPage.tsx"));
+const BillingPage = lazy(() => import("./features/owner/Billing/pages/BillingPage.tsx"));
+const TreatmentsPage = lazy(() => import("./features/owner/treatments/pages/TreatmentsPage.tsx"));
+const PaymentsPage = lazy(() => import("./features/admin/payment/pages/PaymentsPage.tsx"));
+const CashierPage = lazy(() => import("./features/admin/cashier/pages/CashierPage"));
+const FinancesPage = lazy(() => import("./features/owner/finances/pages/FinancesPage.tsx"));
+const NotificatiosnPage = lazy(() => import("./features/admin/notifications/pages/NotificationsPage.tsx"));
+const FolloUpPage = lazy(() => import("./features/admin/follow-up/pages/FollowUpPage.tsx"));
+const InventoryPage = lazy(() => import("./features/owner/inventory/pages/InventoryPage.tsx"));
+const WhatsAppTemplatesPage = lazy(() => import("./features/owner/watsApp-templates/pages/WhatsAppTemplatesPage.tsx"));
+const PrescriptionPage = lazy(() => import("./features/doctor/prescription/pages/PrescriptionPage.tsx"));
+const DentalChartPage = lazy(() => import("./features/doctor/dental-chart/pages/DentalChartPage.tsx"));
+
+const loadDashboard = () => import("./features/admin/dashboard/DashboardPage.tsx");
+const loadDoctorAppointments = () => import("./features/doctor/appointments/pages/DoctorAppointmentsPage.tsx");
 const TreatmentFollowupPage = lazy(() => import("./features/doctor/prescription/pages/TreatmentFollowupPage.tsx"));
 
+// Load only the route code in parallel with session and plan checks. A resolved
+// module can render immediately inside the protected layout without suspending.
+function useAgendaPage(active: boolean, load: () => Promise<{ default: ComponentType }>) {
+  const [page, setPage] = useState<ComponentType | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!active || page || failed) return;
+    let disposed = false;
+    void load().then((module) => {
+      if (!disposed) setPage(() => module.default);
+    }).catch(() => {
+      if (!disposed) setFailed(true);
+    });
+    return () => { disposed = true; };
+  }, [active, failed, load, page]);
+
+  if (page) {
+    const Page = page;
+    return <Page />;
+  }
+  if (failed) return <button type="button" onClick={() => setFailed(false)}>Reintentar carga de agenda</button>;
+  return <LoadingScreen variant="section" />;
+}
+
 export default function AppRouter() {
+  const dashboard = useAgendaPage(Boolean(useMatch("/dashboard")), loadDashboard);
+  const doctorAgenda = useAgendaPage(Boolean(useMatch(panelHome.doctor)), loadDoctorAppointments);
+
   return (
     <AuthProvider>
       <PlanAccessProvider>
@@ -68,7 +96,7 @@ export default function AppRouter() {
               path="/dashboard"
               element={
                 <Suspense fallback={<LoadingScreen variant="section" />}>
-                  <DashboardPage />
+                  {dashboard}
                 </Suspense>
               }
             />
@@ -87,7 +115,7 @@ export default function AppRouter() {
               path={panelHome.doctor}
               element={
                 <Suspense fallback={<LoadingScreen variant="section" />}>
-                  <DoctorAppointmentsPage />
+                  {doctorAgenda}
                 </Suspense>
               }
             />

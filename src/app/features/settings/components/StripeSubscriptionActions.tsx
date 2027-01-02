@@ -196,6 +196,14 @@ export default function StripeSubscriptionActions({ organizationId, isVisible, l
   return (
     <>
       <div className="subscription-card__footer">
+        {billing.private_offer && (
+          <div className="subscription-card__private">
+            <strong>Oferta privada · {billing.private_offer.name}</strong>
+            <p>Disponible hasta el {billing.private_offer.offer_expires_on}.</p>
+            {billing.private_offer.monthly_price && <p>{mxn.format(Number(billing.private_offer.monthly_price))} al mes</p>}
+            {billing.private_offer.annual_price && <p>{mxn.format(Number(billing.private_offer.annual_price))} al año</p>}
+          </div>
+        )}
         {status === "covered" && <p>Podrás contratar un plan en línea cuando termine la vigencia registrada.</p>}
         {outcome === "cancel" && billing.status !== "managed" && !paymentNotice && (
           <p role="status">La contratación quedó sin completar.</p>
@@ -229,7 +237,7 @@ export default function StripeSubscriptionActions({ organizationId, isVisible, l
               <select value={offerKey(offer)} onChange={(event) => setSelected(event.target.value)} disabled={mutation.isPending}>
                 {billing.offers.map((item) => (
                   <option key={offerKey(item)} value={offerKey(item)}>
-                    {item.name} · {item.interval === "month" ? "Mensual" : "Anual"}
+                    {item.offer_expires_on ? "Oferta privada · " : ""}{item.name} · {item.interval === "month" ? "Mensual" : "Anual"}
                   </option>
                 ))}
               </select>
@@ -237,10 +245,20 @@ export default function StripeSubscriptionActions({ organizationId, isVisible, l
             <div className="subscription-card__price" aria-live="polite">
               <strong>{mxn.format(Number(offer.amount))}</strong> / {offer.interval === "month" ? "mes" : "año"}
             </div>
+            {offer.offer_expires_on && (
+              <div className="subscription-card__private">
+                <strong>Oferta exclusiva para tu organización</strong>
+                <p>Contrata hasta el {offer.offer_expires_on}. El precio se mantiene en las renovaciones.</p>
+                <p>Clínicas · {offer.limits?.clinics ?? "Sin límite"}</p>
+                <p>Pacientes por clínica · {offer.limits?.patients ?? "Sin límite"}</p>
+                <p>Integrantes por clínica · {offer.limits?.team_members ?? "Sin límite"}</p>
+                <p>{offer.modules?.join(" · ") || "Sin módulos adicionales"}</p>
+              </div>
+            )}
             {offer.description && <p>{offer.description}</p>}
             <p>La suscripción se renovará automáticamente cada {offer.interval === "month" ? "mes" : "año"}.</p>
             <button className="subscription-card__pay" type="submit" disabled={busy}>
-              {mutation.isPending && mutation.variables?.kind === "checkout" ? "Abriendo el pago…" : "Contratar plan"}
+              {mutation.isPending && mutation.variables?.kind === "checkout" ? "Abriendo el pago…" : offer.offer_expires_on ? "Contratar y pagar" : "Contratar plan"}
             </button>
           </form>
         ) : <p>Por ahora no hay planes disponibles para contratar en línea.</p>)}

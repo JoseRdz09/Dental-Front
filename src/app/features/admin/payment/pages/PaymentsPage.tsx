@@ -1,6 +1,8 @@
-
-import { useEffect, useMemo, useState } from "react";
-import { CircleDollarSign } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowDownWideNarrow, Building2, CalendarClock, CheckCircle2, ChevronLeft, ChevronRight,
+  CircleDollarSign, Info, RefreshCw, Search, Users, Wallet, X,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import LoadingScreen from "../../../../../assets/shared/components/LoadingScreen";
@@ -12,6 +14,7 @@ import {
   type ReceivablesSortBy,
 } from "../hooks/usePatientAccount";
 
+import type { ReceivablePatient } from "../services/patientAccountService";
 import "../css/PaymentPage.css";
 import { usePaymentLiveStatus } from "../hooks/PaymentUpdatesProvider";
 import { useAppointmentLiveStatus } from "../../appointments/hooks/AppointmentUpdatesProvider";
@@ -60,6 +63,7 @@ export default function PaymentsPage() {
   const liveStatus = usePaymentLiveStatus();
   const {
     clinics,
+    activeClinic,
     clinicId,
     selectClinic,
     loading: clinicsLoading,
@@ -105,17 +109,15 @@ export default function PaymentsPage() {
 
   const lastPage = data?.meta.lastPage ?? 1;
   const currentPage = data?.meta.currentPage ?? page;
+  const firstPatient = (currentPage - 1) * (data?.meta.perPage ?? PER_PAGE) + 1;
+  const range = patients.length > 1 ? `${firstPatient}–${firstPatient + patients.length - 1}` : firstPatient;
 
   useEffect(() => {
     if (!isPlaceholderData && data && page !== data.meta.currentPage) setPage(data.meta.currentPage);
   }, [data, isPlaceholderData, page]);
 
-  const pages = useMemo(
-    () => Array.from({ length: lastPage }, (_, index) => index + 1),
-    [lastPage],
-  );
-
-  const oldestDays = data?.oldestAt ? daysSince(data.oldestAt) : null;
+  const pageStart = Math.max(1, Math.min(currentPage - 2, lastPage - 4));
+  const pages = Array.from({ length: Math.min(5, lastPage) }, (_, i) => pageStart + i);
 
   /* ==========================================
      MANEJADORES
@@ -133,6 +135,8 @@ export default function PaymentsPage() {
 
   const handleClinicChange = (id: number) => {
     setPage(1);
+    setCollect(null);
+    setSearch("");
     selectClinic(id);
   };
 
@@ -147,7 +151,7 @@ export default function PaymentsPage() {
   if (clinicsError || clinicId === null) {
     return (
       <section className="pay-page">
-        <p role="alert">
+        <p className="pay-alert" role="alert">
           {clinicsError
             ? "No se pudieron cargar las clínicas."
             : "No hay una clínica disponible."}
@@ -166,290 +170,139 @@ export default function PaymentsPage() {
 
   return (
     <section className="pay-page">
-      {/* HEADER */}
+      <div className="pay-view">
+        <header className="pay-page__header">
+          <h1>Pagos y adeudos</h1>
+          <span className="pay-clinic"><Building2 size={16} aria-hidden /><span>{activeClinic?.name}</span></span>
+        </header>
 
-      <header className="pay-page__header">
-        <div className="pay-page__heading">
-          <h1 className="pay-page__title">Pagos y adeudos</h1>
-
-          <p className="pay-page__description">
-            Pacientes con adeudo en citas completadas.
-          </p>
-        </div>
-
-        {clinics.length > 1 && (
-          <label className="pay-field">
-            <span>Clínica</span>
-
-            <select
-              value={clinicId}
-              onChange={(e) => handleClinicChange(Number(e.target.value))}
-            >
-              {clinics.map((clinic) => (
-                <option key={clinic.id} value={clinic.id}>
-                  {clinic.name}
-                </option>
-              ))}
+        <div className="pay-toolbar">
+          {clinics.length > 1 && (
+            <select aria-label="Cambiar clínica" value={clinicId} onChange={e => handleClinicChange(Number(e.target.value))}>
+              {clinics.map(clinic => <option key={clinic.id} value={clinic.id}>{clinic.name}</option>)}
             </select>
-          </label>
-        )}
-      </header>
-
-      {!canCollect && (
-        <p className="pay-alert" role="status">
-          {cashierStatus.isPending ? "Verificando el turno de caja…" : "Activa la caja para registrar cobros."}{" "}
-          <Link to="/dashboard">Ir al calendario</Link>
-        </p>
-      )}
-
-      {/* ERROR */}
-      {liveStatus === "unavailable" && !isError && (
-        <p role="status">Los adeudos se actualizan cada 30 segundos mientras vuelve la conexión en vivo.</p>
-      )}
-
-      {isError && (
-        <div className="pay-alert" role="alert">
-          <p>No se pudieron cargar las cuentas por cobrar.</p>
-
-          <button type="button" onClick={() => void refetch()}>
-            Reintentar
+          )}
+          <span className="pay-shift" data-active={canCollect} role="status">
+            {cashierStatus.isPending ? "Verificando caja…" : canCollect ? "Caja activa" : "Caja no disponible"}
+          </span>
+          <button type="button" disabled={isFetching} onClick={() => void refetch()} aria-busy={isFetching}>
+            <RefreshCw size={16} aria-hidden /> {isFetching ? "Actualizando…" : "Actualizar"}
           </button>
         </div>
-      )}
 
-      {/* CONTENIDO */}
-
-      {data && !isError && (
-        <>
-          {/* RESUMEN */}
-
-          <div className="pay-summary">
-            <article className="pay-card pay-card--debt">
-              <span>Total por cobrar</span>
-              <strong>{formatCurrency(data.total)}</strong>
-            </article>
-
-            <article className="pay-card">
-              <span>Pacientes con adeudo</span>
-              <strong>{data.patientsCount}</strong>
-            </article>
-
-            <article className="pay-card">
-              <span>Adeudo más antiguo</span>
-              <strong>
-                {oldestDays === null
-                  ? "—"
-                  : `${oldestDays} días`}
-              </strong>
-            </article>
+        {!canCollect && !cashierStatus.isPending && (
+          <div className="pay-alert" role="status">
+            <Info size={18} aria-hidden />
+            {cashierStatus.isError ? (
+              <>No se pudo verificar el turno de caja.
+                <button type="button" onClick={() => void cashierStatus.refetch()}>Reintentar</button>
+              </>
+            ) : (
+              <>Activa la caja para registrar cobros. <Link to="/dashboard">Ir al calendario</Link></>
+            )}
           </div>
+        )}
+        {liveStatus === "unavailable" && !isError && (
+          <div className="pay-alert" role="status">Sin conexión en vivo. Los adeudos se actualizan cada 30 segundos.</div>
+        )}
+        {isError && (
+          <div className="pay-alert" role="alert">
+            No se pudieron cargar las cuentas por cobrar.
+            <button type="button" disabled={isFetching} onClick={() => void refetch()}>Reintentar</button>
+          </div>
+        )}
 
-          {/* SIN ADEUDOS GLOBALES */}
-
-          {data.patientsCount === 0 ? (
-            <div className="pay-empty">
-              <strong>Sin adeudos pendientes</strong>
-              <p>Todas las citas completadas están pagadas.</p>
-            </div>
-          ) : (
-            <>
-              {/* FILTROS */}
-
-              <div className="pay-filters">
-                <label className="pay-field">
-                  <span>Buscar paciente</span>
-
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => handleSearch(e.target.value)}
-                    placeholder="Nombre del paciente..."
-                    autoComplete="off"
-                  />
-                </label>
-
-                <label className="pay-field">
-                  <span>Ordenar por</span>
-
-                  <select
-                    value={sortBy}
-                    onChange={(e) =>
-                      handleSort(e.target.value as ReceivablesSortBy)
-                    }
-                  >
-                    <option value="oldest">Adeudo más antiguo</option>
-                    <option value="amount">Mayor monto</option>
-                    <option value="name">Nombre</option>
-                  </select>
-                </label>
-
-                {isFetching && (
-                  <span className="pay-filters__status" role="status">
-                    Actualizando...
-                  </span>
-                )}
+        {data && !isError && (
+          <>
+            <section className="pay-summary" aria-label="Resumen de la clínica">
+              <div>
+                <h2><Wallet size={18} aria-hidden />Total por cobrar</h2>
+                <strong>{formatCurrency(data.total)}</strong>
+                <span>Citas completadas · MXN</span>
               </div>
+              <div>
+                <h2><Users size={18} aria-hidden />Pacientes con adeudo</h2>
+                <strong>{data.patientsCount}</strong>
+              </div>
+              <div>
+                <h2><CalendarClock size={18} aria-hidden />Adeudo más antiguo</h2>
+                <strong>{data.oldestAt ? ageLabel(data.oldestAt) : "—"}</strong>
+                {data.oldestAt && <time dateTime={data.oldestAt}>{formatDate(data.oldestAt)}</time>}
+              </div>
+            </section>
 
-              {/* LISTA DE PACIENTES */}
-
-              {patients.length === 0 ? (
-                <div className="pay-empty">
-                  <strong>No se encontraron pacientes</strong>
-                  <p>Intenta con otro nombre de búsqueda.</p>
-                </div>
-              ) : (
-                <div className="pay-patients-list">
-                  {patients.map((patient) => (
-                    <article
-                      className="pay-patient-card"
-                      key={patient.patientId}
-                    >
-                      {/* INFORMACIÓN DEL PACIENTE */}
-
-                      <div className="pay-patient">
-                        <div className="pay-patient-avatar">
-                          {getInitials(patient.patientName)}
-                        </div>
-
-                        <div className="pay-patient-info">
-                          <strong className="pay-patient-name">
-                            {patient.patientName}
-                          </strong>
-
-                          <span className="pay-patient-subtitle">
-                            Paciente con saldo pendiente
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* CITAS CON SALDO */}
-
-                      <div className="pay-patient-section">
-                        <span className="pay-label">
-                          CITAS CON SALDO
-                        </span>
-
-                        <strong className="pay-detail-value">
-                          {patient.appointmentsCount}
-                        </strong>
-
-                        <span className="pay-detail">
-                          {patient.appointmentsCount === 1
-                            ? "Cita pendiente"
-                            : "Citas pendientes"}
-                        </span>
-                      </div>
-
-                      {/* ANTIGÜEDAD */}
-
-                      <div className="pay-patient-section">
-                        <span className="pay-label">
-                          ADEUDO DESDE
-                        </span>
-
-                        <strong className="pay-detail-value">
-                          {formatDate(patient.oldestAt)}
-                        </strong>
-
-                        <span className="pay-detail">
-                          Hace {daysSince(patient.oldestAt)} días
-                        </span>
-                      </div>
-
-                      {/* ADEUDO */}
-
-                      <div className="pay-patient-debt">
-                        <span className="pay-label">
-                          TOTAL PENDIENTE
-                        </span>
-
-                        <strong>
-                          {formatCurrency(patient.balance)}
-                        </strong>
-                      </div>
-
-                      {/* ACCIONES */}
-
-                      <div className="pay-patient-actions">
-                        <button
-                          type="button"
-                          className="pay-btn pay-btn--primary"
-                          disabled={!canCollect}
-                          onClick={() =>
-                            setCollect({
-                              id: patient.patientId,
-                              name: patient.patientName,
-                            })
-                          }
-                        >
-                          <CircleDollarSign aria-hidden="true" />
-                          Cobrar
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-
-              {/* PAGINACIÓN */}
-
-              {lastPage > 1 && (
-                <nav
-                  className="pay-pagination"
-                  aria-label="Paginación de pacientes con adeudo"
-                >
-                  <button
-                    type="button"
-                    className="pay-pagination__arrow"
-                    disabled={currentPage <= 1 || isFetching}
-                    onClick={() => setPage((current) => current - 1)}
-                  >
-                    Anterior
-                  </button>
-
-                  <div className="pay-pagination__pages">
-                    {pages.map((pageNumber) => (
-                      <button
-                        key={pageNumber}
-                        type="button"
-                        className={`pay-pagination__page ${
-                          currentPage === pageNumber
-                            ? "is-active"
-                            : ""
-                        }`}
-                        aria-current={
-                          currentPage === pageNumber ? "page" : undefined
-                        }
-                        disabled={isFetching}
-                        onClick={() => setPage(pageNumber)}
-                      >
-                        {pageNumber}
+            {data.patientsCount === 0 ? (
+              <div className="pay-empty" role="status">
+                <CheckCircle2 size={32} aria-hidden />
+                <strong>Sin adeudos pendientes</strong>
+                Todas las citas completadas están pagadas.
+              </div>
+            ) : (
+              <section className="pay-accounts" aria-labelledby="pay-list-title">
+                <div className="pay-filters">
+                  <h2 id="pay-list-title">Cuentas por cobrar <span>{data.meta.total}</span></h2>
+                  <div className="pay-search">
+                    <Search size={17} aria-hidden />
+                    <input type="search" aria-label="Buscar paciente" value={search} autoComplete="off"
+                      placeholder="Buscar paciente" onChange={e => handleSearch(e.target.value)} />
+                    {search && (
+                      <button type="button" aria-label="Limpiar búsqueda" onClick={() => handleSearch("")}>
+                        <X size={16} aria-hidden />
                       </button>
-                    ))}
+                    )}
                   </div>
-
-                  <button
-                    type="button"
-                    className="pay-pagination__arrow"
-                    disabled={currentPage >= lastPage || isFetching}
-                    onClick={() => setPage((current) => current + 1)}
-                  >
-                    Siguiente
-                  </button>
-                </nav>
-              )}
-
-              {/* INFORMACIÓN DE PAGINACIÓN */}
-
-              <div className="pay-pagination__info">
-                Página {currentPage} de {lastPage}
-                {" · "}
-                {data.meta.total} pacientes encontrados
-              </div>
-            </>
-          )}
-        </>
-      )}
+                  <div className="pay-sort">
+                    <ArrowDownWideNarrow size={17} aria-hidden />
+                    <select aria-label="Ordenar por" value={sortBy} onChange={e => handleSort(e.target.value as ReceivablesSortBy)}>
+                      <option value="oldest">Adeudo más antiguo</option>
+                      <option value="amount">Mayor monto</option>
+                      <option value="name">Nombre</option>
+                    </select>
+                  </div>
+                </div>
+                {!patients.length ? (
+                  <div className="pay-empty" role="status">
+                    <Search size={30} aria-hidden />
+                    <strong>No se encontraron pacientes</strong>
+                    Intenta con otro nombre.
+                    <button type="button" onClick={() => handleSearch("")}>Limpiar búsqueda</button>
+                  </div>
+                ) : (
+                  <div className="pay-list" aria-busy={isPlaceholderData}>
+                    <div className="pay-row pay-columns" aria-hidden="true">
+                      <span>Paciente</span><span>Citas con saldo</span><span>Adeudo desde</span><span>Saldo pendiente</span>
+                    </div>
+                    {patients.map(patient => (
+                      <PatientRow key={patient.patientId} patient={patient} disabled={!canCollect || isPlaceholderData}
+                        onCollect={() => setCollect({ id: patient.patientId, name: patient.patientName })} />
+                    ))}
+                    <footer className="pay-footer">
+                      <span role="status">
+                        {isPlaceholderData ? "Actualizando lista…" : (
+                          <>{range} de {data.meta.total} {data.meta.total === 1 ? "paciente" : "pacientes"}</>
+                        )}
+                      </span>
+                      {lastPage > 1 && (
+                        <nav aria-label="Paginación de pacientes con adeudo">
+                          <button type="button" aria-label="Anterior" disabled={currentPage <= 1 || isFetching}
+                            onClick={() => setPage(currentPage - 1)}><ChevronLeft size={17} aria-hidden /></button>
+                          {pages.map(number => (
+                            <button key={number} type="button" aria-current={currentPage === number ? "page" : undefined}
+                              disabled={isFetching} onClick={() => setPage(number)}>{number}</button>
+                          ))}
+                          <span>Página {currentPage} de {lastPage}</span>
+                          <button type="button" aria-label="Siguiente" disabled={currentPage >= lastPage || isFetching}
+                            onClick={() => setPage(currentPage + 1)}><ChevronRight size={17} aria-hidden /></button>
+                        </nav>
+                      )}
+                    </footer>
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </div>
 
       {/* MODAL DE COBRO */}
 
@@ -464,5 +317,39 @@ export default function PaymentsPage() {
         />
       )}
     </section>
+  );
+}
+
+function ageLabel(iso: string) {
+  const days = daysSince(iso);
+  return days === 0 ? "Menos de 1 día" : days === 1 ? "1 día" : days + " días";
+}
+
+function PatientRow({ patient, disabled, onCollect }: {
+  patient: ReceivablePatient;
+  disabled: boolean;
+  onCollect: () => void;
+}) {
+  return (
+    <article className="pay-row pay-account">
+      <h3><span aria-hidden>{getInitials(patient.patientName)}</span>{patient.patientName}</h3>
+      <div className="pay-visits">
+        <span className="pay-mobile-label">Citas con saldo</span>
+        {patient.appointmentsCount} {patient.appointmentsCount === 1 ? "cita" : "citas"}
+      </div>
+      <div className="pay-age">
+        <span className="pay-mobile-label">Adeudo desde</span>
+        <time dateTime={patient.oldestAt}>{formatDate(patient.oldestAt)}</time>
+        <small>{ageLabel(patient.oldestAt)}</small>
+      </div>
+      <div className="pay-amount">
+        <span className="pay-mobile-label">Saldo pendiente</span>
+        <strong>{formatCurrency(patient.balance)}</strong>
+      </div>
+      <button type="button" className="pay-collect" disabled={disabled} onClick={onCollect}
+        aria-label={"Cobrar a " + patient.patientName}>
+        <CircleDollarSign size={17} aria-hidden /> Cobrar
+      </button>
+    </article>
   );
 }

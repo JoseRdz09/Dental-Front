@@ -1,3 +1,4 @@
+import { initialCalendarRange } from "../../../admin/appointments/utils/calendarRange";
 import { useEffect, useRef, useState } from "react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
@@ -7,7 +8,8 @@ import { getStatusStyle } from "../../../admin/appointments/constants/Appointmen
 import { getDoctorAppointments } from "../../../admin/appointments/services/appointmentService";
 import type { Appointment, AppointmentRange } from "../../../admin/appointments/types/appointment";
 import { useAuth } from "../../../auth/hooks/useAuth";
-import { doctorAppointmentsKey, useDoctorAppointmentUpdates } from "../hooks/useDoctorAppointmentUpdates";
+import { useOutletContext } from "react-router-dom";
+import { doctorAppointmentsKey, doctorReadPolicy, type AppointmentsLiveStatus } from "../hooks/doctorAppointmentStream";
 import DoctorAppointmentItems from "../components/DoctorAppointmentItems";
 import "../css/DoctorAppointmentsPage.css";
 
@@ -103,25 +105,21 @@ function AppointmentDetails({ appointment, onClose }: { appointment: Appointment
 export default function DoctorAppointmentsPage() {
   const { activeClinic, user } = useAuth();
   const clinicId = activeClinic?.id;
-  const liveStatus = useDoctorAppointmentUpdates(user?.id, clinicId);
-  const [range, setRange] = useState<AppointmentRange>();
+  const liveStatus = useOutletContext<AppointmentsLiveStatus>();
+  const [range, setRange] = useState<AppointmentRange>(initialCalendarRange);
   const [selectedId, setSelectedId] = useState<string>();
   const appointments = useQuery({
     queryKey: [...doctorAppointmentsKey(user?.id, clinicId), range],
-    queryFn: user && clinicId && range
+    queryFn: user && clinicId
       ? ({ signal }) => getDoctorAppointments(clinicId, range.start, range.end, { signal })
       : skipToken,
-    enabled: liveStatus !== "connecting",
-    staleTime: 30_000,
+    ...doctorReadPolicy(liveStatus, Boolean(user && clinicId)),
     refetchOnWindowFocus: (query) => !isAccessError(query.state.error),
-    refetchOnReconnect: false,
-    refetchInterval: (query) =>
-      liveStatus === "unavailable" && !isAccessError(query.state.error) ? 30_000 : false,
     retry: (count, error) => count < 1 && !isAccessError(error),
   });
 
   const accessDenied = isAccessError(appointments.error);
-  const visibleAppointments = accessDenied ? [] : appointments.data ?? [];
+  const visibleAppointments = accessDenied || liveStatus === "connecting" ? [] : appointments.data ?? [];
   const selected = visibleAppointments.find(({ id }) => id === selectedId);
 
   useEffect(() => {
@@ -137,7 +135,7 @@ export default function DoctorAppointmentsPage() {
       )}
       {liveStatus === "unavailable" && appointments.isSuccess && (
         <div className="doctor-appointments__notice" role="status">
-          <span>Conexión en vivo interrumpida. La agenda se actualiza cada 30 segundos. </span>
+          <span>Sin conexión en vivo. Actualiza la agenda para consultar cambios. </span>
           <button type="button" disabled={appointments.isFetching} onClick={() => void appointments.refetch()}>Actualizar</button>
         </div>
       )}

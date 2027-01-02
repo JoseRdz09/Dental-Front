@@ -9,9 +9,9 @@ const MIN_STATS_INTERVAL = 1_000;
 
 export function appointmentListPolicy(connected: boolean) {
   return {
-    staleTime: connected ? Infinity : APPOINTMENT_POLL_INTERVAL,
+    staleTime: APPOINTMENT_POLL_INTERVAL,
     gcTime: CACHE_TIME,
-    refetchOnReconnect: false,
+    refetchOnReconnect: !connected,
   } as const;
 }
 

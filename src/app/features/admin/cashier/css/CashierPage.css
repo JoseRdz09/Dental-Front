@@ -2,7 +2,6 @@
   --cashier-primary: #176353;
   --cashier-tint: #f2f8f5;
   --cashier-accent: #e1f1eb;
-  --cashier-heading-tint: #eaf5ef;
   --cashier-hover: #edf7f4;
   --cashier-hover-border: #a9cfc2;
   --cashier-selected: #f0f9f5;
@@ -13,7 +12,6 @@
   --cashier-primary: var(--admin-blue, #1769aa);
   --cashier-tint: #eef5fc;
   --cashier-accent: #dfeefa;
-  --cashier-heading-tint: #e7f2fc;
   --cashier-hover: #edf5fd;
   --cashier-hover-border: #a6c7e4;
   --cashier-selected: #eef6ff;
@@ -29,7 +27,6 @@
 }
 
 .cashier-page :is(h1, h2, p), .cashier-dialog :is(h2, p) { margin: 0; }
-.cashier-page h1 { font-size: 1.5rem; }
 .cashier-card h2, .cashier-dialog h2 { font-size: 1.13rem; overflow-wrap: anywhere; }
 .cashier-muted { color: var(--admin-muted, #51616a); font-size: .91rem; }
 
@@ -43,12 +40,11 @@
 
 .cashier-toolbar {
   justify-content: flex-start;
-  align-items: end;
-  padding: 1rem;
+  align-items: center;
 }
 
-.cashier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
-.cashier-card, .cashier-toolbar, .cashier-dialog {
+.cashier-grid { display: grid; gap: .75rem; }
+.cashier-card, .clinic-cashier-status .cashier-toolbar, .cashier-dialog {
   background: var(--admin-surface, #fff);
   border: 1px solid var(--admin-border, #dbe3e6);
   border-radius: .75rem;
@@ -76,8 +72,8 @@
 :is(.cashier-page, .cashier-dialog) .cashier-primary { background: var(--cashier-primary); border-color: var(--cashier-primary); color: #fff; }
 .cashier-notice, .cashier-error { padding: .7rem .85rem; border-radius: .4rem; background: #fff5dc; color: #794a13; }
 .cashier-error { background: #fcebec; color: #8a2830; }
-.cashier-dialog { max-width: min(35rem, calc(100vw - 2rem)); width: 100%; padding: 1.2rem; color: var(--admin-navy, #142b3a); }
-.cashier-dialog::backdrop { background: rgb(20 43 58 / 52%); }
+.cashier-dialog { max-height: 92dvh; max-width: min(41rem, calc(100vw - 2rem)); width: 100%; padding: 1.2rem; color: var(--admin-navy, #142b3a); }
+.cashier-dialog::backdrop { background: rgb(12 31 48 / 50%); backdrop-filter: blur(4px); }
 .cashier-dialog form { display: grid; gap: .85rem; }
 .cashier-dialog fieldset { display: grid; gap: .7rem; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .cashier-dialog .cashier-count-confirm { display: flex; align-items: center; gap: .55rem; }
@@ -99,32 +95,26 @@
 .cashier-overdue li { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
 .cashier-dialog h3 { margin: .35rem 0 0; font-size: 1rem; }
 
-.cashier-workspace {
-  gap: clamp(.85rem, 2vw, 1.25rem);
-}
-
-.cashier-workspace .cashier-heading {
-  padding: clamp(1rem, 2vw, 1.5rem);
-  background: linear-gradient(115deg, var(--cashier-heading-tint), #fff 76%);
-  border: 1px solid var(--admin-border, #dbe3e6);
-  border-radius: 1rem;
-}
-
-.cashier-heading-title { display: flex; align-items: center; gap: .9rem; min-inline-size: 0; }
-.cashier-workspace h1 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -.025em; }
-.cashier-heading-title p { margin-block-start: .25rem; overflow-wrap: anywhere; }
-
-.cashier-heading-icon {
-  display: grid;
+.cashier-heading { flex-wrap: nowrap; }
+.cashier-heading h1 {
   flex: none;
-  place-items: center;
-  color: var(--cashier-primary);
-  background: var(--cashier-accent);
-  border-radius: .75rem;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.7px;
 }
-
-.cashier-heading-icon { inline-size: 3rem; block-size: 3rem; }
-.cashier-heading > label { inline-size: min(100%, 16rem); }
+.cashier-clinic-badge {
+  min-width: 0;
+  padding: .5rem .8rem;
+  border: 1px solid var(--cashier-hover-border);
+  border-radius: .65rem;
+  background: var(--cashier-tint);
+  color: var(--cashier-primary);
+  font-size: .85rem;
+  font-weight: 650;
+}
+.cashier-clinic-badge svg { flex: none; }
+.cashier-page .cashier-page-toolbar .cashier-clinic-picker { width: min(100%, 16rem); font-size: .86rem; }
 .cashier-page-toolbar { justify-content: space-between; border-radius: .9rem; }
 .cashier-date-field { display: grid; gap: .3rem; min-width: 0; font-size: .86rem; font-weight: 650; }
 .cashier-date-field input { inline-size: 100%; box-sizing: border-box; }
@@ -142,13 +132,9 @@
 
 .cashier-date-value svg { flex: none; color: var(--cashier-primary); }
 
-.cashier-workspace .cashier-card { border-radius: .95rem; padding: clamp(.9rem, 2vw, 1.25rem); align-content: stretch; grid-auto-rows: max-content; }
-.cashier-workspace .cashier-card-heading { align-items: start; }
 .cashier-register-title { min-width: 0; display: grid; gap: .25rem; }
 .cashier-register-title p { font-size: .83rem; }
 .cashier-state[data-state] { font-weight: 650; border-radius: 1rem; }
-.cashier-state[data-state="closed"] { background: #e7f5eb; color: #245e38; }
-.cashier-state[data-state="open"] { background: #e7f2fc; color: #21577c; }
 .cashier-state[data-state="idle"] { background: #edf0f2; color: #445763; }
 
 .cashier-card-total {
@@ -157,9 +143,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: .5rem;
-  padding: .65rem .75rem;
-  border-radius: .7rem;
-  background: var(--cashier-tint);
+  font-variant-numeric: tabular-nums;
 }
 
 .cashier-card-total > div { display: grid; gap: .15rem; }
@@ -221,7 +205,7 @@
   outline-offset: 3px;
 }
 
-.cashier-dialog:is(.cashier-opening-dialog, .cashier-schedules-dialog) {
+.cashier-dialog {
   border-radius: 1rem;
   box-shadow: 0 20px 60px rgb(20 43 58 / 20%);
   max-block-size: min(90dvh, 52rem);
@@ -317,7 +301,7 @@
   accent-color: var(--cashier-primary);
 }
 
-.cashier-dialog .cashier-schedule-toggle { background: #f5f8f7; }
+.cashier-dialog .cashier-schedule-toggle { background: var(--cashier-tint); }
 .cashier-dialog .cashier-schedule-toggle input {
   appearance: none;
   display: grid;
@@ -337,6 +321,163 @@
 .cashier-dialog .cashier-schedule-toggle input:checked { background: var(--cashier-primary); justify-items: end; }
 
 @media (max-width: 44rem) {
-  .cashier-schedules-content:has(.cashier-schedules-list) { grid-template-columns: 1fr; }
+  .cashier-schedules-content:has(.cashier-schedules-list) { grid-template-columns: minmax(0, 1fr); }
   .cashier-schedules-header, .cashier-schedules-content { padding: .9rem; }
+}
+
+.cashier-workspace {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cashier-clinic-badge, .cashier-calendar, .cashier-list-heading, .cashier-filters,
+.cashier-overview h2, .cashier-distribution dt, .cashier-record summary,
+.cashier-page button, .cashier-dialog button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.cashier-page button, .cashier-dialog button {
+  justify-content: center;
+  font-size: .86rem;
+  border-radius: .65rem;
+  transition: background-color .16s, border-color .16s;
+}
+:is(.cashier-page, .cashier-dialog) button:hover:enabled { background: var(--cashier-hover); border-color: var(--cashier-hover-border); }
+:is(.cashier-page, .cashier-dialog) button.cashier-primary:hover:enabled {
+  background: color-mix(in srgb, var(--cashier-primary), black 14%);
+}
+:is(.cashier-page, .cashier-dialog) :is(input:not([type="radio"], [type="checkbox"]), select) { width: 100%; box-sizing: border-box; }
+.cashier-page .cashier-calendar { gap: 0; }
+.cashier-calendar button:first-child { border-radius: .65rem 0 0 .65rem; }
+.cashier-calendar button:last-child { border-radius: 0 .65rem .65rem 0; }
+.cashier-calendar .cashier-date-field input { border-radius: 0; border-inline: 0; }
+.cashier-calendar :focus-visible { z-index: 1; }
+.cashier-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 2rem;
+  background: linear-gradient(115deg, #102940, #123955 64%, #154852);
+  color: white;
+  border-radius: 1.1rem;
+  padding: clamp(1.25rem, 3cqi, 2rem);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 16px #122e4510;
+}
+.cashier-balance h2, .cashier-balance span, .cashier-distribution dt {
+  font-size: .86rem;
+  font-weight: 500;
+  color: #d4e6f1;
+}
+.cashier-balance strong { display: block; font-size: clamp(1.65rem, 3.3cqi, 2.35rem); letter-spacing: -.035em; }
+.cashier-distribution > div { display: flex; background: #ffffff24; height: .5rem; border-radius: 1rem; overflow: hidden; }
+.cashier-distribution dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin: 1.25rem 0 0; gap: 1rem; }
+.cashier-distribution dd { font-size: 1.12rem; font-weight: 650; margin: .25rem 0 0; }
+.cashier-list-heading { justify-content: space-between; flex-wrap: wrap; margin-top: .45rem; }
+.cashier-list-heading h2 { font-size: 1.14rem; }
+.cashier-list-heading h2 span { font-size: .82rem; padding: .2rem .5rem; background: var(--cashier-accent); color: var(--cashier-primary); border-radius: 2rem; }
+.cashier-filters { flex-wrap: wrap; font-size: .86rem; }
+.cashier-filters label { position: relative; flex: 1 1 13rem; min-width: 0; }
+.cashier-filters label svg { position: absolute; top: .75rem; left: .75rem; color: #596e7b; }
+.cashier-filters label input { padding-left: 2.2rem; font-weight: 400; }
+.cashier-filters select { flex: 1 1 11rem; }
+.cashier-card {
+  padding: 1.15rem;
+  border-radius: 1rem;
+  box-shadow: 0 3px 10px #19385306;
+}
+.cashier-card[data-state] { grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, 1.3fr); align-items: center; }
+.cashier-card .cashier-card-heading { justify-content: start; }
+.cashier-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  color: var(--cashier-primary);
+  background: var(--cashier-accent);
+  font-weight: 700;
+  font-size: .88rem;
+}
+.cashier-register-title { flex: 1 1 9rem; }
+.cashier-register-title h2 { font-size: 1rem; }
+.cashier-state[data-state]::before { content: ""; display: inline-block; width: .44rem; height: .44rem; border-radius: 50%; background: currentColor; margin-right: .35rem; vertical-align: .07rem; }
+.cashier-state[data-state="open"] { color: #08654f; background: #dcf8ec; }
+.cashier-state[data-state="closed"] { color: #475f78; background: #eef3fa; }
+.cashier-card-total { align-items: end; justify-content: start; }
+.cashier-card-total > span { padding-bottom: .23rem; }
+.cashier-card-actions { grid-column: 3; grid-row: 1; justify-content: end; }
+.cashier-record { grid-column: 1 / -1; border-top: 1px solid var(--admin-border, #e5ebef); }
+.cashier-record summary {
+  cursor: pointer;
+  color: var(--cashier-primary);
+  font-weight: 650;
+  font-size: .86rem;
+  padding-top: .85rem;
+  flex-wrap: wrap;
+}
+.cashier-record summary::-webkit-details-marker { display: none; }
+.cashier-record[open] summary svg { transform: rotate(180deg); }
+.cashier-record summary:hover { text-decoration: underline; }
+.cashier-record .cashier-payment-methods { margin-block: 1rem; }
+.cashier-record .cashier-details > div { padding: .45rem .65rem; background: var(--cashier-tint); border: none; border-radius: .4rem; }
+.cashier-record .cashier-audit > div { background: transparent; padding-block: .1rem; }
+.cashier-empty { display: flex; justify-content: center; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.clinic-cashier-status .cashier-toolbar { border-left: 4px solid var(--cashier-primary); background: var(--cashier-tint); }
+@container (max-width: 54rem) {
+  .cashier-card[data-state] { grid-template-columns: minmax(0, 1fr); }
+  .cashier-card-actions { grid-column: 1; grid-row: auto; justify-content: start; }
+  .cashier-card-total { justify-content: space-between; align-items: center; }
+  .cashier-overview { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+@container (max-width: 34rem) {
+  .cashier-heading h1 { font-size: 19px; }
+  .cashier-clinic-badge { padding: .4rem .55rem; font-size: .8rem; }
+  .cashier-page .cashier-page-toolbar .cashier-clinic-picker, .cashier-calendar, .cashier-toolbar-actions, .cashier-filters { width: 100%; }
+  .cashier-calendar label, .cashier-toolbar-actions button, .cashier-card-actions button { flex: 1 1 auto; }
+  .cashier-distribution dl { grid-template-columns: minmax(0, 1fr); gap: .65rem; margin-top: 1rem; }
+  .cashier-distribution dl > div { display: flex; justify-content: space-between; gap: .5rem; }
+  .cashier-distribution dd { margin: 0; font-size: .95rem; }
+  .cashier-overdue li { flex-wrap: wrap; }
+  .cashier-card { padding: .95rem; }
+}
+
+.cashier-dialog { line-height: 1.4; overscroll-behavior: contain; overflow-wrap: anywhere; }
+.cashier-dialog :is(form, label, fieldset, .cashier-schedule-form) { min-width: 0; }
+.cashier-operation-heading, .cashier-authorization { display: flex; align-items: center; gap: .65rem; }
+.cashier-operation-heading { border-bottom: 1px solid #dee6ec; padding-bottom: 1rem; }
+.cashier-dialog label .cashier-muted, .cashier-operation-heading p { font-size: .82rem; font-weight: 450; }
+.cashier-dialog .cashier-differences {
+  border: none;
+  background: var(--cashier-tint);
+  padding: .85rem;
+  border-radius: .65rem;
+  font-size: .85rem;
+}
+.cashier-differences dd { font-weight: 650; color: var(--cashier-primary); }
+.cashier-differences dd[data-mismatch="true"] { color: #974012; }
+.cashier-authorization svg { color: var(--cashier-primary); }
+.cashier-credentials { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.cashier-dialog .cashier-actions {
+  display: flex;
+  gap: .55rem;
+  flex-wrap: wrap;
+  border-top: 1px solid #dee6ec;
+  padding-top: .9rem;
+}
+.cashier-dialog .cashier-count-confirm input { width: 1.15rem; height: 1.15rem; padding: 0; accent-color: var(--cashier-primary); }
+.cashier-schedules-content { background: #f6f9fb; }
+.cashier-schedules-list li, .cashier-schedule-form { background: white; }
+.cashier-schedules-content .cashier-reconciliation-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 42rem) {
+  .cashier-dialog:not(.cashier-schedules-dialog) .cashier-reconciliation-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cashier-reconciliation-fields label { grid-template-rows: 1fr auto auto; align-items: end; }
+}
+@media (max-width: 33rem) {
+  .cashier-dialog { padding: 1rem; }
+  .cashier-credentials, .cashier-schedules-content .cashier-reconciliation-fields { grid-template-columns: minmax(0, 1fr); }
+  .cashier-dialog .cashier-actions button { flex: 1 1 auto; }
+  .cashier-dialog :is(label input, label select) { font-size: 1rem; }
 }

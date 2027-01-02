@@ -61,6 +61,8 @@ export function useAppointmentUpdates(clinicId: number | null): LiveStatus {
       setStatus("unavailable");
     }
 
+    // The calendar reads immediately. Reconcile any changes missed before subscription.
+    void prepareRead(false);
     setStatus("connecting");
     const initialTimeout = setTimeout(markUnavailable, PRIVATE_SUBSCRIPTION_TIMEOUT_MS);
 

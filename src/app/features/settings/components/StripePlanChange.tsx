@@ -157,7 +157,7 @@ export default function StripePlanChange({ organizationId, canChange, pendingUpg
       {canChange && !pendingUpgrade && !pendingDowngrade && (
         <button className="billing-action" type="button" onClick={openOptions} disabled={blocked} aria-haspopup="dialog">
           <span className="billing-action__icon"><ArrowUpDown size={19} aria-hidden="true" /></span>
-          <span><strong>Cambiar plan</strong><small>Compara opciones y precios</small></span>
+          <span><strong>Cambiar plan</strong><small>Consulta ofertas privadas y precios</small></span>
           <ChevronRight size={18} aria-hidden="true" />
         </button>
       )}
@@ -219,6 +219,7 @@ export default function StripePlanChange({ organizationId, canChange, pendingUpg
                             <span className="stripe-plan-option__body">
                               <span className="stripe-plan-option__direction">{offer.direction === "up" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
                                 {offer.direction === "up" ? "Subir de plan" : "Bajar de plan"}</span>
+                              {offer.offer_expires_on && <span className="stripe-plan-option__description">Oferta privada hasta el {offer.offer_expires_on}</span>}
                               <strong>{offer.name}</strong>
                               <span className="stripe-plan-option__price">{money.format(Number(offer.amount))} <small>/ {intervalLabel[offer.interval]}</small></span>
                               {offer.description && <span className="stripe-plan-option__description">{offer.description}</span>}

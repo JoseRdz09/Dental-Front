@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { subscribePrivateChannel, type PrivateConnection } from "../src/lib/realtime/privateChannels.ts";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { PRIVATE_SUBSCRIPTION_TIMEOUT_MS, subscribePrivateChannel, type PrivateConnection } from "../src/lib/realtime/privateChannels.ts";
+import { watchPlanAccess } from "../src/app/features/plan-access/queries/planAccessStream.ts";
 
 function connection() {
   const channels = new Map<string, {
@@ -42,6 +44,71 @@ function consumer() {
     received, counts: () => ({ connected, unavailable }),
   };
 }
+
+test("plan-access hace una lectura inicial y recupera solo al reconectar o cambiar el plan", async (t) => {
+  const mock = connection();
+  const client = new QueryClient();
+  const queryKey = ["plan-access", 10, "owner", 1];
+  let requests = 0;
+  const options = { queryKey, staleTime: Infinity, queryFn: async () => ++requests };
+  client.setQueryData(queryKey, 0);
+  const observer = new QueryObserver(client, { ...options, enabled: false });
+  const unsubscribe = observer.subscribe(() => {});
+  const stop = watchPlanAccess(client, queryKey, 1, Promise.resolve(mock.echo), () => {
+    observer.setOptions({ ...options, enabled: true });
+  });
+  t.after(() => { stop(); unsubscribe(); client.clear(); });
+
+  await delay(0);
+  assert.equal(requests, 0);
+  const channel = mock.channels.get("organizations.1.plan-access")!;
+  channel.subscribed();
+  channel.subscribed();
+  await delay(0);
+  assert.equal(requests, 1);
+  channel.events.get(".plan-access.changed")!({});
+  await delay(0);
+  assert.equal(requests, 2);
+  channel.unavailable();
+  channel.subscribed();
+  await delay(0);
+  assert.equal(requests, 3);
+});
+
+test("plan-access habilita HTTP de inmediato sin Reverb o si falla el canal", async () => {
+  const client = new QueryClient();
+  const states: boolean[] = [];
+  const start = (pending: Promise<PrivateConnection> | null) =>
+    watchPlanAccess(client, ["plan-access"], 1, pending, connected => states.push(connected));
+  start(null)();
+  assert.deepEqual(states, [false]);
+  const stop = start(Promise.reject(new Error("Sin conexión")));
+  await delay(0);
+  stop();
+  assert.deepEqual(states, [false, false]);
+});
+
+test("plan-access limita la espera, recupera una conexión tardía e ignora el canal desmontado", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const mock = connection();
+  const client = new QueryClient();
+  const states: boolean[] = [];
+  const start = () => watchPlanAccess(client, ["plan-access"], 1, Promise.resolve(mock.echo),
+    connected => states.push(connected));
+  start()();
+  const stop = start();
+  await Promise.resolve();
+  t.mock.timers.tick(PRIVATE_SUBSCRIPTION_TIMEOUT_MS - 1);
+  assert.deepEqual(states, []);
+  t.mock.timers.tick(1);
+  assert.deepEqual(states, [false]);
+  const channel = mock.channels.get("organizations.1.plan-access")!;
+  channel.subscribed();
+  stop();
+  channel.unavailable();
+  t.mock.timers.tick(PRIVATE_SUBSCRIPTION_TIMEOUT_MS);
+  assert.deepEqual(states, [false, true]);
+});
 
 test("comparte canal y eventos; retirar un consumidor no desconecta al otro", async () => {
   const mock = connection();

@@ -39,12 +39,8 @@ export default function PatientSection({
     <section className="appt-section">
       <SectionHeading
         number="01"
-        title="Información del paciente"
-        description={
-          patientLocked
-            ? "El paciente no se puede cambiar una vez creada la cita."
-            : "Selecciona al paciente y al responsable."
-        }
+        title="Paciente y dentista"
+        description=""
       />
 
       <div className="appt-field">

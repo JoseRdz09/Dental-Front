@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { formatCurrency } from "../utils/appointmentForm";
 import "../css/ConfirmZeroModal.css";
 
 interface Props {
@@ -35,10 +36,10 @@ export default function ConfirmZeroModal({
         onCancel();
       }}
     >
-      <h3 id="appt-confirm-title">¿Completar la cita en $0.00?</h3>
+      <h3 id="appt-confirm-title">{total > 0 ? "¿Completar sin cobrar?" : "¿Completar la cita sin costo?"}</h3>
       <p>
         {total > 0
-          ? `No se registrará ningún cobro y quedará un adeudo de $${total.toFixed(2)}. `
+          ? `Quedará pendiente el total de ${formatCurrency(total)}. `
           : "La cita no tiene costo. "}
         Después no podrás modificar la cita.
       </p>
@@ -57,7 +58,7 @@ export default function ConfirmZeroModal({
           className="appt-btn appt-btn--primary"
           onClick={onConfirm}
         >
-          Sí, completar en $0
+          {total > 0 ? "Completar sin cobrar" : "Completar cita"}
         </button>
       </div>
     </dialog>

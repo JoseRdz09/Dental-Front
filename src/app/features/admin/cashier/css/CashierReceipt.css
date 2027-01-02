@@ -30,3 +30,22 @@
 .cashier-receipt__applications > li { padding-inline-start: .6em; margin-block: .12em; }
 .cashier-receipt__amount > :last-child { flex-shrink: 0; white-space: nowrap; }
 .cashier-receipt :is(td, th, dd, dt, li, .cashier-receipt__heading) { overflow-wrap: anywhere; }
+
+/* La impresión usa una copia del recibo fuera del diálogo. */
+.cashier-receipt-dialog .cashier-receipt__heading {
+  background: var(--cashier-tint);
+  color: var(--cashier-primary);
+  text-align: center;
+  border: 0;
+  border-radius: .8rem;
+  padding: 1rem;
+}
+.cashier-receipt-dialog .cashier-receipt section { margin-top: 1.25rem; }
+.cashier-receipt-dialog .cashier-receipt section > :not(h2) { font-size: .94em; line-height: 1.45; }
+.cashier-receipt-dialog .cashier-receipt__payments > li { padding-block: .65rem; }
+.cashier-receipt-dialog .cashier-print-actions {
+  position: sticky;
+  bottom: -1.2rem;
+  background: white;
+  padding-bottom: 1rem;
+}

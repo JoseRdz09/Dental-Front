@@ -1,14 +1,24 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
+import LoadingScreen from "../../../../assets/shared/components/LoadingScreen";
 import { Link, useMatch } from "react-router-dom";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { ownerSettingsPath, ownerSupportPath } from "../../auth/panelAccess";
 import ModalsBlocked from "../../alertplans/components/ModalsBlocked";
-import SettingsPage from "../../settings/pages/SettingsPage";
 import { usePlanAccess } from "../hooks/usePlanAccess";
 import StripeRenewalNotice from "./StripeRenewalNotice";
 import "../css/PanelSubscriptionContent.css";
 
+const SettingsPage = lazy(() => import("../../settings/pages/SettingsPage"));
+
 export default function PanelSubscriptionContent({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<LoadingScreen variant="section" />}>
+      <SubscriptionAccess>{children}</SubscriptionAccess>
+    </Suspense>
+  );
+}
+
+function SubscriptionAccess({ children }: { children: ReactNode }) {
   const { role, activeClinic } = useAuth();
   const settingsRoute = useMatch({ path: ownerSettingsPath, end: true });
   const clinicsRoute = useMatch({ path: "/clinics", end: true });

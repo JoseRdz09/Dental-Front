@@ -8,7 +8,7 @@ import {
 
 import * as authService from "./services/authServices";
 import { api } from "../../../lib/axios";
-import { disconnectReverb } from "../../../lib/realtime/reverb";
+import { disconnectReverb, getReverb } from "../../../lib/realtime/reverb";
 import { planAccessKey } from "../plan-access/queries/planAccessQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -169,6 +169,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Recuperar sesión
   useEffect(() => {
     let active = true;
+    // Adelantar el socket en paralelo con la sesión. El canal privado se
+    // autoriza después, cuando conocemos el usuario y la organización.
+    if (window.location.pathname !== "/login") void getReverb()?.catch(() => undefined);
 
     authService
       .getCurrentUser()
@@ -183,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         if (active) {
+          disconnectReverb();
           setUser(null);
           setActiveOrganizationState(null);
           setActiveClinicState(null);
@@ -204,7 +208,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (
       credentials: LoginCredentials
     ): Promise<LoginResponse> => {
-      const response = await authService.login(credentials);
+      void getReverb()?.catch(() => undefined);
+      const response = await authService.login(credentials).catch((error) => {
+        disconnectReverb();
+        throw error;
+      });
 
       initializeUser({
         ...response.user,

@@ -7,7 +7,7 @@ import {
   usePatientAccount,
   usePatientPaymentActions,
 } from "../hooks/usePatientAccount";
-import { toCents } from "./AppointmentPaymentFields";
+import AppointmentPaymentFields, { paymentCents, toCents } from "./AppointmentPaymentFields";
 import { usePaymentLiveStatus } from "../hooks/PaymentUpdatesProvider";
 import { isCashierShiftError } from "../../cashier/services/cashierApi";
 import "../css/PaymentModal.css";
@@ -16,15 +16,11 @@ interface Props {
   clinicId: number;
   patientId: number;
   patientName?: string;
+  appointmentId?: number;
+  parentToasterId?: string;
   onClose: () => void;
   onCashierUnavailable: () => Promise<unknown>;
 }
-
-const METHODS: { value: PaymentMethod; label: string }[] = [
-  { value: "cash", label: "Efectivo" },
-  { value: "card", label: "Tarjeta" },
-  { value: "transfer", label: "Transferencia" },
-];
 
 const ALL = "all";
 
@@ -69,6 +65,8 @@ export default function PatientPaymentModal({
   clinicId,
   patientId,
   patientName,
+  appointmentId,
+  parentToasterId,
   onClose,
   onCashierUnavailable,
 }: Props) {
@@ -82,7 +80,7 @@ export default function PatientPaymentModal({
   const liveStatus = usePaymentLiveStatus();
   const submitting = useRef(false);
 
-  const [target, setTarget] = useState<string>(ALL);
+  const [target, setTarget] = useState<string>(appointmentId == null ? ALL : String(appointmentId));
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [reference, setReference] = useState("");
@@ -103,8 +101,7 @@ export default function PatientPaymentModal({
     target === ALL ? null : debts.find((d) => String(d.id) === target) ?? null;
 
   const maxCents = toCents(target === ALL ? (account?.totalDebt ?? 0) : (selected?.balance ?? 0));
-  const typedCents = amount.trim() === "" ? 0 : toCents(amount);
-  const remainingCents = Math.max(maxCents - typedCents, 0);
+  const typedCents = paymentCents(amount);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -132,7 +129,8 @@ export default function PatientPaymentModal({
         idempotencyKey,
       });
 
-      toast.success("El pago se registró correctamente.");
+      toast.success(`Pago registrado · ${formatCurrency(typedCents / 100)}`,
+        parentToasterId ? { toasterId: parentToasterId } : undefined);
       onClose();
     } catch (err) {
       console.error("Error al registrar el pago:", err);
@@ -156,7 +154,7 @@ export default function PatientPaymentModal({
     >
       <form className="appt-modal__form" onSubmit={handleSubmit} noValidate>
         <h2 id="debt-modal-title" className="appt-modal__title">
-          Cobrar adeudo{patientName ? ` — ${patientName}` : ""}
+          {appointmentId ? "Cobrar esta cita" : "Cobrar adeudo"}{patientName ? ` — ${patientName}` : ""}
         </h2>
 
         {(isLoading || liveStatus === "connecting") && <p role="status">Cargando adeudo…</p>}
@@ -164,7 +162,7 @@ export default function PatientPaymentModal({
           <p role="status">La cuenta se actualiza cada 30 segundos mientras vuelve la conexión en vivo.</p>
         )}
         {target !== ALL && !selected && account && (
-          <p role="status">La cita seleccionada ya no tiene saldo pendiente. Selecciona otro destino.</p>
+          <p role="status">La cita seleccionada ya no tiene saldo pendiente.</p>
         )}
 
         {isError && (
@@ -173,13 +171,13 @@ export default function PatientPaymentModal({
           </p>
         )}
 
-        {account && debts.length === 0 && (
+        {account && target === ALL && debts.length === 0 && (
           <p role="status">Este paciente no tiene adeudos pendientes.</p>
         )}
 
-        {account && debts.length > 0 && (
+        {account && debts.length > 0 && (!appointmentId || selected) && (
           <>
-            <div className="appt-items__summary">
+            {!appointmentId && <div className="appt-items__summary">
               <div>
                 <span>Adeudo total</span>
                 <small>
@@ -188,10 +186,10 @@ export default function PatientPaymentModal({
                 </small>
               </div>
               <strong>{formatCurrency(account.totalDebt)}</strong>
-            </div>
+            </div>}
 
             <div className="appt-items__table">
-              {debts.map((d) => (
+              {(appointmentId && selected ? [selected] : debts).map((d) => (
                 <div className="appt-items__item" key={d.id}>
                   <div className="appt-items__item-info">
                     <strong>{d.title}</strong>
@@ -207,7 +205,7 @@ export default function PatientPaymentModal({
               ))}
             </div>
 
-            <label className="appt-field">
+            {!appointmentId && <label className="appt-field">
               <span>Aplicar a</span>
               <select
                 value={target}
@@ -228,73 +226,25 @@ export default function PatientPaymentModal({
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
 
-            <div className="appt-row">
-              <label className="appt-field">
-                <span>Monto recibido (MXN)</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => {
-                    setAmount(e.target.value);
+            {maxCents > 0 && (
+              <>
+                <strong>Saldo pendiente · {formatCurrency(maxCents / 100)}</strong>
+                <AppointmentPaymentFields
+                  pendingCents={maxCents}
+                  showPreview={!error && !isError}
+                  value={{ amount, method, reference }}
+                  onChange={change => {
+                    if (change.amount !== undefined) setAmount(change.amount);
+                    if (change.method !== undefined) setMethod(change.method);
+                    if (change.reference !== undefined) setReference(change.reference);
                     setError(null);
                   }}
+                  formatCurrency={formatCurrency}
                   disabled={saving}
                 />
-              </label>
-
-              <label className="appt-field">
-                <span>Método de pago</span>
-                <select
-                  value={method}
-                  onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-                  disabled={saving}
-                >
-                  {METHODS.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <div className="appt-items__add-action">
-              <button
-                type="button"
-                className="appt-btn appt-btn--secondary"
-                onClick={() => setAmount((maxCents / 100).toFixed(2))}
-                disabled={saving}
-              >
-                Pagar todo ({formatCurrency(maxCents / 100)})
-              </button>
-            </div>
-
-            {method !== "cash" && (
-              <label className="appt-field">
-                <span>Referencia (opcional)</span>
-                <input
-                  type="text"
-                  maxLength={255}
-                  placeholder="Folio, últimos 4 dígitos, etc."
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                  disabled={saving}
-                />
-              </label>
-            )}
-
-            {typedCents > 0 && typedCents <= maxCents && (
-              <p className="appt-items__warning">
-                {remainingCents === 0
-                  ? "Con este pago el adeudo quedará liquidado."
-                  : `Después de este pago quedará un adeudo de ${formatCurrency(remainingCents / 100)}.`}
-              </p>
+              </>
             )}
           </>
         )}
@@ -323,9 +273,9 @@ export default function PatientPaymentModal({
             <button
               type="submit"
               className="appt-btn appt-btn--primary"
-              disabled={saving || isFetching || isError || (target !== ALL && !selected)}
+              disabled={saving || isFetching || isError || !(typedCents > 0 && typedCents <= maxCents)}
             >
-              {saving ? "Guardando…" : "Registrar pago"}
+              {saving ? "Guardando…" : typedCents > 0 && typedCents <= maxCents ? `Registrar ${formatCurrency(typedCents / 100)}` : "Registrar pago"}
             </button>
           )}
         </div>

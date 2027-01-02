@@ -20,6 +20,7 @@ const emptySchedule: ScheduleFields = { name: "", starts_at: "", ends_at: "", is
 
 export default function CashierSchedulesDialog({ clinicId, clinicName, schedules, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
   const toasterId = useId();
   const { isPending: saving, mutateAsync } = useSaveCashierSchedule(clinicId);
   const [editingId, setEditingId] = useState<number>();
@@ -35,6 +36,7 @@ export default function CashierSchedulesDialog({ clinicId, clinicName, schedules
   }, [toasterId]);
 
   function edit(schedule?: CashierShiftSchedule) {
+    nameInput.current?.focus();
     setEditingId(schedule?.id);
     setValues(schedule
       ? { name: schedule.name, starts_at: schedule.starts_at, ends_at: schedule.ends_at, is_active: schedule.is_active }
@@ -89,7 +91,7 @@ export default function CashierSchedulesDialog({ clinicId, clinicName, schedules
           <h3>{editingId === undefined ? "Agregar horario" : "Editar horario"}</h3>
           <fieldset disabled={saving}>
             <label>Nombre del turno
-              <input value={values.name} maxLength={80} onChange={(event) => setValues({ ...values, name: event.target.value })} required />
+              <input ref={nameInput} placeholder="Ej. Matutino" value={values.name} maxLength={80} onChange={(event) => setValues({ ...values, name: event.target.value })} required />
             </label>
             <div className="cashier-reconciliation-fields">
               <label>Hora de inicio
@@ -99,11 +101,11 @@ export default function CashierSchedulesDialog({ clinicId, clinicName, schedules
                 <input type="time" value={values.ends_at} onChange={(event) => setValues({ ...values, ends_at: event.target.value })} required />
               </label>
             </div>
-            <p className="cashier-muted">Usa la hora local de la clínica. Se permite abrir antes de la hora de inicio y hasta antes de la hora de fin.</p>
+            <p className="cashier-muted">Hora local de la clínica. Puedes abrir antes del inicio del turno y hasta antes de que termine.</p>
             <label className="cashier-schedule-toggle">
               <span className="cashier-schedule-info">
                 <strong>Horario activo</strong>
-                <span className="cashier-muted" id="cashier-schedule-active-help">Al activarlo, aparecerá entre las opciones al activar caja.</span>
+                <span className="cashier-muted" id="cashier-schedule-active-help">Disponible para nuevas aperturas de caja.</span>
               </span>
               <input type="checkbox" role="switch" aria-label="Horario activo" aria-describedby="cashier-schedule-active-help"
                 checked={values.is_active} onChange={(event) => setValues({ ...values, is_active: event.target.checked })} />

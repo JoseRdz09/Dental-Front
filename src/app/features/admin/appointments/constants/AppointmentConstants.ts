@@ -1,5 +1,4 @@
 import type {
-  ApiAppointmentOptions,
   ApiAppointmentStats,
   ApiPatient,
   CalendarAppointment,
@@ -13,11 +12,6 @@ export const STALE_TIME_OPTIONS = 5 * 60 * 1000;
 
 export const EMPTY_APPOINTMENTS: CalendarAppointment[] = [];
 export const EMPTY_PATIENTS: ApiPatient[] = [];
-
-export const EMPTY_OPTIONS: ApiAppointmentOptions = {
-  dentists: [],
-  treatments: [],
-};
 
 export const EMPTY_STATS: ApiAppointmentStats = {
   today: 0,
